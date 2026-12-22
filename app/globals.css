@@ -131,6 +131,9 @@ footer { margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--rule);
   .lead { font-size: 1.15rem; }
   .keys { flex-wrap: nowrap; overflow-x: auto; margin-right: -14px; padding-right: 14px; }
   .keys button { flex: none; min-height: 44px; }
+  .examples { display: block; }
+  .examples ul { flex-wrap: nowrap; overflow-x: auto; margin-right: -14px; padding-right: 14px; padding-bottom: 6px; }
+  .examples li { flex: none; }
   .spelling > div { grid-template-columns: minmax(0, 1fr); }
   .actions .check { flex: 1 1 100%; }
 }

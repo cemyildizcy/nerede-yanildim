@@ -11,7 +11,8 @@
     "start": "next start -p 3220",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"tests/unit/*.test.ts\"",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "gate": "node tools/gate.mjs"
   },
   "dependencies": {
     "@fontsource-variable/stix-two-text": "^5.3.1",
@@ -30,5 +31,9 @@
     "@types/react-dom": "^19.3.0",
     "pyodide": "^314.0.8",
     "typescript": "^7.1.2"
-  }
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "description": "Finds the first wrong line in a worked maths solution and proves it with numbers."
 }
