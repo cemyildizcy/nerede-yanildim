@@ -111,7 +111,8 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .toggle:hover { background: #26356e; }
 .dock :focus-visible { outline-color: var(--desk); }
 .keyboard { max-width: 720px; margin: 0 auto 10px; }
-.panes { display: flex; gap: 6px; margin-bottom: 8px; }
+.panes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+math-field::part(placeholder) { color: #5a6684; }
 .panes button { flex: 1; min-height: 40px; padding: 2px 6px; background: transparent; border-color: transparent; border-radius: 6px; color: #fff; font-size: 1rem; }
 .panes button:hover { background: #26356e; }
 .pieces { overflow-x: auto; scrollbar-width: none; } .pieces button { flex: none; max-width: 78vw; overflow: hidden; padding: 2px 12px; border-color: #7785b4; background: #26356e; } .pieces .katex { white-space: nowrap; }

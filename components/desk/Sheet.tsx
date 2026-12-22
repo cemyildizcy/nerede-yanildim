@@ -34,10 +34,20 @@ export type Finished = { lines: string[]; wrong: { kind?: string; line: number }
 
 export type Verify = (lines: string[]) => Promise<Verdict[] | null>;
 
-export function Sheet({ lang, start, task, title, onFinish, children }: { lang: Lang; start: string[]; /** a question whose problem stays above the page */ task?: CourseQuestion; title?: React.ReactNode; onFinish?: (f: Finished) => void; children?: (f: Finished, verify: Verify) => React.ReactNode }) {
+export function Sheet({ lang, start, task, title, onFinish, children, draft }: { lang: Lang; start: string[]; /** name under which the lines are kept for this tab, so that a reload loses nothing */ draft?: string; /** a question whose problem stays above the page */ task?: CourseQuestion; title?: React.ReactNode; onFinish?: (f: Finished) => void; children?: (f: Finished, verify: Verify) => React.ReactNode }) {
   const t = T[lang];
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const [lines, setLines] = useState<Line[]>(() => (start.length ? start.map((s) => ({ id: serial++, text: s })) : [make()]));
+  const [lines, setLines] = useState<Line[]>(() => {
+    // kept in this tab's history entry, which survives a reload and "back" and is not the browser's storage
+    const kept: unknown = draft ? (window.history.state as { draft?: Record<string, unknown> } | null)?.draft?.[draft] : null;
+    const from = Array.isArray(kept) && kept.length && kept.every((q) => typeof q === "string") ? kept.slice(0, MAX) : start;
+    return from.length ? from.map((s) => make(s)) : [make()];
+  });
+  useEffect(() => {
+    if (!draft) return;
+    const id = window.setTimeout(() => window.history.replaceState({ ...window.history.state, draft: { [draft]: lines.map((l) => l.text) } }, ""), 150);
+    return () => window.clearTimeout(id);
+  }, [lines, draft]);
   const [active, setActive] = useState<number | null>(null);
   const [verdicts, setVerdicts] = useState<Record<number, Verdict>>({});
   const [run, setRun] = useState("");
@@ -46,18 +56,20 @@ export function Sheet({ lang, start, task, title, onFinish, children }: { lang: 
   const [busy, setBusy] = useState(false);
   const [slow, setSlow] = useState(false);
   const [state, setState] = useState<EngineState>("idle");
+  const [percent, setPercent] = useState(0);
   const [message, setMessage] = useState("");
   const [keys, setKeys] = useState(true);
   const engine = useRef<Engine | null>(null);
   const field = useRef<FieldHandle>(null);
   const page = useRef<HTMLDivElement>(null);
   const checkedOnce = useRef(false);
+  const askedAt = useRef(0);
   // the newest lines, also between two renders: a fast typist presses Enter before React has caught up
   const latest = useRef(lines);
   const put = useCallback((list: Line[]) => { latest.current = list; setLines(list); }, []);
 
   useEffect(() => {
-    engine.current = new Engine(setState);
+    engine.current = new Engine(setState, setPercent);
     // the engine is large: fetch it while the student is still writing
     const idle = window.setTimeout(() => { engine.current?.warm(); void loadEditor().catch(() => undefined); }, 300);
     setActive(latest.current[latest.current.length - 1].id);
@@ -136,6 +148,8 @@ export function Sheet({ lang, start, task, title, onFinish, children }: { lang: 
     put(list);
     forget(i, list);
     setActive(added[added.length - 1].id);
+    const left = texts.length + list.length - added.length - MAX;
+    if (left > 0) setMessage(t.pasteCut(left));
   };
   // what the open line can take over: the line above and its sides, or the parts of the question
   const pieces = useMemo((): Piece[] => {
@@ -158,6 +172,7 @@ export function Sheet({ lang, start, task, title, onFinish, children }: { lang: 
     const list = latest.current.filter((l) => l.text.trim());
     if (list.length < (task ? 1 : 2)) { setMessage(task ? t.needOne : t.needTwo); return; }
     checkedOnce.current = true;
+    askedAt.current = Date.now();
     setBusy(true);
     setMessage("");
     const timer = window.setTimeout(() => setSlow(true), 7000);
@@ -167,7 +182,7 @@ export function Sheet({ lang, start, task, title, onFinish, children }: { lang: 
     window.clearTimeout(timer);
     setBusy(false);
     setSlow(false);
-    if (!out || out.length !== list.length) { if (engine.current?.state === "failed") setMessage(t.failed); else if (show) setMessage(t.stopped); return; }
+    if (!out || out.length !== list.length) { if (engine.current?.state === "failed") setMessage(t.failed); else if (show) setMessage(engine.current?.timedOut ? t.tooSlow : t.stopped); return; }
     // the page may have changed while the engine was busy
     const now = latest.current.filter((l) => l.text.trim());
     if (now.length !== list.length || now.some((l, i) => l.text !== list[i].text)) return;
@@ -239,7 +254,7 @@ export function Sheet({ lang, start, task, title, onFinish, children }: { lang: 
                   ) : (
                     <button type="button" className={l.text.length > 70 ? "written long-line" : "written"} onClick={() => { setActive(l.id); setKeys(true); }}>
                       <span className="away">{label(i + 1)}, {t.openLine}: </span>
-                      {p?.ok ? <Maths block tex={m ? markedLatex(p.stmt, m, WORDS[lang]) : lineLatex(p.stmt, lang)} /> : l.text.trim() ? <span className="raw">{l.text}</span> : <span className="empty">{empty(i)}</span>}
+                      {p?.ok ? <Maths block tex={m ? markedLatex(p.stmt, m, WORDS[lang]) : lineLatex(p.stmt, lang)} /> : l.text.trim() ? (l.text.includes("\\") ? <Maths block tex={l.text.replace(/\\placeholder(\[[^\]]*\])?\{[^{}]*\}/g, "\\square ")} /> : <span className="raw">{l.text}</span>) : <span className="empty">{empty(i)}</span>}
                     </button>
                   )}
                   {p && !p.ok && !open && <p className="cant-read">{t.readsAs}: <Rich text={parseText(p.code, p.detail, lang)} /></p>}
@@ -264,17 +279,17 @@ export function Sheet({ lang, start, task, title, onFinish, children }: { lang: 
             );
           })}
         </ol>
-        {perfect && written && <div className="praise"><p className="stamp">{t.praise[finished.lines.length % 3]}</p><p>{(course ? t.allTrue : t.allRightMore)(finished.steps)}</p></div>}
+        {perfect && written && <div className="praise"><p className="stamp">{t.praise[finished.lines.length % 3]}</p><p>{(course ? t.allTrue : t.allRightMore)(finished.steps)}{task && ` ${t.onlyWritten}`}</p></div>}
         {finished && written && children?.(finished, verify)}
         <Pen orders={orders} run={run} onDone={() => { setWritten(true); if (wrongIndex >= 0) page.current?.querySelector(".is-wrong")?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }} />
       </div>
 
       <div className="dock">
-        <p className="status" role="status" aria-live="polite">{busy ? (state === "loading" ? `${t.preparing}…` : slow ? t.slow : `${t.checking}…`) : message}</p>
+        <p className="status" role="status" aria-live="polite">{busy ? (state === "loading" ? `${t.preparing}…${percent ? ` %${percent}` : ""}` : slow ? t.slow : `${t.checking}…`) : message}</p>
         {keys && active !== null && <Keyboard key={course ?? "usual"} course={course} lang={lang} onKey={press} onDelete={() => field.current?.command("deleteBackward")} onUndo={() => field.current?.command("undo")} onEnter={() => enter(active)} pieces={pieces} onPiece={take} first={at === 0} />}
         <div className="bar">
           {!busy && active !== null && <button type="button" className="toggle" aria-expanded={keys} onClick={() => setKeys(!keys)}>{keys ? t.hideKeys : t.showKeys}</button>}
-          {busy ? <button type="button" onClick={() => engine.current?.stop()}>{t.stop}</button>
+          {busy ? <button type="button" onClick={() => { if (Date.now() - askedAt.current > 500) engine.current?.stop(); }}>{t.stop}</button>
             : state === "failed" ? <button type="button" className="main" onClick={() => { setMessage(""); void check(); }}>{t.retry}</button>
               : <button type="button" className="main" onClick={() => void check()} disabled={filled.length < 1}>{checkedOnce.current ? t.again : t.check}</button>}
         </div>

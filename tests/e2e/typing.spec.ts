@@ -19,6 +19,8 @@ test("the Help page's spellings survive a real keyboard", async ({ page, isMobil
   for (const [text, course] of examples) {
     const want = parseLine(text, course);
     if (!want.ok) { broken.push(`not read as typed text: ${text}`); continue; }
+    // a fresh sheet: the same address again would keep the lines, as a reload does
+    await page.goto("about:blank");
     await openPage(page);
     await page.locator("math-field").click();
     await expect(page.locator("math-field")).toBeFocused();

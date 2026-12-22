@@ -200,7 +200,7 @@ add("cebir", "bolum", 1, "$\\mathbb{Z}_{12}/\\langle 4\\rangle$ hangi bilinen gr
 add("cebir", "bolum", 2, "$\\mathbb{Z}_2\\times\\mathbb{Z}_4$ ile $\\mathbb{Z}_8$ izomorf mudur?", "Are $\\mathbb{Z}_2\\times\\mathbb{Z}_4$ and $\\mathbb{Z}_8$ isomorphic?", "G = Z_2 × Z_4", "|G| = 2·4 = 8 ;; ord((1,1)) = ekok(2,4) = 4 ;; G devirli değil ;; Z_8 devirli");
 add("cebir", "bolum", 2, "$A_3$’ün $S_3$ içinde normal olduğunu göster ve bölüm grubunu bul.", "Show that $A_3$ is normal in $S_3$ and find the quotient.", "S_3", "A_3 = {e, (1 2 3), (1 3 2)} ;; [S_3 : A_3] = 6/3 = 2 ;; A_3 ⊲ S_3 ;; S_3/A_3 ≅ Z_2");
 add("cebir", "bolum", 2, "$\\mathbb{Z}_{12}$’de $4x=8$ denklemini çöz.", "Solve $4x=8$ in $\\mathbb{Z}_{12}$.", "Z_12, 4x = 8", "x ≡ 2 (mod 3) ;; x = 2, 5, 8, 11");
-add("cebir", "bolum", 3, "$D_4$ te $H=\\{e, s\\}$ normal midir?", "Is $H=\\{e, s\\}$ normal in $D_4$?", "D_4, H = {e, s}", "H alt grup ;; r s r^{-1} = r^2 s ;; r^2 s ∉ H ;; H normal değil");
+add("cebir", "bolum", 3, "$D_4$’te $H=\\{e, s\\}$ normal midir?", "Is $H=\\{e, s\\}$ normal in $D_4$?", "D_4, H = {e, s}", "H alt grup ;; r s r^{-1} = r^2 s ;; r^2 s ∉ H ;; H normal değil");
 
 export const COURSE_QUESTIONS = list;
 

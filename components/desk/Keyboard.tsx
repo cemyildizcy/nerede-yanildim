@@ -22,8 +22,8 @@ export function Keyboard({ lang, course, onKey, onDelete, onUndo, onEnter, piece
   const copying = open && pieces.length > 0;
   const hold = (e: React.PointerEvent): void => e.preventDefault(); // the line keeps the cursor
   const shown = panes.find((p) => p.id === pane)!;
-  const face = (k: Key): string => (lang === "en" ? { veya: "or", yok: "none", "yakınsak": "conv.", "ıraksak": "div.", devirli: "cyclic", "değil": "not" }[k.show] ?? k.show : k.show);
-  const word = (k: Key): Key => (lang === "en" && k.put ? { ...k, put: k.put.replace(" veya ", " or ").replace("çözüm yok", "no solution").replace("yakınsak", "converges").replace("ıraksak", "diverges").replace("devirli", "is cyclic").replace(/^\\text\{ değil\}$/, "\\text{ is not }") } : k);
+  const face = (k: Key): string => (lang === "en" ? { veya: "or", yok: "none", "yakınsak": "conv.", "ıraksak": "div.", devirli: "cyclic", "değil": "not", ebob: "gcd", ekok: "lcm" }[k.show] ?? k.show : k.show);
+  const word = (k: Key): Key => (lang === "en" && k.put ? { ...k, put: k.put.replace("{ebob}", "{gcd}").replace("{ekok}", "{lcm}").replace(" veya ", " or ").replace("çözüm yok", "no solution").replace("yakınsak", "converges").replace("ıraksak", "diverges").replace("devirli", "is cyclic").replace(/^\\text\{ değil\}$/, "\\text{ is not }") } : k);
   return (
     <div className="keyboard" role="group" aria-label={t.keyboard}>
       <div className={copying ? "panes pieces" : "panes"}>

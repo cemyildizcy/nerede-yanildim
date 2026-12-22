@@ -33,3 +33,14 @@ test.describe("the keyboard never covers the open line", () => {
     });
   }
 });
+
+test("a reload keeps the lines", async ({ page }) => {
+  await openPage(page, "/yaz?soru=cebir-devirli-3");
+  await page.locator("math-field").click();
+  await expect(page.locator("math-field")).toBeFocused();
+  await page.keyboard.type("x=12", { delay: 30 });
+  await page.waitForTimeout(500);
+  await page.reload();
+  await page.locator("math-field").waitFor();
+  await expect.poll(() => page.locator("math-field").evaluate((el) => (el as unknown as { value: string }).value)).toContain("12");
+});

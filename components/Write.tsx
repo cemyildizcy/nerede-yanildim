@@ -41,6 +41,18 @@ export function Write({ lang }: { lang: Lang }) {
     const again: Work | null = old ? { ...open(old.task ?? null, lang), key: old.at, start: old.lines } : null;
     setWork(open(p.get("soru"), lang) ?? again ?? (drill ? { key: drill.ask, start: [drill.ask, ""], solution: drill.solution } : demo ? { key: "demo", start: (DEMOS[Number(demo) - 1] ?? DEMOS[0]).lines } : { key: "blank", start: [] }));
   }, [lang]);
+  // the other language keeps the question
+  useEffect(() => {
+    const keep = (e: MouseEvent): void => {
+      const a = (e.target as Element).closest?.("a.language");
+      if (!a || !window.location.search || e.ctrlKey || e.metaKey) return;
+      e.preventDefault();
+      e.stopPropagation();
+      window.location.assign((a.getAttribute("href") ?? "/") + window.location.search);
+    };
+    document.addEventListener("click", keep, true);
+    return () => document.removeEventListener("click", keep, true);
+  }, []);
   const go = (w: Work): void => {
     setWork(w);
     setShown(false);
@@ -54,7 +66,7 @@ export function Write({ lang }: { lang: Lang }) {
     : work.title ?? (work.key.startsWith("blank") ? t.ownNote : undefined);
   const course: Course | undefined = task && COURSES[task.course].engine;
   return (
-    <Sheet key={work.key} lang={lang} start={work.start} task={task} title={title}>
+    <Sheet key={work.key} draft={work.key} lang={lang} start={work.start} task={task} title={title}>
       {(f, verify) => (
         <>
           <More f={f} verify={verify} lang={lang} task={task?.id} onOpen={task || courseOf(f.lines) ? undefined : (p) => go({ key: p.ask + Date.now(), start: [p.ask, ""], solution: p.solution })} />

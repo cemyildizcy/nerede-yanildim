@@ -89,7 +89,7 @@ export const PROOFS: Proof[] = [
     flawed: {
       claim: { tr: "“$|G|=4$ ise $G$ devirlidir.”", en: "“If $|G|=4$, then $G$ is cyclic.”" },
       lines: [
-        { tr: "$e$’den farklı bir $a\\in G$ seç.", en: "Pick $a\\in G$ with $a\\ne e$." }, { tr: "Lagrange a göre $|\\langle a\\rangle|$, 4’ü böler.", en: "By Lagrange $|\\langle a\\rangle|$ divides 4." },
+        { tr: "$e$’den farklı bir $a\\in G$ seç.", en: "Pick $a\\in G$ with $a\\ne e$." }, { tr: "Lagrange’a göre $|\\langle a\\rangle|$, 4’ü böler.", en: "By Lagrange $|\\langle a\\rangle|$ divides 4." },
         { tr: "$a\\ne e$ olduğu için $|\\langle a\\rangle|=4$.", en: "Since $a\\ne e$, $|\\langle a\\rangle|=4$." }, { tr: "Öyleyse $G=\\langle a\\rangle$ devirlidir.", en: "So $G=\\langle a\\rangle$ is cyclic." },
       ],
       bad: 2, why: { tr: "4 asal değil: $|\\langle a\\rangle|=2$ de olabilir. $\\mathbb{Z}_2\\times\\mathbb{Z}_2$’de her elemanın mertebesi en çok 2.", en: "4 is not prime: $|\\langle a\\rangle|=2$ is possible. In $\\mathbb{Z}_2\\times\\mathbb{Z}_2$ no element has order above 2." },
@@ -125,7 +125,7 @@ export const PROOFS: Proof[] = [
     name: { tr: "Lagrange teoremi", en: "Lagrange's theorem" },
     claim: { tr: "$G$ sonlu ve $H\\le G$ ise $|H|$, $|G|$’yi böler.", en: "If $G$ is finite and $H\\le G$, then $|H|$ divides $|G|$." },
     steps: [
-      s("cosets", "", "$H$ nin sol kosetlerini al: $gH=\\{gh : h\\in H\\}$.", "Take the left cosets of $H$: $gH=\\{gh : h\\in H\\}$."),
+      s("cosets", "", "$H$’nin sol kosetlerini al: $gH=\\{gh : h\\in H\\}$.", "Take the left cosets of $H$: $gH=\\{gh : h\\in H\\}$."),
       s("cover", "cosets", "Her $g\\in G$, $gH$’nin içindedir: kosetler $G$’yi örter.", "Every $g\\in G$ lies in $gH$: the cosets cover $G$.",
         [["$e\\in H$ olduğu için $g=ge\\in gH$.", "$G$ sonlu olduğu için.", "$gH$ bir alt grup olduğu için."], ["$e\\in H$, so $g=ge\\in gH$.", "Because $G$ is finite.", "Because $gH$ is a subgroup."]]),
       s("apart", "cosets", "İki koset ya eşittir ya da ortak elemanı yoktur.", "Two cosets are either equal or have nothing in common.",
@@ -135,11 +135,11 @@ export const PROOFS: Proof[] = [
       s("count", "cover apart size", "$k$ farklı koset varsa $|G|=k\\,|H|$.", "With $k$ different cosets, $|G|=k\\,|H|$."),
       s("end", "count", "Yani $|H|$, $|G|$’yi böler.", "So $|H|$ divides $|G|$."),
     ],
-    stray: { text: { tr: "Her $gH$ koseti $G$ nin bir alt grubudur.", en: "Every coset $gH$ is a subgroup of $G$." }, no: { tr: "Yalnız $g\\in H$ iken. Öbür kosetlerde birim eleman yok.", en: "Only when $g\\in H$. The other cosets don't contain the identity." } },
+    stray: { text: { tr: "Her $gH$ koseti $G$’nin bir alt grubudur.", en: "Every coset $gH$ is a subgroup of $G$." }, no: { tr: "Yalnız $g\\in H$ iken. Öbür kosetlerde birim eleman yok.", en: "Only when $g\\in H$. The other cosets don't contain the identity." } },
     flawed: {
       claim: { tr: "“$A_4$’ün 6 elemanlı bir alt grubu vardır.”", en: "“$A_4$ has a subgroup with 6 elements.”" },
       lines: [
-        { tr: "$|A_4|=12$ ve 6, 12’yi böler.", en: "$|A_4|=12$ and 6 divides 12." }, { tr: "Lagrange a göre alt grupların mertebesi 12’yi böler.", en: "By Lagrange the order of a subgroup divides 12." }, { tr: "Öyleyse her bölen için bir alt grup vardır, 6 için de.", en: "So there is a subgroup for every divisor, for 6 too." },
+        { tr: "$|A_4|=12$ ve 6, 12’yi böler.", en: "$|A_4|=12$ and 6 divides 12." }, { tr: "Lagrange’a göre alt grupların mertebesi 12’yi böler.", en: "By Lagrange the order of a subgroup divides 12." }, { tr: "Öyleyse her bölen için bir alt grup vardır, 6 için de.", en: "So there is a subgroup for every divisor, for 6 too." },
       ],
       bad: 2, why: { tr: "Teoremin tersi kullanılmış. Lagrange “alt grup varsa mertebesi böler” der, “her bölen için alt grup var” demez. $A_4$’ün 6 elemanlı alt grubu yoktur.", en: "This is the converse. Lagrange says the order of a subgroup divides, not that every divisor has a subgroup. $A_4$ has none with 6 elements." },
     },
@@ -147,7 +147,7 @@ export const PROOFS: Proof[] = [
   {
     id: "cekirdek", course: "cebir",
     name: { tr: "Çekirdek normal alt gruptur", en: "The kernel is a normal subgroup" },
-    claim: { tr: "$f:G\\to K$ homomorfizma ise $\\ker f$, $G$ nin normal alt grubudur.", en: "If $f:G\\to K$ is a homomorphism, $\\ker f$ is a normal subgroup of $G$." },
+    claim: { tr: "$f:G\\to K$ homomorfizma ise $\\ker f$, $G$’nin normal alt grubudur.", en: "If $f:G\\to K$ is a homomorphism, $\\ker f$ is a normal subgroup of $G$." },
     steps: [
       s("unit", "", "$f(e)=e$, yani $e\\in\\ker f$.", "$f(e)=e$, so $e\\in\\ker f$."),
       s("closed", "", "$x,y\\in\\ker f$ ise $f\\left(xy^{-1}\\right)=f(x)f(y)^{-1}=e$.", "If $x,y\\in\\ker f$, then $f\\left(xy^{-1}\\right)=f(x)f(y)^{-1}=e$.",

@@ -105,7 +105,7 @@ function topicOf(lines: string[]): Topic {
 /** Candidates, more than needed; the caller keeps the first ones that the engine accepts. */
 export function practice(kind: string | undefined, lines: string[], seed: number, count = 6): Practice[] {
   const d = dice(seed);
-  const maker = kind ? MAKERS[kind] : undefined;
+  const maker = kind && Object.hasOwn(MAKERS, kind) ? MAKERS[kind] : undefined;
   const out: Practice[] = [];
   const seen = new Set([lines[0]]);
   for (let i = 0; i < 60 && out.length < count; i++) {

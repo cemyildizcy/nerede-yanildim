@@ -23,6 +23,7 @@ export function More({ f, verify, lang, task, onOpen }: { f: Finished; verify: V
   const [set, setSet] = useState<Practice[] | null>(null);
   const [making, setMaking] = useState(false);
   const [kept, setKept] = useState<boolean | null>(null);
+  const [blocked, setBlocked] = useState(false);
   const alive = useRef(true);
   useEffect(() => {
     alive.current = true;
@@ -45,9 +46,10 @@ export function More({ f, verify, lang, task, onOpen }: { f: Finished; verify: V
 
   return (
     <div className="more">
-      {f.wrong && (kept || readSlips()
+      {f.wrong && (kept
         ? <p className="kept">{t.keepOn}</p>
-        : <div className="keep"><button type="button" onClick={() => { if (switchOn()) setKept(remember({ at: new Date().toISOString(), kind: f.wrong!.kind ?? null, lines: f.lines, line: f.wrong!.line, task })); }}>{t.keep}</button><p>{t.keepWhy}</p></div>)}
+        : kept === false && readSlips() !== null || blocked ? <p className="kept" role="status">{t.notKept}</p>
+        : <div className="keep"><button type="button" onClick={() => { if (switchOn()) setKept(remember({ at: new Date().toISOString(), kind: f.wrong!.kind ?? null, lines: f.lines, line: f.wrong!.line, task })); else setBlocked(true); }}>{t.keep}</button><p>{t.keepWhy}</p></div>)}
       {onOpen && !set && <button type="button" onClick={() => void make()} disabled={making}>{making ? `${t.making}…` : t.more}</button>}
       {set && (
         <>
