@@ -22,7 +22,7 @@ from .symbolic import symbol, to_sympy
 
 CONSTANT_NAME = re.compile(r"^[CcKk](_\w+)?$")
 PARAMETERS = set("abcdkmnpqrs")
-STEP_SECONDS = 12
+STEP_SECONDS = 8
 
 
 class Verdict:
@@ -464,8 +464,6 @@ class Checker:
                 return self._check_bar(raw_a, raw_b, a, b, v)
             return v
         if res.kind == "differs":
-            if self._log_base_doubt(a, b):
-                return unsure("log_base")
             if isinstance(res.b, Mat) and not isinstance(res.a, Mat) or isinstance(res.a, Mat) and not isinstance(res.b, Mat):
                 return unsure("shape")
             if res.why == "shape":
@@ -480,17 +478,6 @@ class Checker:
             if va is not None and vb is not None and _sym_equal(va, vb):
                 return right("same", points=0, notes=[], exact=True)
         return unsure(code)
-
-    def _log_base_doubt(self, a, b):
-        """`log` without a base: accept the step when it holds for the natural logarithm."""
-        if not any(m["t"] == "fn" and m["n"] == "log" and len(m["a"]) == 1 for x in (a, b) for m in T.walk(x)):
-            return False
-
-        def nat(n):
-            if n["t"] == "fn" and n["n"] == "log" and len(n["a"]) == 1:
-                return T.fn("ln", nat(n["a"][0]))
-            return T.rebuild(n, nat)
-        return compare(nat(a), nat(b), self.assumptions).kind == "same"
 
     def _check_bar(self, raw_a, raw_b, a, b, v):
         """[F]_a^b has the right value; F must also be an antiderivative, otherwise it's luck."""
@@ -737,20 +724,22 @@ class Checker:
 
     def _equation(self, i, s):
         try:
-            stmt = map_statement(s, self.expand)
+            stmt = _entries(map_statement(s, self.expand))
         except (Unknown, Undefined):
             return unsure("new_symbol")
         if self.eq is None:
             names = statement_names(stmt)
             if s["empty"]:
                 return unsure("unknown")
-            self.eq = {"orig": stmt, "raw": s, "prev": stmt, "trusted": [stmt], "names": names, "tail": self._tail(s), "soft": self.origin is not None, "aliases": set(), "line": i, "lines": [i]}
+            self.eq = {"orig": stmt, "raw": s, "prev": stmt, "trusted": [stmt], "names": names, "tail": self._tail(s), "soft": self.origin is not None, "aliases": set(), "line": i, "lines": [i], "open": len(relations(stmt)) == 1}
             return given("problem" if self.origin is None else "question")
         eq = self.eq
         stmt = self._aliases(stmt)
         got = self._discriminant(s, stmt)
         if got is not None:
             return got
+        if self._join(stmt):
+            return unsure("system_lines")
         extra = statement_names(stmt) - eq["names"]
         integers = set()
         if extra:
@@ -765,6 +754,7 @@ class Checker:
         if v.status == "right" and v.d["code"] == "case":
             return v
         if v.status == "right":
+            eq["open"] = False
             eq["prev"] = stmt
             eq["lines"].append(i)
             eq["trusted"].append(stmt)
@@ -837,9 +827,6 @@ class Checker:
     def _letters(self, i, raw, new):
         """One equation with several letters: fix all but one and compare, for each unknown."""
         names = self.eq["names"]
-        got = self._second_equation(new)
-        if got is not None:
-            return got
         unknowns = sorted(names - PARAMETERS, key=lambda n: ("xyztuvw".find(n) % 99, n)) or [self._isolated() or sorted(names)[0]]
         iso = self._isolated()
         if iso and iso not in unknowns:
@@ -866,22 +853,24 @@ class Checker:
             notes.add("parameter")
         return right("solutions", points=points, notes=sorted(notes))
 
-    def _second_equation(self, new):
+    def _join(self, stmt):
         """x + y = 3 and x - y = 1 typed on two lines are one system, not a wrong step."""
-        old = self.eq["orig"]
-        if len(relations(old)) != 1 or len(relations(new)) != 1:
-            return None
-        names = sorted(self.eq["names"])
-        a = attempt(2, linear_rows, old, names)
-        b = attempt(2, linear_rows, new, names)
-        if not a or not b:
-            return None
-        if not set(names) <= set("xyzwt"):
-            return None  # a formula solved for another letter
-        m = sp.Matrix([a[0][:-1], b[0][:-1]])
-        if m.rank() == 2 and sum(1 for c in b[0][:-1] if c != 0) > 1:
-            return unsure("system_lines")
-        return None
+        eq = self.eq
+        if not eq.get("open") or len(relations(stmt)) != 1 or len(stmt["or"]) != 1 or relations(stmt)[0]["o"] != ["="]:
+            return False
+        names = sorted(eq["names"] | statement_names(stmt))
+        if not set(names) <= set("xyzwt") or len(names) < 2:
+            return False  # a formula solved for another letter
+        a = attempt(2, linear_rows, eq["orig"], names)
+        b = attempt(2, linear_rows, stmt, names)
+        if not a or not b or sum(1 for c in b[0][:-1] if c != 0) < 2 or sum(1 for c in a[0][:-1] if c != 0) < 2:
+            return False
+        if sp.Matrix([r[:-1] for r in [*a, *b]]).rank() != len(a) + 1:
+            return False
+        both = {**eq["orig"], "or": [[*eq["orig"]["or"][0], *stmt["or"][0]]]}
+        eq.update(orig=both, prev=both, trusted=[both], names=set(names))
+        eq.pop("points", None)
+        return True
 
     def _isolated(self):
         for s in reversed(self.lines):
@@ -1248,6 +1237,57 @@ class Checker:
 
     def _derivative_proof(self, res, db):
         return {"type": "derivative", "at": self._at(res.env), "left": show(res.a), "right": show(res.b), "derivative": db}
+
+
+def _entries(stmt):
+    """A x = b with matrices, written out as one equation per entry."""
+    if not any(T.has(e, "mat") for r in relations(stmt) for e in r["e"]):
+        return stmt
+    out = []
+    for alt in stmt["or"]:
+        rels = []
+        for r in alt:
+            sides = [_symbolic_matrix(e) for e in r["e"]]
+            if all(m is None for m in sides):
+                rels.append(r)
+                continue
+            if any(m is None for m in sides) or len({(len(m), len(m[0])) for m in sides}) != 1:
+                raise Unknown("matrix equation")
+            for p in range(len(sides[0])):
+                for q in range(len(sides[0][0])):
+                    rels.append({"e": [m[p][q] for m in sides], "o": r["o"]})
+        out.append(rels)
+    return {**stmt, "or": out}
+
+
+def _symbolic_matrix(n):
+    """Entries of a product, sum or multiple of matrices as trees; None for a number."""
+    t = n["t"]
+    if t == "mat":
+        return n["r"]
+    if not T.has(n, "mat") or t == "fn" and n["n"] in ("det", "abs"):
+        return None
+    if t == "neg":
+        return [[T.neg(c) for c in r] for r in _symbolic_matrix(n["a"])]
+    if t == "add":
+        parts = [_symbolic_matrix(c) for c in n["a"]]
+        if any(m is None or len(m) != len(parts[0]) or len(m[0]) != len(parts[0][0]) for m in parts):
+            raise Unknown("shape")
+        return [[T.add(*[m[p][q] for m in parts]) for q in range(len(parts[0][0]))] for p in range(len(parts[0]))]
+    if t == "mul":
+        out, k = None, []
+        for c in n["a"]:
+            m = _symbolic_matrix(c)
+            if m is None:
+                k.append(c)
+            elif out is None:
+                out = m
+            else:
+                if len(out[0]) != len(m):
+                    raise Unknown("shape")
+                out = [[T.add(*[T.mul(x, y) for x, y in zip(row, col)]) for col in zip(*m)] for row in out]
+        return [[T.mul(*k, c) for c in r] for r in out] if k else out
+    raise Unknown("matrix equation")
 
 
 def _names(rel):

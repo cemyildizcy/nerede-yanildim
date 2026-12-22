@@ -5,6 +5,7 @@ from __future__ import annotations
 from fractions import Fraction
 
 import sympy as sp
+from mpmath import mp, mpf
 
 from . import tree as T
 from .evaluate import Unknown, only_variable
@@ -108,6 +109,26 @@ def _fold(vals, op):
         else:
             out = out * v
     return out
+
+
+def exact_integral(body, x, env, lo, hi):
+    """Value of a definite integral from SymPy alone, for constant bodies and simple bounds."""
+    if T.free(body) - {x}:
+        return None
+    ends = []
+    for v in (lo, hi):
+        if mp.isinf(v):
+            ends.append(sp.oo if v > 0 else -sp.oo)
+        else:
+            q = Fraction(int(mp.nint(v * 10 ** 12)), 10 ** 12).limit_denominator(1000)
+            if abs(mpf(q.numerator) / q.denominator - v) > mpf(10) ** -18:
+                return None
+            ends.append(sp.Rational(q.numerator, q.denominator))
+    v = sp.integrate(to_sympy(body), (symbol(x), *ends))
+    if v.has(sp.Integral, sp.AccumBounds, sp.nan, sp.zoo, sp.Piecewise) or v.free_symbols or v.is_infinite:
+        return None
+    n = sp.N(v, 40)
+    return mpf(n._mpf_) if n.is_Float else mpf(int(n)) if n.is_Integer else None
 
 
 _BACK = {

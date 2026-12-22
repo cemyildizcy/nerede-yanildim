@@ -255,6 +255,8 @@ def validate(n, depth=0, counter=None):
         raise BadTree("kind")
     for c in children(n):
         validate(c, depth + 1, counter)
+    if t in ("neg", "diff", "div", "pow", "int", "bar", "lim", "call") and not all(isinstance(n.get(k), dict) for k in {"neg": "a", "diff": "a", "int": "a", "bar": "a", "lim": "a", "div": "ab", "pow": "ab"}.get(t, "")):
+        raise BadTree("arguments")
 
 
 def _name(v):

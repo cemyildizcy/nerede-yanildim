@@ -1,1 +1,32 @@
-{ "name": "nerede-yanildim", "version": "0.1.0", "private": true, "type": "module", "license": "MIT" }
+{
+  "name": "nerede-yanildim",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "engine": "node tools/build-engine.mjs",
+    "dev": "npm run engine && next dev -p 3220",
+    "build": "npm run engine && next build",
+    "start": "next start -p 3220",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"tests/unit/*.test.ts\"",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "katex": "^0.19.1",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/katex": "^0.16.8",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "pyodide": "^314.0.8",
+    "typescript": "^7.1.2"
+  }
+}

@@ -7,6 +7,7 @@ from fractions import Fraction
 from mpmath import mp, mpf
 
 from . import tree as T
+from .fast import bisect, compile_float, sign_changes
 from .evaluate import DNE, Mat, Undefined, Unknown, add_all, ev, is_inf, only_variable, same, scale
 
 num, add, sub, neg, mul, div, pow_, fn = T.num, T.add, T.sub, T.neg, T.mul, T.div, T.pow_, T.fn
@@ -198,8 +199,9 @@ def limit_at(f, a, side):
     try:
         mp.dps = 200
         vals = []
-        for k in (8, 16, 32):
-            h = mpf(10) ** k
+        # odd factors, so that sin(pi/x) isn't only looked at where it happens to be zero
+        for k, c in ((8, mp.sqrt(2)), (16, mp.sqrt(3)), (32, mp.e / 2)):
+            h = c * mpf(10) ** k
             p = (h if a > 0 else -h) if is_inf(a) else a + side / h
             vals.append(f(p))
     finally:
@@ -361,7 +363,16 @@ def _integral(n, env):
 
 
 def _quad(body, x, env, lo, hi):
-    f = lambda p: ev(body, {**env, x: p})  # noqa: E731
+    digits = 40
+
+    def f(p):
+        with mp.workdps(max(digits, mp.dps)):
+            try:
+                return ev(body, {**env, x: p})
+            except Undefined:
+                if min(abs(p - lo), abs(p - hi)) < mpf(10) ** -20:
+                    return mpf(0)
+                raise
     a = mpf(-60) if is_inf(lo) else lo
     b = mpf(60) if is_inf(hi) else hi
     if is_inf(lo) and not is_inf(hi):
@@ -374,62 +385,38 @@ def _quad(body, x, env, lo, hi):
     cuts: dict = {}
     looked = [(k, p, None) for k, p in crit[:12]]
     looked += [(k, d, p) for k, p in crit[:12] if k == "pole" for d in [_touching(p, x)] if d is not None and x in T.free(d)]
+    fa, fb = float(a), float(b)
+    # a bound such as pi/2 rounds to the wrong side of a zero, so the ends are looked at separately
+    grid = [fa + (fb - fa) * i / steps for i in range(steps + 1)]
     for kind, part, check in looked:
-        g = lambda p: ev(part, {**env, x: p})  # noqa: B023,E731
-        prev = None
-        for i in range(steps + 1):
-            p = a + (b - a) * (mpf(i) / steps)
-            try:
-                v = g(p)
-            except (Undefined, Unknown):
-                prev = None
+        try:
+            g = compile_float(part, x, {k: v for k, v in env.items() if isinstance(v, mpf)})
+        except Unknown:
+            raise Unknown("critical") from None
+        for l, r in sign_changes(g, grid):
+            m = bisect(g, l, r)
+            if abs(g(m)) > 1e-3 * (1 + abs(g(l)) + abs(g(r))) and l != r:
+                continue  # a jump of tan or 1/x, not a zero
+            c = _sharpen(part, x, env, m)
+            if c is None:
+                raise Unknown("critical")
+            if check is not None:
+                try:
+                    if abs(ev(check, {**env, x: c})) > mpf(10) ** -15:
+                        continue
+                except (Undefined, Unknown):
+                    pass
+            if abs(c - lo) < mpf(10) ** -18 or abs(c - hi) < mpf(10) ** -18:
                 continue
-            if is_inf(v):
-                prev = None
-                continue
-            if abs(v) < mpf(10) ** -18:
-                if check is not None:
-                    try:
-                        if abs(ev(check, {**env, x: p})) > mpf(10) ** -15:
-                            prev = None
-                            continue
-                    except (Undefined, Unknown):
-                        pass
-                cuts[mp.nstr(p, 12)] = (p, kind)
-                prev = None
-                continue
-            if prev is not None and prev[1] * v < 0:
-                l, r = prev[0], p
-                vl = prev[1]
-                for _ in range(80):
-                    m = (l + r) / 2
-                    try:
-                        vm = g(m)
-                    except (Undefined, Unknown):
-                        break
-                    if vm == 0:
-                        l = r = m
-                        break
-                    if vl * vm < 0:
-                        r = m
-                    else:
-                        l, vl = m, vm
-                c = (l + r) / 2
-                if check is not None:
-                    try:
-                        if abs(ev(check, {**env, x: c})) > mpf(10) ** -15:
-                            prev = (p, v)
-                            continue
-                    except (Undefined, Unknown):
-                        pass
-                cuts[mp.nstr(c, 12)] = (c, kind)
-            prev = (p, v)
+            cuts[mp.nstr(c, 12)] = (c, kind)
     points = sorted((p for p, _ in cuts.values() if a < p < b))
     points = [p for i, p in enumerate(points) if i == 0 or p - points[i - 1] > (b - a) * mpf(10) ** -9]
     if len(points) > 12:
         raise Unknown("many cuts")
     ends = [lo, *points, hi]
-    total = mpf(0)
+    if (is_inf(lo) or is_inf(hi)) and any(m["t"] == "fn" and m["n"] in ("sin", "cos", "tan", "cot", "sec", "csc") and x in T.free(m) for m in T.walk(body)):
+        # endless oscillation: no numeric rule can be trusted, so only an exact value counts
+        return _exact_integral(body, x, env, lo, hi)
     infinite = []
     for l, r in zip(ends, ends[1:]):
         for v, side, other in ((l, 1, r), (r, -1, l)):
@@ -442,22 +429,102 @@ def _quad(body, x, env, lo, hi):
         if all(s == infinite[0] for s in infinite) and infinite[0] != 0:
             return mp.inf * infinite[0]
         return DNE
-    for l, r in zip(ends, ends[1:]):
-        if is_inf(l) or is_inf(r):
-            mid = mpf(0) if is_inf(l) and is_inf(r) else (r - 1 if is_inf(l) else l + 1)
-            v, err = _tail(f, l, mid) if is_inf(l) else (mpf(0), mpf(0))
-            w, err2 = _tail(f, r, mid) if is_inf(r) else (mpf(0), mpf(0))
-            if not (is_inf(l) and is_inf(r)):
-                m, e3 = mp.quad(f, [mid, r] if is_inf(l) else [l, mid], error=True)
-            else:
-                m, e3 = mpf(0), mpf(0)
-            v, err = v + w + m, err + err2 + e3
-        else:
-            v, err = mp.quad(f, [l, r], error=True)
-        if not mp.isfinite(v) or err > mpf(10) ** -14 * (1 + abs(v)):
+    edge = bool(points) or is_inf(lo) or is_inf(hi) or _open_end(f, lo, hi) or any(_vanishes(p, x, env, e) for _, p in crit for e in (lo, hi))
+    if edge:
+        # nodes sit extremely close to the ends; more digits keep 1e-25 apart from zero there
+        digits = 90
+        exact = _exact_or_none(body, x, env, lo, hi)
+        if exact is not None:
+            rough, _ = _pieces(f, ends)
+            if abs(rough - exact) < mpf(10) ** -4 * (1 + abs(exact)):
+                return exact
             raise Unknown("quadrature")
-        total += v
+    total, err = _pieces(f, ends)
+    if not mp.isfinite(total) or err > mpf(10) ** -14 * (1 + abs(total)):
+        raise Unknown("quadrature")
+    if not edge:
+        # a second rule with other points has to agree
+        other = mp.quad(f, [lo, (lo + hi) / 2, hi], method="gauss-legendre")
+        if abs(other - total) > mpf(10) ** -10 * (1 + abs(total)):
+            raise Unknown("quadrature")
     return total
+
+
+def _pieces(f, ends):
+    total, bad = mpf(0), mpf(0)
+    for l, r in zip(ends, ends[1:]):
+        parts = [(l, r)]
+        if is_inf(l) or is_inf(r):
+            mid = mpf(0) if is_inf(l) and is_inf(r) else r - 1 if is_inf(l) else l + 1
+            for end in (l, r):
+                if is_inf(end):
+                    v, err = _tail(f, end, mid)
+                    total, bad = total + v, bad + err
+            parts = [] if is_inf(l) and is_inf(r) else [(mid, r)] if is_inf(l) else [(l, mid)]
+        for p, q in parts:
+            v, err = mp.quad(f, [p, q], error=True)
+            total, bad = total + v, bad + err
+    return total, bad
+
+
+def _vanishes(part, x, env, end):
+    if is_inf(end):
+        return False
+    try:
+        return abs(ev(part, {**env, x: end})) < mpf(10) ** -15
+    except (Undefined, Unknown):
+        return True
+
+
+def _exact_or_none(body, x, env, lo, hi):
+    from .clock import attempt
+    from .symbolic import exact_integral
+    return attempt(3, exact_integral, body, x, env, lo, hi)
+
+
+def _open_end(f, l, r):
+    for p in (l, r):
+        try:
+            f(p)
+        except (Undefined, Unknown):
+            return True
+    return False
+
+
+def _exact_integral(body, x, env, lo, hi):
+    v = _exact_or_none(body, x, env, lo, hi)
+    if v is None:
+        raise Unknown("oscillation")
+    return v
+
+
+def _sharpen(part, x, env, start):
+    """The zero of a tree near a float, with full precision."""
+    f = lambda p: ev(part, {**env, x: p})  # noqa: E731
+    a = mpf(start)
+    try:
+        fa = f(a)
+        if fa == 0:
+            return a
+        b = a + mpf(10) ** -9 * (1 + abs(a))
+        fb = f(b)
+        for _ in range(30):
+            if fb == fa:
+                break
+            c = b - fb * (b - a) / (fb - fa)
+            if abs(c - start) > mpf(10) ** -4 * (1 + abs(a)):
+                return None
+            a, fa, b = b, fb, c
+            if abs(b - a) < mpf(10) ** -22 * (1 + abs(b)):
+                return b
+            fb = f(b)
+            if fb == 0:
+                return b
+        return b
+    except Undefined:
+        return a
+    except Unknown:
+        return None
 
 
 def _tail(f, end, mid):
@@ -472,18 +539,19 @@ def _end_behaviour(f, v, side, other):
     try:
         if is_inf(v):
             s = 1 if v > 0 else -1
-            pts = [s * mpf(10) ** k for k in (3, 5, 7, 9)]
+            pts = [s * c * mpf(10) ** k for k, c in ((3, mp.sqrt(2)), (5, mp.sqrt(3)), (7, mp.e / 2), (9, mp.sqrt(5)))]
             vals = [f(p) * abs(p) for p in pts]
         else:
             w = min(abs(other - v), mpf(1)) if not is_inf(other) else mpf(1)
-            hs = [w * mpf(10) ** -k for k in (3, 5, 7, 9)]
+            hs = [w * c * mpf(10) ** -k for k, c in ((3, mp.sqrt(2)), (5, mp.sqrt(3) / 2), (7, mp.e / 2), (9, mp.sqrt(5) / 2))]
             vals = [f(v + side * h) * h for h in hs]
     except Undefined:
         # the integrand has no real value on this piece
         raise Undefined("integrand") from None
     mags = [abs(q) for q in vals]
-    if mags[-1] == 0 or all(b <= a * mpf("0.75") or b < mpf(10) ** -30 for a, b in zip(mags, mags[1:])):
+    if mags[-1] == 0 or all(b <= a * mpf("0.2") or b < mpf(10) ** -30 for a, b in zip(mags, mags[1:])):
         return None
+    # 1/(x ln(x)^2) also converges, but too slowly for a sum over a finite piece to be trusted
     if is_inf(v) and any(p * q < 0 for p, q in zip(vals, vals[1:])):
         raise Unknown("oscillation")
     if all(b >= a * mpf("0.97") for a, b in zip(mags, mags[1:])) and mags[-1] > mpf(10) ** -12:

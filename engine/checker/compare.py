@@ -92,6 +92,7 @@ def compare(a, b, assumptions=(), only=None, positive=(), enough=14, strict_doma
     names = T.free(a) | T.free(b)
     res = Result("unknown", why="no_points")
     unknown = 0
+    numeric = T.has(a, "int", "lim") or T.has(b, "int", "lim")
     first_diff = None
     shrink = None
     for env, _nice in environments(names, assumptions, only, positive):
@@ -122,6 +123,8 @@ def compare(a, b, assumptions=(), only=None, positive=(), enough=14, strict_doma
                 res.notes.add("isolated")
             continue
         s = _same(va[1], vb[1])
+        if s is None and numeric and isinstance(va[1], mpf) and isinstance(vb[1], mpf) and abs(va[1] - vb[1]) < mpf(10) ** -12 * (1 + abs(va[1])):
+            s = True  # as close as numeric integration gets
         if s is True:
             res.points += 1
             if res.points >= enough and shrink is None and len(names) <= 1 and not only and _negatives_seen(res.points):

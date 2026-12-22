@@ -957,7 +957,7 @@ function parseStatement(raw: string, r: Reading): Statement {
     for (const t of alt) {
       if ("([{".includes(t.k) || t.k === "begin") d++;
       if (")]}".includes(t.k) || t.k === "end") d--;
-      if (d === 0 && [",", ";", "and"].includes(t.k)) flush(t.k); else part.push(t);
+      if (d === 0 && [",", ";", "and", "=>"].includes(t.k)) flush(t.k); else part.push(t);
     }
     flush("");
     // "x = 2, x = 3" and "x = 2, 3" list alternatives of one unknown; "x = 2, y = 3" holds together

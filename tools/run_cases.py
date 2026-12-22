@@ -28,11 +28,13 @@ def load(path):
             bad = next((k for k, q in enumerate(lines) if q.startswith("! ")), None)
             if bad is not None:
                 lines[bad] = lines[bad][2:]
-            out.append({"id": f"{topic}-{n}", "topic": topic, "lines": lines, "wrong_at": bad})
+            out.append({"id": f"{Path(path).stem[-1]}-{topic}-{n}", "topic": topic, "lines": lines, "wrong_at": bad})
     return out
 
 
 def parse_all(cases):
+    if len({c["id"] for c in cases}) != len(cases):
+        raise ValueError("two cases share an id")
     text = "\n".join(json.dumps({"id": c["id"], "lines": c["lines"]}) for c in cases)
     r = subprocess.run(["node", str(ROOT / "tools" / "parse.ts")], input=text, capture_output=True, text=True, encoding="utf-8", check=True)
     return {q["id"]: q["lines"] for q in map(json.loads, r.stdout.splitlines())}

@@ -11,6 +11,7 @@ from mpmath import mp, mpf
 from . import tree as T
 from .calculus import derivative
 from .clock import attempt
+from .fast import bisect, compile_float, sign_changes
 from .evaluate import DNE, Mat, Undefined, Unknown, ev, is_inf, same
 from .symbolic import symbol, to_sympy
 
@@ -177,74 +178,85 @@ def poly_roots(poly):
 NICE = [mpf(k) for k in range(-12, 13)] + [mpf(k) / 2 for k in (-5, -3, -1, 1, 3, 5)]
 
 
-def _scan(f, x, lo=-24, hi=24, steps=480):
-    """Roots of a non-algebraic f found by sign changes and near-touching minima."""
-    out = []
-    F = lambda p: ev(f, {x: p})  # noqa: E731
-
-    def value(p):
+def _polish(F, start):
+    """Newton-like refinement with 50 digits of a root found with floats; None when it isn't one."""
+    with mp.workdps(55):
+        a = mpf(start)
+        b = a + mpf(10) ** -9 * (1 + abs(a))
         try:
-            v = F(p)
+            fa = F(a)
+            if fa == 0:
+                return a
+            fb = F(b)
+            for _ in range(30):
+                if fb == fa:
+                    break
+                c = b - fb * (b - a) / (fb - fa)
+                if abs(c - start) > mpf(10) ** -4 * (1 + abs(a)):
+                    return None
+                a, fa, b = b, fb, c
+                fb = F(b)
+                if abs(b - a) < mpf(10) ** -50 * (1 + abs(b)) or fb == 0:
+                    break
+            return b if abs(fb) < mpf(10) ** -30 else None
         except (Undefined, Unknown):
             return None
-        return v if isinstance(v, mpf) and not is_inf(v) else None
 
+
+def _scan(f, x, lo=-24, hi=24, steps=1200):
+    """Roots of a non-algebraic f: floats find the places, 50 digits confirm them."""
+    g = compile_float(f, x)
+
+    def F(p):
+        v = ev(f, {x: p})
+        if not isinstance(v, mpf) or is_inf(v):
+            raise Unknown("value")
+        return v
+    out = []
     for p in NICE + [mp.pi * k / 12 for k in range(-24, 25)] + [mp.e, 1 / mp.e, mp.log(2), mp.log(3)]:
-        v = value(p)
-        if v is not None and abs(v) < mpf(10) ** -30:
-            out.append(Cand(+p))
-    old = mp.dps
-    mp.dps = 20
-    try:
-        grid = [mpf(lo) + mpf(hi - lo) * i / steps + mpf("0.00317") for i in range(steps + 1)]
-        grid += [mpf(10) ** -k * s for k in (1, 2, 3) for s in (1, -1, 3, -3)]
-        grid.sort()
-        vals = [value(p) for p in grid]
-    finally:
-        mp.dps = old
-    df = None
-    for i in range(1, len(grid)):
-        a, b = vals[i - 1], vals[i]
-        if a is None or b is None:
+        q = g(float(p))
+        if q == q and abs(q) > 1e-7:
             continue
-        if a * b < 0:
-            l, r, vl = grid[i - 1], grid[i], a
-            for _ in range(150):
-                m = (l + r) / 2
-                vm = value(m)
-                if vm is None or vm == 0:
-                    l = r = m
-                    break
-                if vl * vm < 0:
-                    r = m
-                else:
-                    l, vl = m, vm
-            m = (l + r) / 2
-            v = value(m)
-            if v is not None and abs(v) < mpf(10) ** -25 * (1 + abs(a) + abs(b)):
-                out.append(Cand(m))
-        elif i + 1 < len(grid) and vals[i + 1] is not None and abs(b) <= abs(a) and abs(b) <= abs(vals[i + 1]) and abs(b) < mpf("0.02") * (1 + abs(a - b) * 50):
-            try:
-                df = df or derivative(f, x)
-                l, r = grid[i - 1], grid[i + 1]
-                vl = ev(df, {x: l})
-                for _ in range(150):
-                    m = (l + r) / 2
-                    vm = ev(df, {x: m})
-                    if vl * vm <= 0:
-                        r = m
-                    else:
-                        l, vl = m, vm
-                m = (l + r) / 2
-                v = value(m)
-                if v is not None and abs(v) < mpf(10) ** -28:
-                    out.append(Cand(m))
-            except (Undefined, Unknown):
-                pass
+        try:
+            if abs(F(p)) < mpf(10) ** -30:
+                out.append(Cand(+p))
+        except (Undefined, Unknown):
+            pass
+    grid = sorted([lo + (hi - lo) * i / steps + 0.00317 for i in range(steps + 1)] + [s * 10.0 ** -k for k in (1, 2, 3) for s in (1, -1, 3, -3)])
+    for l, r in sign_changes(g, grid):
+        v = _polish(F, bisect(g, l, r))
+        if v is not None:
+            out.append(Cand(v))
+    # places where f only touches zero
+    try:
+        slope = derivative(f, x)
+        h = compile_float(slope, x)
+        for l, r in sign_changes(h, grid):
+            m = bisect(h, l, r)
+            if abs(g(m)) < 1e-6:
+                v = _polish(lambda p: ev(slope, {x: p}), m)
+                try:
+                    if v is not None and abs(F(v)) < mpf(10) ** -30:
+                        out.append(Cand(v))
+                except (Undefined, Unknown):
+                    pass
+    except Unknown:
+        pass
     return out
 
 
 _memo: dict = {}
+
+
+class SearchFailed(Unknown):
+    """The search for solutions didn't finish. Nothing may be concluded from what it had found."""
+
+
+def _search(f, x, quick):
+    found = attempt(6, _scan, f, x, -24, 24, 400 if quick else 1200)
+    if found is None:
+        raise SearchFailed("scan")
+    return found
 
 
 def roots(f, x, quick=False):
@@ -253,17 +265,13 @@ def roots(f, x, quick=False):
     if key in _memo:
         return _memo[key]
     got = attempt(4, norm_polynomial, f, x)
-    if got is not None:
-        poly, _ = got
-        if poly.is_zero:
-            res = ("all", False) if not got[1] else ([], False)
-            if res[0] != "all":
-                res = (_scan(f, x), False)
-        else:
-            cands = attempt(4, poly_roots, poly)
-            res = (cands, True) if cands is not None else (_scan(f, x), False)
+    if got is not None and got[0].is_zero:
+        res = ("all", False) if not got[1] else (_search(f, x, quick), False)
+    elif got is not None:
+        cands = attempt(4, poly_roots, got[0])
+        res = (cands, True) if cands is not None else (_search(f, x, quick), False)
     else:
-        cands = attempt(6, _scan, f, x, -24, 24, 160 if quick else 480, default=[])
+        cands = _search(f, x, quick)
         periodic = any(m["t"] == "fn" and m["n"] in ("sin", "cos", "tan", "cot", "sec", "csc") for m in T.walk(f))
         if not quick and not (periodic and cands):
             cands = cands + attempt(2.5, _solve, f, x, default=[])
