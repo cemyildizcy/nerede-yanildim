@@ -1,29 +1,31 @@
 "use client";
 
 import { useState } from "react";
-import { PANES } from "../../lib/keys.ts";
+import { panesFor } from "../../lib/keys.ts";
 import type { Key } from "../../lib/keys.ts";
+import type { Course } from "../../lib/math/ast.ts";
 import type { Lang } from "../../lib/kinds.ts";
 import { T } from "../../lib/words.ts";
 import { Maths } from "../Maths.tsx";
 
-export function Keyboard({ lang, onKey, onDelete, onEnter, onCopy, canCopy }: {
-  lang: Lang; onKey: (k: Key) => void; onDelete: () => void; onEnter: () => void; onCopy: () => void; canCopy: boolean;
+export function Keyboard({ lang, course, onKey, onDelete, onEnter, onCopy, canCopy }: {
+  lang: Lang; course?: Course; onKey: (k: Key) => void; onDelete: () => void; onEnter: () => void; onCopy: () => void; canCopy: boolean;
 }) {
-  const [pane, setPane] = useState(PANES[0].id);
+  const panes = panesFor(course);
+  const [pane, setPane] = useState(panes[0].id);
   const t = T[lang];
   const hold = (e: React.PointerEvent): void => e.preventDefault(); // the line keeps the cursor
-  const shown = PANES.find((p) => p.id === pane)!;
-  const face = (k: Key): string => (lang === "en" ? { veya: "or", yok: "none" }[k.show] ?? k.show : k.show);
-  const word = (k: Key): Key => (lang === "en" && k.put ? { ...k, put: k.put.replace(" veya ", " or ").replace("çözüm yok", "no solution") } : k);
+  const shown = panes.find((p) => p.id === pane)!;
+  const face = (k: Key): string => (lang === "en" ? { veya: "or", yok: "none", "yakınsak": "conv.", "ıraksak": "div.", devirli: "cyclic", "değil": "not" }[k.show] ?? k.show : k.show);
+  const word = (k: Key): Key => (lang === "en" && k.put ? { ...k, put: k.put.replace(" veya ", " or ").replace("çözüm yok", "no solution").replace("yakınsak", "converges").replace("ıraksak", "diverges").replace("devirli", "is cyclic").replace(/^\\text\{ değil\}$/, "\\text{ is not }") } : k);
   return (
     <div className="keyboard" role="group" aria-label={t.keyboard}>
       <div className="panes">
-        {PANES.map((p) => <button key={p.id} type="button" aria-pressed={p.id === pane} onPointerDown={hold} onClick={() => setPane(p.id)}>{p.name[lang]}</button>)}
+        {panes.map((p) => <button key={p.id} type="button" aria-pressed={p.id === pane} onPointerDown={hold} onClick={() => setPane(p.id)}>{p.name[lang]}</button>)}
       </div>
       <div className="keys">
         {shown.rows.flat().map((k, i) => (
-          <button key={`${pane}${i}`} type="button" className={k.tone} onPointerDown={hold} onClick={() => onKey(word(k))}>
+          <button key={`${pane}${i}`} type="button" className={[k.tone, !k.tex && k.show.length > 5 ? "long" : ""].filter(Boolean).join(" ") || undefined} onPointerDown={hold} onClick={() => onKey(word(k))}>
             {k.tex ? <Maths tex={k.show} hidden={!!k.say} /> : <span aria-hidden={!!k.say || undefined}>{face(k)}</span>}
             {k.say && <span className="away">{k.say[lang]}</span>}
           </button>

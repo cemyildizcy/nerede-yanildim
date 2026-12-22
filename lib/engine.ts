@@ -1,5 +1,6 @@
 // Page side of the worker: start it once, ask it, stop it when it takes too long.
 import type { Verdict } from "./messages.ts";
+import type { Call } from "./courses.ts";
 import type { ParsedLine } from "./math/ast.ts";
 
 export type EngineState = "idle" | "loading" | "ready" | "failed";
@@ -34,7 +35,7 @@ export class Engine {
   }
 
   /** null when it was stopped or could not run */
-  check(lines: ParsedLine[]): Promise<Verdict[] | null> {
+  check(lines: ParsedLine[] | Call): Promise<Verdict[] | null> {
     this.finish(null);
     this.warm();
     return new Promise((done) => {

@@ -672,6 +672,9 @@ class Groups:
         ok, u, v, env = test()
         if ok:
             return right("for_all", points=len(g) ** len(free), notes=[])
+        inside = {n["n"] for e in (a, b) for m in walk(e) if m["t"] == "call" and m["n"] in self.homs for n in walk(m["at"]) if n["t"] == "sym"}
+        if self.letters([a]) != self.letters([b]) or not (set(free) <= inside or set(free) <= set("abghxy")):
+            raise Unknown("undefined " + free[0])  # sigma^-1 = (1 2 3) is about one sigma that nobody introduced
         return wrong("differs", proof={"type": "for_all", "at": [{"name": x, "value": g.show(env[x].x)} for x in free], "left": self.show(u), "right": self.show(v)})
 
     # ---- showing --------------------------------------------------------------------------------------

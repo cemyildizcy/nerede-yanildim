@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { COURSES } from "../lib/courses.ts";
+import type { CourseId } from "../lib/courses.ts";
 import type { Lang } from "../lib/kinds.ts";
 import { PATHS, T } from "../lib/words.ts";
 import { Demo } from "./desk/Demo.tsx";
@@ -12,7 +14,8 @@ export function Home({ lang }: { lang: Lang }) {
         <div className="pitch">
           <h1>{t.name}</h1>
           <p>{t.heroLead}</p>
-          <div className="doors"><Link className="main" href={p.write}>{t.heroWrite}</Link><Link href={p.bank}>{t.heroBank}</Link></div>
+          <div className="doors">{(Object.keys(COURSES) as CourseId[]).map((c) => <Link key={c} className="main" href={`${p.bank}#${c}`}>{COURSES[c].name[lang]}</Link>)}</div>
+          <p className="own"><Link href={p.write}>{t.heroWrite}</Link></p>
         </div>
         <Demo lang={lang} />
         {/* eslint-disable-next-line @next/next/no-img-element */}

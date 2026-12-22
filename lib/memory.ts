@@ -1,6 +1,6 @@
 // The mistake notebook. Kept in this browser, only after the student asks for it.
 const KEY = "nerede-yanildim/hatalar/1";
-export type Slip = { at: string; kind: string | null; lines: string[]; line: number };
+export type Slip = { at: string; kind: string | null; lines: string[]; line: number; /** id of the course question */ task?: string };
 
 export function readSlips(): Slip[] | null {
   try {

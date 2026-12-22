@@ -1,0 +1,792 @@
+[
+ {
+  "id": "an3c-001",
+  "topic": "curves",
+  "lines": [
+   "r(t) = (cos t, sin t, t)",
+   "r'(t) = (-sin t, cos t, 1)",
+   "|r'(t)| = sqrt(sin^2 t + cos^2 t + 1) = √2",
+   "T(t) = r'(t)/|r'(t)| = (-sin t/√2, cos t/√2, 1/√2)",
+   "T'(t) = (-cos t/√2, -sin t/√2, 0)",
+   "N(t) = (-cos t, -sin t, 0)",
+   "κ(t) = |T'(t)|/|r'(t)| = 1/2"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Unit helix: speed sqrt 2, curvature 1/2, principal normal points to the axis."
+ },
+ {
+  "id": "an3c-002",
+  "topic": "curves",
+  "lines": [
+   "\\vec{r}(t) = \\left( t, t^{2}, \\frac{2}{3}t^{3} \\right)",
+   "\\vec{r}'(t) = \\left( 1, 2t, 2t^{2} \\right)",
+   "\\left| \\vec{r}'(t) \\right| = \\sqrt{1 + 4t^{2} + 4t^{4}} = 2t^{2} + 1",
+   "\\mathbf{T}(t) = \\left( \\frac{1}{2t^{2}+1}, \\frac{2t}{2t^{2}+1}, \\frac{2t^{2}}{2t^{2}+1} \\right)",
+   "\\kappa(t) = \\frac{2}{(2t^{2}+1)^{2}}",
+   "\\kappa(1) = \\frac{2}{9}"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Speed is the perfect square root 2t^2+1; curvature 2/(2t^2+1)^2, steps skipped."
+ },
+ {
+  "id": "an3c-003",
+  "topic": "curves",
+  "lines": [
+   "r(u) = 2cos u i + 2sin u j + u^2 k",
+   "r'(u) = (-2 sin u, 2 cos u, 2u)",
+   "r''(u) = (-2 cos u, -2 sin u, 2)",
+   "r'(u) · r''(u) = 4u",
+   "|r'(u)| = 2·√(1 + u²)",
+   "r'(0) × r''(0) = (4, 0, 8)"
+  ],
+  "wrong_at": 5,
+  "mistake": "third component of r'(0) × r''(0) is 4, written as 8",
+  "note": "r' x r'' at u=0 is (0,2,0)x(-2,0,2) = (4,0,4), not (4,0,8)."
+ },
+ {
+  "id": "an3c-004",
+  "topic": "curves",
+  "lines": [
+   "\\vec{r}(t) = \\langle t, t^2, t^3 \\rangle",
+   "\\vec{r}'(t) = \\langle 1, 2t, 3t^2 \\rangle",
+   "\\vec{r}''(t) = \\langle 0, 2, 6t \\rangle",
+   "\\vec{r}'(t) \\times \\vec{r}''(t) = \\langle 6t^2, -6t, 2 \\rangle",
+   "\\mathbf{B}(1) = \\frac{1}{\\sqrt{19}} \\langle 3, -3, 1 \\rangle",
+   "\\kappa(1) = \\frac{\\sqrt{76}}{14\\sqrt{14}}"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Twisted cubic; |(6,-6,2)| = sqrt 76, |r'(1)|^3 = 14 sqrt 14."
+ },
+ {
+  "id": "an3c-005",
+  "topic": "curves",
+  "lines": [
+   "r(θ) = (3cos θ, 3sin θ, 4θ)",
+   "r'(θ) = (-3sin θ, 3cos θ, 4)",
+   "|r'(θ)| = 5",
+   "T(θ) = (-3/5 sin θ, 3/5 cos θ, 4/5)",
+   "B(θ) = (4/5 sin θ, -4/5 cos θ, 3/5)",
+   "κ(θ) = 3/25, τ(θ) = 4/25"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Helix a=3, b=4: kappa = 3/25, tau = 4/25."
+ },
+ {
+  "id": "an3c-006",
+  "topic": "curves",
+  "lines": [
+   "r(t) = (e^t, e^(-t), √2 t)",
+   "r'(t) = (e^t, -e^(-t), √2)",
+   "|r'(t)| = sqrt(e^(2t) + e^(-2t) + 2) = e^t + e^(-t)",
+   "T(0) = (1/2, -1/2, √2/2)",
+   "κ(0) = √2/2"
+  ],
+  "wrong_at": 4,
+  "mistake": "κ(0) is √2/4, not √2/2",
+  "note": "r'(0) x r''(0) = (-√2, √2, 2) has length 2√2 and |r'(0)|^3 = 8, so κ(0) = √2/4."
+ },
+ {
+  "id": "an3c-007",
+  "topic": "curves",
+  "lines": [
+   "x = sin t, y = cos t, z = 2t",
+   "r'(t) = (cos t, -sin t, 2)",
+   "|r'(t)| = √5",
+   "T(t) = (cos t, -sin t, 2)/√5",
+   "N(t) = (sin t, cos t, 0)",
+   "κ(t) = 1/5"
+  ],
+  "wrong_at": 4,
+  "mistake": "principal normal has the wrong sign; it is (-sin t, -cos t, 0)",
+  "note": "T' = (-sin t, -cos t, 0)/√5, so N = (-sin t, -cos t, 0)."
+ },
+ {
+  "id": "an3c-008",
+  "topic": "curves",
+  "lines": [
+   "r(t) = (t^{2}, 2t, \\ln t), t > 0",
+   "r'(t) = \\left( 2t, 2, \\frac{1}{t} \\right)",
+   "|r'(t)| = 2t + \\frac{1}{t}",
+   "T(t) = \\frac{(2t^2, 2t, 1)}{2t^2+1}",
+   "r''(t) = \\left( 2, 0, \\frac{1}{t^{2}} \\right)"
+  ],
+  "wrong_at": 4,
+  "mistake": "derivative of 1/t is -1/t^2; the sign is lost",
+  "note": "Third component of r'' must be -1/t^2."
+ },
+ {
+  "id": "an3c-009",
+  "topic": "curves",
+  "lines": [
+   "r(t) = (t - sin t, 1 - cos t, 0), 0 < t < 2π",
+   "r'(t) = (1 - cos t, sin t, 0)",
+   "|r'(t)| = sqrt(2 - 2cos t) = 2 sin(t/2)",
+   "r''(t) = (sin t, cos t, 0)",
+   "|r'(t) × r''(t)| = 1 - cos t",
+   "κ(t) = 1/(4 sin(t/2))"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Cycloid: cross product z-component cos t - 1, curvature 1/(4 sin(t/2)) on (0, 2π)."
+ },
+ {
+  "id": "an3c-010",
+  "topic": "lines_planes",
+  "lines": [
+   "r(t) = (t, t^2, t^3), t = 1, teğet doğru?",
+   "r(1) = (1, 1, 1)",
+   "r'(t) = (1, 2t, 3t^2)",
+   "r'(1) = (1, 2, 3)",
+   "x - 1 = (y - 1)/2 = (z - 1)/3",
+   "teğet doğru: (x,y,z) = (2,3,4) + s(2,4,6)"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Symmetric form and another parametrisation through the point (2,3,4) on the same line."
+ },
+ {
+  "id": "an3c-011",
+  "topic": "lines_planes",
+  "lines": [
+   "\\vec{r}(t) = (\\cos t, \\sin t, 2t), t = \\frac{\\pi}{2}, normal düzlem?",
+   "\\vec{r}\\left(\\frac{\\pi}{2}\\right) = (0, 1, \\pi)",
+   "\\vec{r}'(t) = (-\\sin t, \\cos t, 2)",
+   "\\vec{r}'\\left(\\frac{\\pi}{2}\\right) = (-1, 0, 2)",
+   "-x + 2(z - \\pi) = 0",
+   "x - 2z + 2\\pi = 0"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Normal plane with normal r'(π/2) through (0,1,π)."
+ },
+ {
+  "id": "an3c-012",
+  "topic": "lines_planes",
+  "lines": [
+   "f(x,y) = x^2 + y^2, P(1,2), teğet düzlem?",
+   "f_x = 2x, f_y = 2y",
+   "f_x(1,2) = 2, f_y(1,2) = 4",
+   "f(1,2) = 5",
+   "z = 5 + 2(x - 1) + 4(y - 2)",
+   "teğet düzlem: 2x + 4y - z = 5"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Tangent plane to the graph at (1,2,5)."
+ },
+ {
+  "id": "an3c-013",
+  "topic": "lines_planes",
+  "lines": [
+   "x^2 + y^2 + z^2 = 9, P(1,2,2), normal doğru?",
+   "F(x,y,z) = x^2 + y^2 + z^2 - 9",
+   "\\nabla F = (2x, 2y, 2z)",
+   "\\nabla F(1,2,2) = (2, 4, 4)",
+   "x = 1 + s, y = 2 + 2s, z = 2 + 2s",
+   "\\frac{x}{1} = \\frac{y}{2} = \\frac{z}{2}"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Sphere normal line passes through the origin."
+ },
+ {
+  "id": "an3c-014",
+  "topic": "lines_planes",
+  "lines": [
+   "r(t) = (t^2, t, t^3), t = 1, normal düzlem?",
+   "r'(t) = (2t, 1, 3t^2)",
+   "r'(1) = (2, 1, 3)",
+   "2(x-1) + (y-1) + 3(z-1) = 0",
+   "2x + y + 3z = 5"
+  ],
+  "wrong_at": 4,
+  "mistake": "constant term: 2+1+3 = 6, not 5",
+  "note": "Correct plane is 2x+y+3z=6."
+ },
+ {
+  "id": "an3c-015",
+  "topic": "lines_planes",
+  "lines": [
+   "r(t) = (cos t, sin t, t), t = 0, osculating plane?",
+   "r'(0) = (0, 1, 1)",
+   "r''(0) = (-1, 0, 0)",
+   "r'(0) × r''(0) = (0, -1, 1)",
+   "osculating plane: y + z = 0"
+  ],
+  "wrong_at": 4,
+  "mistake": "sign of y: the plane is -y + z = 0",
+  "note": "Binormal direction (0,-1,1) gives z = y."
+ },
+ {
+  "id": "an3c-016",
+  "topic": "lines_planes",
+  "lines": [
+   "x^2 y + z^2 = 5, P(2,1,1), tangent plane?",
+   "F(x,y,z) = x^2 y + z^2 - 5",
+   "\\nabla F = (2xy, x^2, 2z)",
+   "\\nabla F(2,1,1) = (4, 2, 2)",
+   "4(x-2) + 2(y-1) + 2(z-1) = 0"
+  ],
+  "wrong_at": 3,
+  "mistake": "∂F/∂y = x^2 = 4 at P, so ∇F(2,1,1) = (4,4,2)",
+  "note": "Second component of the gradient evaluated as 2 instead of 4."
+ },
+ {
+  "id": "an3c-017",
+  "topic": "lines_planes",
+  "lines": [
+   "r(t) = (e^{t}, \\sin t, t^{2} + t), t = 0, tangent line?",
+   "r'(t) = (e^{t}, \\cos t, 2t + 1)",
+   "r'(0) = (1, 1, 1)",
+   "r(0) = (1, 0, 0)",
+   "x = 1 + u, y = u, z = u",
+   "x - 1 = y = z"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Tangent line at (1,0,0) with direction (1,1,1)."
+ },
+ {
+  "id": "an3c-018",
+  "topic": "arc_length",
+  "lines": [
+   "r(t) = (3\\cos t, 3\\sin t, 4t), 0 \\le t \\le \\pi, yay uzunluğu?",
+   "r'(t) = (-3\\sin t, 3\\cos t, 4)",
+   "|r'(t)| = \\sqrt{9\\sin^{2} t + 9\\cos^{2} t + 16} = 5",
+   "L = \\int_{0}^{\\pi} 5 \\, dt",
+   "L = 5\\pi"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Constant speed 5 over [0, π]."
+ },
+ {
+  "id": "an3c-019",
+  "topic": "arc_length",
+  "lines": [
+   "x = t^2, y = t^3, z = 0, 0 <= t <= 1, arc length?",
+   "r'(t) = (2t, 3t^2, 0)",
+   "|r'(t)| = sqrt(4t^2 + 9t^4) = t·sqrt(4 + 9t^2)",
+   "L = int_0^1 t sqrt(4 + 9t^2) dt",
+   "L = (13√13 - 8)/27"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Substitution w = 4+9t^2 gives (13^(3/2) - 8)/27."
+ },
+ {
+  "id": "an3c-020",
+  "topic": "arc_length",
+  "lines": [
+   "r(t) = (e^t cos t, e^t sin t, e^t), 0 ≤ t ≤ 1, yay uzunluğu?",
+   "r'(t) = (e^t(cos t - sin t), e^t(sin t + cos t), e^t)",
+   "|r'(t)| = √3·e^t",
+   "L = int_0^1 √3 e^t dt",
+   "L = √3 (e - 1)"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Speed sqrt3 e^t."
+ },
+ {
+  "id": "an3c-021",
+  "topic": "arc_length",
+  "lines": [
+   "r(t) = (2t, t^2, ln t), 1 <= t <= e, yay uzunluğu?",
+   "r'(t) = (2, 2t, 1/t)",
+   "|r'(t)| = sqrt(4 + 4t^2 + 1/t^2) = 2t + 1/t",
+   "L = [t^2 + ln t]_1^e",
+   "L = e^2 + 1"
+  ],
+  "wrong_at": 4,
+  "mistake": "lower bound 1^2 = 1 not subtracted; L = e^2",
+  "note": "(e^2+1) - 1 = e^2."
+ },
+ {
+  "id": "an3c-022",
+  "topic": "arc_length",
+  "lines": [
+   "r(t) = (\\cos 2t, \\sin 2t, t), 0 \\le t \\le 2\\pi, arc length?",
+   "r'(t) = (-2\\sin 2t, 2\\cos 2t, 1)",
+   "|r'(t)| = \\sqrt{5}",
+   "L = \\int_{0}^{2\\pi} \\sqrt{5} \\, dt = \\sqrt{5}\\pi"
+  ],
+  "wrong_at": 3,
+  "mistake": "the integral is 2√5 π, the factor 2 is lost",
+  "note": "L = sqrt5 * 2π."
+ },
+ {
+  "id": "an3c-023",
+  "topic": "intersection",
+  "lines": [
+   "x^2 + y^2 + z^2 = 4, z = 1",
+   "x^2 + y^2 + 1 = 4",
+   "x^2 + y^2 = 3",
+   "x = √3 cos t, y = √3 sin t",
+   "r(t) = (√3 cos t, √3 sin t, 1)"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Circle of radius sqrt3 in the plane z=1."
+ },
+ {
+  "id": "an3c-024",
+  "topic": "intersection",
+  "lines": [
+   "(x-1)^{2} + y^{2} = 1, z = x^{2} + y^{2}",
+   "x = 1 + \\cos t, y = \\sin t",
+   "z = (1+\\cos t)^{2} + \\sin^{2} t",
+   "z = 2 + 2\\cos t",
+   "r(t) = (1 + \\cos t, \\sin t, 2 + 2\\cos t)"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Cylinder meets paraboloid; z = 2x there."
+ },
+ {
+  "id": "an3c-025",
+  "topic": "intersection",
+  "lines": [
+   "z = x^2 + y^2, z = 2y + 3",
+   "x^2 + y^2 = 2y + 3",
+   "x^2 + (y - 1)^2 = 4",
+   "x = 2cos θ, y = 1 + 2sin θ",
+   "r(θ) = (2cos θ, 1 + 2sin θ, 5 + 2sin θ)"
+  ],
+  "wrong_at": 4,
+  "mistake": "z = 2y + 3 = 5 + 4 sin θ, not 5 + 2 sin θ",
+  "note": "Factor 2 lost in z."
+ },
+ {
+  "id": "an3c-026",
+  "topic": "intersection",
+  "lines": [
+   "x^2 + y^2 = 4, x + z = 2",
+   "r(t) = (2cos t, 2sin t, 2 - 2cos t)",
+   "y^2 = 4 - x^2",
+   "y^2 = z(4 - z)",
+   "y^2 + z^2 = 4"
+  ],
+  "wrong_at": 4,
+  "mistake": "x = 2 - z gives y^2 + (2 - z)^2 = 4, not y^2 + z^2 = 4",
+  "note": "Projection onto yz-plane is (z-2)^2 + y^2 = 4."
+ },
+ {
+  "id": "an3c-027",
+  "topic": "partial",
+  "lines": [
+   "f(x,y) = x^3 y^2 + sin(xy)",
+   "f_x = 3x^2 y^2 + y cos(xy)",
+   "f_y = 2x^3 y + x cos(xy)",
+   "f_xy = 6x^2 y + cos(xy) - xy sin(xy)",
+   "f_xx = 6x y^2 - y^2 sin(xy)"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Product and chain rule; all four correct."
+ },
+ {
+  "id": "an3c-028",
+  "topic": "partial",
+  "lines": [
+   "f(x,y) = x^{2} e^{y} + y \\ln x",
+   "\\frac{\\partial f}{\\partial x} = 2x e^{y} + \\frac{y}{x}",
+   "\\frac{\\partial f}{\\partial y} = x^{2} e^{y} + \\ln x",
+   "\\nabla f(1, 0) = (2, 1)",
+   "u = (3/5, 4/5)",
+   "D_u f(1,0) = 2 \\cdot \\frac{3}{5} + 1 \\cdot \\frac{4}{5} = 2"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Gradient (2,1), directional derivative 6/5+4/5 = 2."
+ },
+ {
+  "id": "an3c-029",
+  "topic": "partial",
+  "lines": [
+   "f(x,y,z) = x y^2 z^3, P(1,2,1)",
+   "∇f = (y^2 z^3, 2xy z^3, 3x y^2 z^2)",
+   "∇f(1,2,1) = (4, 4, 12)",
+   "u = (2, -2, 1)",
+   "|u| = 3",
+   "D_u f(1,2,1) = (4·2 + 4·(-2) + 12·1)/3 = 4"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Non-unit u is normalised: 12/3 = 4."
+ },
+ {
+  "id": "an3c-030",
+  "topic": "partial",
+  "lines": [
+   "f(x,y) = x^2 y - y^3",
+   "∂f/∂x = 2xy",
+   "∂f/∂y = x^2 - 3y^2",
+   "∂²f/∂x∂y = 2x",
+   "∇f(2,1) = (4, 1)",
+   "u = (1, 1)",
+   "D_u f(2,1) = 5"
+  ],
+  "wrong_at": 6,
+  "mistake": "u is not normalised: the derivative is 5/√2",
+  "note": "u/|u| must be used, so 5/√2, not 5."
+ },
+ {
+  "id": "an3c-031",
+  "topic": "partial",
+  "lines": [
+   "f(x,y) = \\ln(x^{2}+y^{2})",
+   "f_x = \\frac{2x}{x^{2}+y^{2}}",
+   "f_y = \\frac{2y}{x^{2}+y^{2}}",
+   "f_{xx} = \\frac{2y^{2} - 2x^{2}}{(x^{2}+y^{2})^{2}}",
+   "f_{yy} = \\frac{2x^{2} - 2y^{2}}{(x^{2}+y^{2})^{2}}",
+   "f_{xx} + f_{yy} = 0"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "ln(x^2+y^2) is harmonic."
+ },
+ {
+  "id": "an3c-032",
+  "topic": "partial",
+  "lines": [
+   "f(x,y) = x cos y + e^(xy)",
+   "f_x = cos y + y e^(xy)",
+   "f_y = -x sin y + x e^(xy)",
+   "f_xy = -sin y + xy e^(xy)",
+   "f_xy(0, 0) = 0"
+  ],
+  "wrong_at": 3,
+  "mistake": "product rule: d/dy (y e^(xy)) = e^(xy) + xy e^(xy); the e^(xy) term is missing",
+  "note": "f_xy = -sin y + (1+xy) e^(xy)."
+ },
+ {
+  "id": "an3c-033",
+  "topic": "limit2",
+  "lines": [
+   "\\lim_{(x,y)\\to(0,0)} \\frac{xy}{x^{2}+y^{2}}",
+   "y = mx",
+   "\\lim_{x \\to 0} \\frac{m x^{2}}{x^{2} + m^{2} x^{2}} = \\frac{m}{1+m^{2}}",
+   "yok"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Path limit depends on the slope m, so no limit."
+ },
+ {
+  "id": "an3c-034",
+  "topic": "limit2",
+  "lines": [
+   "lim_((x,y)->(0,0)) (x^4 - y^4)/(x^2 + y^2)",
+   "= lim_((x,y)->(0,0)) (x^2 - y^2)(x^2 + y^2)/(x^2 + y^2)",
+   "= lim_((x,y)->(0,0)) (x^2 - y^2)",
+   "= 0"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Cancel x^2+y^2; polynomial limit 0."
+ },
+ {
+  "id": "an3c-035",
+  "topic": "limit2",
+  "lines": [
+   "lim_((x,y)->(0,0)) x^2 y/(x^4 + y^2)",
+   "y = mx",
+   "lim_(x->0) (m x^3)/(x^4 + m^2 x^2) = 0",
+   "lim_((x,y)->(0,0)) x^2 y/(x^4 + y^2) = 0"
+  ],
+  "wrong_at": 3,
+  "mistake": "straight lines are not enough; along y = x^2 the value is 1/2, so the limit does not exist",
+  "note": "Path y=x^2 gives 1/2 while lines give 0."
+ },
+ {
+  "id": "an3c-036",
+  "topic": "lagrange",
+  "lines": [
+   "f(x,y) = xy, g(x,y) = x^2 + y^2 = 8, en büyük ve en küçük değer?",
+   "∇f = λ∇g",
+   "y = 2λx, x = 2λy",
+   "x^2 = y^2",
+   "x^2 = 4, y^2 = 4",
+   "max = 4, min = -4"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Four points (±2,±2); values ±4."
+ },
+ {
+  "id": "an3c-037",
+  "topic": "lagrange",
+  "lines": [
+   "f(x,y) = 3x + 4y, x^{2} + y^{2} = 25, max and min?",
+   "g(x,y) = x^2 + y^2 - 25",
+   "(3, 4) = \\lambda (2x, 2y)",
+   "x = \\frac{3}{2\\lambda}, y = \\frac{2}{\\lambda}",
+   "\\frac{25}{4\\lambda^{2}} = 25",
+   "\\lambda = \\pm \\frac{1}{2}",
+   "(3, 4), (-3, -4)",
+   "max = 25, min = -25"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Extrema at ±(3,4)."
+ },
+ {
+  "id": "an3c-038",
+  "topic": "lagrange",
+  "lines": [
+   "f(x,y) = x^2 + 2y^2, g(x,y) = x + y = 6",
+   "2x = λ, 4y = λ",
+   "x = 2y",
+   "3y = 6",
+   "x = 4, y = 2",
+   "min = 24"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Single point (4,2), value 24."
+ },
+ {
+  "id": "an3c-039",
+  "topic": "lagrange",
+  "lines": [
+   "f(x,y) = x^2 y, x^2 + y^2 = 3, en büyük ve en küçük değer?",
+   "2xy = 2λx, x^2 = 2λy",
+   "λ = y",
+   "x^2 = 2y^2",
+   "y = ±1, x = ±√2",
+   "max = 2, min = -2"
+  ],
+  "wrong_at": 2,
+  "mistake": "divides by x without the case x = 0; the points (0, ±√3) are lost",
+  "note": "x = 0 gives λ = 0, y = ±√3, never handled."
+ },
+ {
+  "id": "an3c-040",
+  "topic": "lagrange",
+  "lines": [
+   "f(x,y) = x^2 + y^2, g(x,y) = xy = 4",
+   "\\nabla f = (2x, 2y), \\nabla g = (y, x)",
+   "2x = \\lambda y, 2y = \\lambda x",
+   "x^{2} = y^{2}",
+   "(2, 2), (-2, 2)",
+   "min = 8"
+  ],
+  "wrong_at": 4,
+  "mistake": "(-2,2) does not satisfy xy = 4; the second point is (-2,-2)",
+  "note": "x = y from xy = 4 > 0, so (2,2), (-2,-2)."
+ },
+ {
+  "id": "an3c-041",
+  "topic": "lagrange",
+  "lines": [
+   "f(x,y,z) = x + 2y + 2z, x^2 + y^2 + z^2 = 9, max and min?",
+   "1 = 2λx, 2 = 2λy, 2 = 2λz",
+   "y = 2x, z = 2x",
+   "9x^2 = 9",
+   "(1, 2, 2), (-1, -2, -2)",
+   "max = 9, min = -9"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Points ±(1,2,2), values ±9."
+ },
+ {
+  "id": "an3c-042",
+  "topic": "lagrange",
+  "lines": [
+   "f(x,y) = x^2 - y, x^2 + 4y^2 = 4, en büyük ve en küçük değer?",
+   "2x = 2λx, -1 = 8λy",
+   "x(1 - λ) = 0",
+   "x = 0 veya λ = 1",
+   "x = 0, y = ±1",
+   "λ = 1, y = -1/8, x^2 = 63/16",
+   "max = 65/16, min = -1"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Cases x=0 and λ=1; max 63/16+1/8 = 65/16, min -1 at (0,1)."
+ },
+ {
+  "id": "an3c-043",
+  "topic": "critical",
+  "lines": [
+   "f(x,y) = x^3 - 3x + y^2, kritik noktalar?",
+   "f_x = 3x^2 - 3 = 0, f_y = 2y = 0",
+   "x = ±1, y = 0",
+   "kritik noktalar: (1,0), (-1,0)",
+   "(1,0) yerel minimum",
+   "(-1,0) eyer noktası"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Minimum at (1,0), saddle at (-1,0)."
+ },
+ {
+  "id": "an3c-044",
+  "topic": "critical",
+  "lines": [
+   "f(x,y) = x^{3} + y^{3} - 3xy",
+   "f_x = 3x^{2} - 3y = 0, f_y = 3y^{2} - 3x = 0",
+   "y = x^{2}",
+   "x^{4} = x",
+   "x^{3} = 1",
+   "(1,1) local minimum"
+  ],
+  "wrong_at": 4,
+  "mistake": "divides x^4 = x by x; the point (0,0) is lost",
+  "note": "x(x^3-1)=0 also gives x = 0."
+ },
+ {
+  "id": "an3c-045",
+  "topic": "critical",
+  "lines": [
+   "f(x,y) = x^4 + y^4 - 4xy, critical points?",
+   "∇f = (4x^3 - 4y, 4y^3 - 4x)",
+   "y = x^3, x = y^3",
+   "x(x^8 - 1) = 0",
+   "critical points: (0,0), (1,1), (-1,-1)",
+   "(0,0) saddle point",
+   "(1,1) local minimum, (-1,-1) local minimum"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Saddle at origin, two minima."
+ },
+ {
+  "id": "an3c-046",
+  "topic": "critical",
+  "lines": [
+   "f(x,y) = xy - x^2 - y^2 + 3x",
+   "f_x = y - 2x + 3, f_y = x - 2y",
+   "x = 2y, y - 4y + 3 = 0",
+   "(x, y) = (2, 1)",
+   "f_xx f_yy - f_xy^2 = 3 > 0",
+   "(2,1) yerel minimum"
+  ],
+  "wrong_at": 5,
+  "mistake": "f_xx = -2 < 0, so (2,1) is a local maximum",
+  "note": "D>0 and f_xx<0."
+ },
+ {
+  "id": "an3c-047",
+  "topic": "eigenvalue",
+  "lines": [
+   "A = [2, 1; 1, 2]",
+   "det(A - λI) = 0",
+   "det([2-λ, 1; 1, 2-λ]) = 0",
+   "(2 - λ)^2 - 1 = 0",
+   "λ^2 - 4λ + 3 = 0",
+   "λ = 1 veya λ = 3"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Eigenvalues 1 and 3."
+ },
+ {
+  "id": "an3c-048",
+  "topic": "eigenvalue",
+  "lines": [
+   "A = \\begin{pmatrix} 4 & 2 \\\\ 1 & 3 \\end{pmatrix}",
+   "\\det(A - \\lambda I) = 0",
+   "\\begin{vmatrix} 4-\\lambda & 2 \\\\ 1 & 3-\\lambda \\end{vmatrix} = 0",
+   "(4-\\lambda)(3-\\lambda) - 2 = 0",
+   "\\lambda^{2} - 7\\lambda + 10 = 0",
+   "(\\lambda - 2)(\\lambda - 5) = 0",
+   "λ = 2 or λ = 5"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Eigenvalues 2 and 5."
+ },
+ {
+  "id": "an3c-049",
+  "topic": "eigenvalue",
+  "lines": [
+   "A = [1, 2; 3, 2]",
+   "det(A - λI) = 0",
+   "(1-λ)(2-λ) - 6 = 0",
+   "λ^2 - 3λ - 4 = 0",
+   "(λ + 4)(λ - 1) = 0",
+   "λ = -4 veya λ = 1"
+  ],
+  "wrong_at": 4,
+  "mistake": "wrong factorisation: λ^2 - 3λ - 4 = (λ - 4)(λ + 1)",
+  "note": "Eigenvalues 4 and -1."
+ },
+ {
+  "id": "an3c-050",
+  "topic": "eigenvalue",
+  "lines": [
+   "A = [5, 2; 2, 2]",
+   "det(A - λI) = 0",
+   "(5 - λ)(2 - λ) + 4 = 0",
+   "λ^2 - 7λ + 14 = 0"
+  ],
+  "wrong_at": 2,
+  "mistake": "determinant is ad - bc: minus 4, not plus 4",
+  "note": "Correct: (5-λ)(2-λ) - 4 = 0."
+ },
+ {
+  "id": "an3c-051",
+  "topic": "eigenvalue",
+  "lines": [
+   "A = [2, 0, 0; 0, 3, 1; 0, 1, 3]",
+   "det(A - λI) = 0",
+   "(2 - λ)((3 - λ)^2 - 1) = 0",
+   "(2 - λ)(λ - 2)(λ - 4) = 0",
+   "λ = 2 veya λ = 4"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "2 is a double eigenvalue, 4 simple."
+ },
+ {
+  "id": "an3c-052",
+  "topic": "eigenvalue",
+  "lines": [
+   "A = \\begin{pmatrix}1&0&1\\\\0&2&0\\\\1&0&1\\end{pmatrix}",
+   "\\det(A - \\lambda I) = 0",
+   "(2-\\lambda)\\left((1-\\lambda)^{2} - 1\\right) = 0",
+   "(2-\\lambda) \\cdot \\lambda \\cdot (\\lambda - 2) = 0",
+   "\\lambda = 2"
+  ],
+  "wrong_at": 4,
+  "mistake": "the eigenvalue λ = 0 is lost",
+  "note": "Eigenvalues 0, 2, 2."
+ },
+ {
+  "id": "an3c-053",
+  "topic": "eigenvalue",
+  "lines": [
+   "A = \\begin{pmatrix} 3 & -1 \\\\ -1 & 3 \\end{pmatrix}",
+   "\\det(A - \\lambda I) = 0",
+   "(3-\\lambda)^{2} - 1 = 0",
+   "(3-\\lambda)^{2} = 1",
+   "3 - \\lambda = \\pm 1",
+   "\\lambda = 2 veya \\lambda = 4"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Square-root step keeping both signs."
+ },
+ {
+  "id": "an3c-054",
+  "topic": "eigenvalue",
+  "lines": [
+   "A = [2, 1, 0; 1, 2, 0; 0, 0, 5]",
+   "det(A - λI) = 0",
+   "(5-λ)·((2-λ)² - 1) = 0",
+   "(5-λ)(λ² - 4λ + 3) = 0",
+   "(5-λ)(λ-1)(λ-3) = 0",
+   "λ = 1 veya λ = 3 veya λ = 5"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Block diagonal; eigenvalues 1, 3, 5."
+ }
+]

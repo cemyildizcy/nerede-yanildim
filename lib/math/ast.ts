@@ -6,7 +6,7 @@ export type Node =
   | { t: "sym"; n: string }
   | { t: "const"; n: "pi" | "e" | "inf" | "i" }
   | { t: "add"; a: Node[] }
-  | { t: "mul"; a: Node[] }
+  | { t: "mul"; a: Node[]; dot?: true }
   | { t: "neg"; a: Node }
   | { t: "div"; a: Node; b: Node }
   | { t: "pow"; a: Node; b: Node }
@@ -61,6 +61,8 @@ export type Statement = {
   ops: RowOp[];
   /** what the line says it is: "tangent plane: ..." */
   label?: Label;
+  /** one label for every alternative: "(1,1) local minimum, (0,0) saddle point" */
+  labels?: Label[];
   /** what the problem asks for, when it says so */
   ask?: Label;
   /** everything that is asked for, when there is more than one thing */

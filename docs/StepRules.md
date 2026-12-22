@@ -169,6 +169,7 @@ A direction goes to the end of the problem line: `(1 2 3)(2 4), sağdan sola`.
 G1. A line is right when it is true in the given group, wrong when it is not. In Z_n and U(n), `5·7 = 35 = 11` is right modulo n. Numbers that count something (orders, sizes, φ, ebob, ekok, index) are ordinary numbers.
 G1a. With a map f from G to H, values f(x) are elements of H and are computed there: with H = Z_4, `f(3) + f(3) = 6 = 2` is right.
 G2. A line with free letters such as `f(x+y) = f(x) + f(y)` has to hold for all elements.
+G2a. A letter that nobody introduced, such as `σ` without `σ = ...`, is not judged: not sure.
 G3. A set or a list has to be complete: a missing or an extra element is wrong. The order doesn't matter.
 G4. Products of permutations are read from right to left. When the problem doesn't say so, a solution that consistently reads from left to right is accepted with a note; when the problem says `sağdan sola` or `soldan sağa` (`right to left`, `left to right`), only that counts.
 G5. Equations in Z_n: a line that loses a solution is wrong; a line in the middle may have extra ones, the last line must not. `x = 2, 5, 8, 11` lists all solutions.

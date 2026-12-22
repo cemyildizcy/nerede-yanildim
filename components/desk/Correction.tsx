@@ -11,7 +11,7 @@ import { T } from "../../lib/words.ts";
 import { Maths, Rich } from "../Maths.tsx";
 import { Graph } from "./Graph.tsx";
 
-export function Correction({ v, marks, n, lead, lang, onFix, onWrite }: { v: Verdict; marks: Marks; n: number; lead: string | null; lang: Lang; onFix: () => void; onWrite: (tex: string) => void }) {
+export function Correction({ v, marks, n, lead, lang, trap, onFix, onWrite }: { v: Verdict; trap?: string; marks: Marks; n: number; lead: string | null; lang: Lang; onFix: () => void; onWrite: (tex: string) => void }) {
   const t = T[lang];
   const [step, setStep] = useState(0);
   const [film, setFilm] = useState(false);
@@ -26,6 +26,7 @@ export function Correction({ v, marks, n, lead, lang, onFix, onWrite }: { v: Ver
     <div className="correction">
       <div className="says">
         <h2>{t.firstMistake(n)}</h2>
+        {trap && <p><Rich text={trap} /></p>}
         {proofSentences(v, n, lang).map((s) => <p key={s}><Rich text={s} /></p>)}
         <ol className="hints" ref={list}>
           {step > 0 && <li tabIndex={-1}><h3>{t.hintTitles[0]}</h3><p>{look}</p></li>}
@@ -43,7 +44,7 @@ export function Correction({ v, marks, n, lead, lang, onFix, onWrite }: { v: Ver
           )}
         </ol>
         <div className="choices">
-          {step < 3 && <button type="button" className="hint" onClick={() => setStep(step + 1)}>{step ? t.hintNext : t.hintAsk}</button>}
+          {step < 3 && v.code !== "model" && <button type="button" className="hint" onClick={() => setStep(step + 1)}>{step ? t.hintNext : t.hintAsk}</button>}
           {file && !film && <button type="button" className="film-open" onClick={() => setFilm(true)}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l12 7-12 7z" /></svg>{t.watch}</button>}
           <button type="button" className="go" onClick={onFix}>{t.fixGo}</button>
         </div>

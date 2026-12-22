@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Offline } from "./Offline.tsx";
 import type { Lang } from "../lib/kinds.ts";
 import { PATHS, T } from "../lib/words.ts";
 
@@ -17,7 +18,7 @@ export function Shell({ lang, here, children }: { lang: Lang; here: Where; child
         </nav>
       </header>
       {children}
-      <footer className="foot"><p>{t.privacy}</p><p><a href="https://cemyildiz.net">{t.by}</a></p></footer>
+      <footer className="foot"><p>{t.privacy}</p><Offline lang={lang} /><p><a href="https://cemyildiz.net">{t.by}</a></p></footer>
     </div>
   );
 }

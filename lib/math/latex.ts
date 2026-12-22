@@ -1,6 +1,6 @@
 // Tree back to LaTeX, for the live preview and for the proof lines.
 
-import { groupLatex } from "./group.ts";
+import { groupLatex, GROUP_WORDS } from "./group.ts";
 import type { Label, Node, Rel, RowOp, Statement } from "./ast.ts";
 
 const GREEK = new Set(["alpha", "beta", "gamma", "theta", "lambda", "omega", "phi", "Delta", "kappa", "tau", "sigma", "rho"]);
@@ -25,7 +25,8 @@ function level(n: Node): number {
   switch (n.t) {
     case "add": case "pm": return 1;
     case "neg": return 1;
-    case "mul": case "int": case "lim": case "sum": case "diff": case "cross": case "lim2": return 2;
+    case "mul": case "int": case "lim": case "sum": case "diff": case "lim2": return 2;
+    case "cross": return 1.5;
     case "g": return n.k === "times" ? 2 : n.k === "mod" ? 1 : 5;
     case "div": return 4;
     case "pow": return 4;
@@ -58,6 +59,7 @@ function print(n: Node): string {
     case "neg": return "-" + at(n.a, 2);
     case "pm": return (n.a ? toLatex(n.a) : "") + (n.s > 0 ? "\\pm " : "\\mp ") + at(n.b, 2);
     case "mul": {
+      if (n.dot) return n.a.map((c) => (level(c) < 2 || c.t === "int" || c.t === "lim" ? wrap(toLatex(c)) : toLatex(c))).join(" \\cdot ");
       let out = "";
       n.a.forEach((c, i) => {
         const last = i === n.a.length - 1;
@@ -113,7 +115,7 @@ function print(n: Node): string {
     case "sum": return `\\sum_{${symbol(n.x)}=${toLatex(n.lo)}}^{${toLatex(n.hi)}} ${at(n.a, 2)}`;
     case "g": return groupLatex(n, toLatex, (c) => at(c, 3));
     case "vec": return wrap(n.a.map(toLatex).join(",\\; "));
-    case "cross": return `${at(n.a, 3)} \\times ${at(n.b, 3)}`;
+    case "cross": return `${at(n.a, 2)} \\times ${at(n.b, 3)}`;
     case "partial": {
       const where = n.at ? (n.at.t === "vec" ? toLatex(n.at) : wrap(toLatex(n.at))) : "";
       if (n.n) return `${symbol(n.n)}_{${n.xs.map(symbol).join("")}}${where}`;
@@ -165,19 +167,24 @@ export function markedLatex(s: Statement, marks: { parts: Set<Node>; gap: { afte
 
 /** LaTeX that our own parser reads back to the same tree; what the visual editor opens a line with. */
 export function editLatex(s: Statement, words: { or: string; none: string }): string {
+  GROUP_WORDS.en = words.or === "or";
   if (s.empty) return `\\text{${words.none}}`;
   const ops = s.ops.map((o) => (o.k === "swap" ? `R_{${o.i}}\\leftrightarrow R_{${o.j}}` : `R_{${o.i}}\\to ${toLatex(o.e)}`)).join(",\\;");
   // "x = 2 ve x = 3" stays with its "ve", a system gets semicolons
   const values = (alt: Rel[]): boolean => alt.length > 1 && alt.every((r) => r.e[0].t === "sym" && r.e[0].n.split("_")[0] === (alt[0].e[0] as { n: string }).n.split("_")[0]);
   const body = s.or.map((alt) => alt.map(relToLatex).join(values(alt) ? "\\text{ ve }" : ";\\;")).join(`\\text{ ${words.or} }`);
+  if (s.labels) return s.or.map((alt, i) => `${alt.map(relToLatex).join(",")}\\text{ ${LABEL_WORDS[s.labels![i]][words.or === "or" ? 1 : 0]}}`).join(",");
   const label = s.label ? `\\text{${LABEL_WORDS[s.label][words.or === "or" ? 1 : 0]}: }` : "", ask = (s.asks ?? (s.ask ? [s.ask] : [])).map((q) => `,\\;\\text{${LABEL_WORDS[q][words.or === "or" ? 1 : 0]}?}`).join("");
   return label + (ops ? `${ops}:\\;` : s.lead === "~" ? "\\sim " : s.lead === "=" ? "=" : "") + body + ask;
 }
 
 export function statementToLatex(_raw: string, s: Statement, words: { or: string; none: string } = { or: "veya", none: "çözüm yok" }): string {
+  GROUP_WORDS.en = words.or === "or";
   if (s.empty) return `\\text{${words.none}}`;
   const body = s.or.map((alt) => (alt.length > 1 && alt.every((r) => r.o.length) ? `\\left\\{\\begin{aligned}${alt.map((r) => relToLatex(r).replace(" = ", " &= ")).join("\\\\ ")}\\end{aligned}\\right.` : alt.map(relToLatex).join(",\\; "))).join(` \\;\\text{${words.or}}\\; `);
-  const label = s.label ? `\\text{${LABEL_WORDS[s.label][words.or === "or" ? 1 : 0]}: }` : "";
+  const w = words.or === "or" ? 1 : 0;
+  if (s.labels) return s.or.map((alt, i) => `${alt.map(relToLatex).join(",\\; ")}\\text{ ${LABEL_WORDS[s.labels![i]][w]}}`).join(",\\;");
+  const label = s.label ? `\\text{${LABEL_WORDS[s.label][w]}: }` : "";
   const ask = (s.asks ?? (s.ask ? [s.ask] : [])).map((q) => `\\quad\\text{${LABEL_WORDS[q][words.or === "or" ? 1 : 0]}?}`).join("");
   const lead = s.lead === "=" ? "= " : s.lead === "~" ? (s.ops.length ? `\\xrightarrow{${s.ops.map(rowOp).join(",\\, ")}} ` : "\\sim ") : "";
   return label + lead + body + ask;

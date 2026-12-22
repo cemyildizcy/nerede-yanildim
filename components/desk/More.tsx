@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Lang } from "../../lib/kinds.ts";
 import { remember, readSlips, switchOn } from "../../lib/memory.ts";
 import { lineLatex } from "../../lib/messages.ts";
+import type { Course } from "../../lib/math/ast.ts";
 import { parseLine } from "../../lib/math/parse.ts";
 import { practice } from "../../lib/practice.ts";
 import type { Practice } from "../../lib/practice.ts";
@@ -12,12 +13,12 @@ import { T } from "../../lib/words.ts";
 import { Maths } from "../Maths.tsx";
 import type { Finished, Verify } from "./Sheet.tsx";
 
-export function Line({ text, lang }: { text: string; lang: Lang }) {
-  const p = parseLine(text);
+export function Line({ text, lang, course }: { text: string; lang: Lang; course?: Course }) {
+  const p = parseLine(text, course);
   return p.ok ? <><Maths block hidden tex={lineLatex(p.stmt, lang)} /><span className="away">{text}</span></> : <span>{text}</span>;
 }
 
-export function More({ f, verify, lang, onOpen }: { f: Finished; verify: Verify; lang: Lang; onOpen: (p: Practice) => void }) {
+export function More({ f, verify, lang, task, onOpen }: { f: Finished; verify: Verify; lang: Lang; task?: string; onOpen?: (p: Practice) => void }) {
   const t = T[lang];
   const [set, setSet] = useState<Practice[] | null>(null);
   const [making, setMaking] = useState(false);
@@ -25,9 +26,9 @@ export function More({ f, verify, lang, onOpen }: { f: Finished; verify: Verify;
   const alive = useRef(true);
   useEffect(() => {
     alive.current = true;
-    if (f.wrong) setKept(remember({ at: new Date().toISOString(), kind: f.wrong.kind ?? null, lines: f.lines, line: f.wrong.line }));
+    if (f.wrong) setKept(remember({ at: new Date().toISOString(), kind: f.wrong.kind ?? null, lines: f.lines, line: f.wrong.line, task }));
     return () => { alive.current = false; };
-  }, [f]);
+  }, [f, task]);
 
   async function make(): Promise<void> {
     setMaking(true);
@@ -46,13 +47,13 @@ export function More({ f, verify, lang, onOpen }: { f: Finished; verify: Verify;
     <div className="more">
       {f.wrong && (kept || readSlips()
         ? <p className="kept">{t.keepOn}</p>
-        : <div className="keep"><button type="button" onClick={() => { if (switchOn()) setKept(remember({ at: new Date().toISOString(), kind: f.wrong!.kind ?? null, lines: f.lines, line: f.wrong!.line })); }}>{t.keep}</button><p>{t.keepWhy}</p></div>)}
-      {!set && <button type="button" onClick={() => void make()} disabled={making}>{making ? `${t.making}…` : t.more}</button>}
+        : <div className="keep"><button type="button" onClick={() => { if (switchOn()) setKept(remember({ at: new Date().toISOString(), kind: f.wrong!.kind ?? null, lines: f.lines, line: f.wrong!.line, task })); }}>{t.keep}</button><p>{t.keepWhy}</p></div>)}
+      {onOpen && !set && <button type="button" onClick={() => void make()} disabled={making}>{making ? `${t.making}…` : t.more}</button>}
       {set && (
         <>
           <p>{t.moreIntro}</p>
           <ul className="asks">
-            {set.map((p) => <li key={p.ask}><button type="button" onClick={() => onOpen(p)}><Line text={p.ask} lang={lang} /></button></li>)}
+            {set.map((p) => <li key={p.ask}><button type="button" onClick={() => onOpen?.(p)}><Line text={p.ask} lang={lang} /></button></li>)}
           </ul>
         </>
       )}

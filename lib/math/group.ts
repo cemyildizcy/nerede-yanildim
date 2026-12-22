@@ -23,10 +23,10 @@ const SUB = "₀₁₂₃₄₅₆₇₈₉", SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹
 
 /** LaTeX and typed signs brought to one alphabet; \\text{...} stays as words. */
 function plain(raw: string): string {
-  let s = raw.replace(/\\(?:left|right|mleft|mright|big|Big|bigl|bigr|displaystyle|limits|,|;|:|!|quad|qquad|enspace|thinspace)(?![a-zA-Z])/g, " ");
+  let s = raw.replace(/\\[,;:!]/g, " ").replace(/\\(?:left|right|mleft|mright|big|Big|bigl|bigr|displaystyle|limits|quad|qquad|enspace|thinspace)(?![a-zA-Z])/g, " ");
   s = s.replace(/\\(?:mathbb|mathbf|mathrm|operatorname|overline|bar|widetilde|mathcal|boldsymbol)\s*\*?\s*\{([^{}]*)\}/g, " $1 ").replace(/\\(?:mathbb|overline|bar)\s*([A-Za-z0-9])/g, " $1 ").replace(/\\text(?:rm|bf|it)?\s*\{([^{}]*)\}/g, " $1 ");
   s = s.replace(/\\pmod\s*\{([^{}]*)\}/g, " (mod $1)").replace(/\\pmod\s*(\d+)/g, " (mod $1)").replace(/\\bmod|\\mod/g, " mod ");
-  s = s.replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, "{{$1}/{$2}}");
+  for (let k = 0; k < 4; k++) s = s.replace(/\\[dt]?frac\s*(\{(?:[^{}]|\{[^{}]*\})*\})\s*(\{(?:[^{}]|\{[^{}]*\})*\})/g, "{$1/$2}").replace(/\\[dt]?frac\s*(\d)\s*(\d)/g, "{$1/$2}");
   s = s.replace(/\\begin\s*\{[pb]matrix\}([\s\S]*?)\\end\s*\{[pb]matrix\}/g, (_, m: string) => `⟦${m.replace(/&/g, " ").replace(/\\\\/g, ";")}⟧`);
   s = s.replace(/\\([{}])/g, (_, c: string) => (c === "{" ? "❴" : "❵"));
   s = s.replace(/\\([A-Za-z]+)/g, (all, name: string) => (name === "lbrace" ? "❴" : name === "rbrace" ? "❵" : name in LATEX ? ` ${LATEX[name]} ` : ` ${name} `));
@@ -295,7 +295,7 @@ const LISTS: [string, RegExp][] = [
 ];
 const NONE = "(?:\\s+değil(?:dir)?)";
 const FILLER = /^(?:o\s+halde|buradan|yani|demek\s+ki|sonuç(?:\s+olarak)?|dolayısıyla|so|then|hence|thus|therefore)\s*[:,]?\s+/iu;
-const LEFT_TO_RIGHT = /,?\s*\(?\s*(?:(soldan\s+sağa|left\s+to\s+right)|(sağdan\s+sola|right\s+to\s+left))\s*\)?\s*$/iu;
+const LEFT_TO_RIGHT = /[,;]?\s*\(?\s*(?:(soldan\s+sağa|left\s+to\s+right)|(sağdan\s+sola|right\s+to\s+left))\s*\)?\s*$/iu;
 
 function relations(text: string): Rel[] {
   const out: Rel[] = [];
@@ -355,7 +355,7 @@ export function groupStatement(raw: string): Statement {
   if (/^⇒/.test(text)) text = text.slice(1).trim();
   if (/^(?:çözüm\s+yok(?:tur)?|no\s+solutions?)$/iu.test(text)) return { ...s, empty: true };
   if (!text && !way) throw new ParseError("empty", 0);
-  const some = /^(?:mertebesi\s+(\d+)\s+olan\s+elemanlar(?:ı)?|(\d+)\.?\s*mertebeden\s+elemanlar(?:ı)?|elements\s+of\s+order\s+(\d+))\s*[:=]\s*(.+)$/iu.exec(text);
+  const some = /^(?:mertebesi\s+(\d+)\s+olan\s+elemanlar(?:ı)?|(\d+)\s*\.?\s*mertebeden\s+elemanlar(?:ı)?|elements\s+of\s+order\s+(\d+))\s*[:=]\s*(.+)$/iu.exec(text);
   if (some) {
     const items = split(some[4].replace(/^❴(.*)❵$/u, "$1"), ",;").map((q) => parse(q.part));
     s.or = [[claim("order_elements", [{ t: "num", v: some[1] ?? some[2] ?? some[3] }, ...items])]];

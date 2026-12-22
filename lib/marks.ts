@@ -18,6 +18,11 @@ export function penMarks(v: Verdict, s: Statement): Marks {
   const r = rels.length === 1 ? rels[0] : null;
   const mine = r ? (r.e.length > 1 ? r.e[Math.min(r.e.length - 1, (v.segment ?? r.e.length - 2) + 1)] : r.e[0]) : null;
   const p = v.proof;
+  if (v.code === "model" && r) return { parts: new Set([r.e.length > 1 && r.e[0].t === "call" ? r.e[1] : r.e[0]]), gap: null };
+  if (mine && p?.type === "component" && p.row) {
+    const vec = find(mine, (q) => q.t === "vec" && q.a.length >= p.row!) as Extract<Node, { t: "vec" }> | null;
+    if (vec) return { parts: new Set([vec.a[p.row - 1]]), gap: null };
+  }
   if (mine && p?.row) {
     const m = find(mine, (q) => q.t === "mat") as Extract<Node, { t: "mat" }> | null;
     const row = m?.r[p.row - 1];

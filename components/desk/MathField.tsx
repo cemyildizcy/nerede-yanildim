@@ -5,11 +5,12 @@ import type { MathfieldElement } from "mathlive";
 import type { Lang } from "../../lib/kinds.ts";
 import { WORDS } from "../../lib/messages.ts";
 import { editLatex } from "../../lib/math/latex.ts";
+import type { Course } from "../../lib/math/ast.ts";
 import { parseLine } from "../../lib/math/parse.ts";
 
 export type FieldHandle = { insert: (tex: string) => void; command: (name: string) => void; focus: () => void };
 type Props = {
-  value: string; label: string; lang: Lang; describedBy?: string; ownKeys: boolean; placeholder: string; autoFocus: boolean;
+  value: string; course?: Course; label: string; lang: Lang; describedBy?: string; ownKeys: boolean; placeholder: string; autoFocus: boolean;
   onChange: (v: string) => void; onEnter: () => void; onMove: (d: -1 | 1) => void; onEmptyDelete: () => void; onPasteLines: (lines: string[]) => void; onCheck: () => void;
   ref?: React.Ref<FieldHandle>;
 };
@@ -25,14 +26,14 @@ export function loadEditor(): Promise<typeof import("mathlive")> {
 }
 
 /** What a line opens with: typed syntax is turned into maths, LaTeX stays as it is. */
-export function toEditor(text: string, lang: Lang): string {
+export function toEditor(text: string, lang: Lang, course?: Course): string {
   if (!text.trim() || text.includes("\\")) return text;
-  const p = parseLine(text);
+  const p = parseLine(text, course);
   return p.ok ? editLatex(p.stmt, WORDS[lang]) : text;
 }
 
 const SHORTCUTS = {
-  int: "\\int", lim: "\\lim_{#?\\to #?}", sqrt: "\\sqrt{#?}", arcsin: "\\arcsin", arccos: "\\arccos", arctan: "\\arctan", inf: "\\infty", det: "\\det",
+  int: "\\int", lim: "\\lim_{#?\\to #?}", sqrt: "\\sqrt{#?}", arcsin: "\\arcsin", arccos: "\\arccos", arctan: "\\arctan", inf: "\\infty", det: "\\det", ord: "\\operatorname{ord}", ebob: "\\operatorname{ebob}", ekok: "\\operatorname{ekok}", sgn: "\\operatorname{sgn}", ker: "\\ker", kappa: "\\kappa", mod: "\\bmod",
   "+-": "\\pm", "->": "\\to", veya: "\\text{ veya }", "çözüm yok": "\\text{çözüm yok}",
 };
 
@@ -57,7 +58,7 @@ export function MathField(p: Props) {
       mf.scriptDepth = 4;
       mf.menuItems = [];
       mf.inlineShortcuts = { ...mf.inlineShortcuts, ...SHORTCUTS };
-      mf.value = toEditor(now.current.value, now.current.lang);
+      mf.value = toEditor(now.current.value, now.current.lang, now.current.course);
       mf.setAttribute("aria-label", now.current.label);
       if (now.current.placeholder) mf.setAttribute("placeholder", `\\text{${now.current.placeholder}}`);
       mf.addEventListener("input", () => now.current.onChange(mf.getValue("latex")));

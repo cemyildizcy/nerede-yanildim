@@ -94,6 +94,12 @@ class Parser {
     const flush = (): Node => (factors.length === 1 ? factors[0] : { t: "mul", a: factors });
     for (;;) {
       if (this.is("*")) {
+        if (this.r.space && this.tok!.v !== "×" && this.toks[this.i - 1]?.k !== "num") {
+          this.take(); // a dot between vectors has to stay visible
+          left = { t: "mul", a: [flush(), this.unary()], dot: true };
+          factors = [left];
+          continue;
+        }
         if (this.r.space && this.take().v === "×") {
           left = { t: "cross", a: flush(), b: this.unary() };
           factors = [left];
@@ -1265,16 +1271,22 @@ function spaceStatement(raw: string, r: Reading): Statement {
   for (let more = true; more;) {
     more = false;
     for (const [name, re] of LABEL) {
-      const tail = new RegExp(`(?:[,;.?]|\\s+ve|\\s+and)?\\s*(?:${re.source})\\s*\\??$`, "iu").exec(text);
-      if (tail && tail.index > 0 && !NATURE.has(name) && asks.length < 4) { asks.unshift(name); text = text.slice(0, tail.index); more = true; break; }
+      const tail = new RegExp(`(?:\\\\[,;]|[,;.?]|\\s+ve|\\s+and)*\\s*(?:${re.source})\\s*\\??$`, "iu").exec(text);
+      if (tail && tail.index > 0 && !NATURE.has(name) && asks.length < 4) { asks.unshift(name); text = text.slice(0, tail.index).replace(/(?:\\[,;:! ]|[,;\s])+$/, ""); more = true; break; }
     }
   }
+  if (label && NATURE.has(label) && /[,;]/.test(text.replace(/\([^()]*\)/g, ""))) {
+    // (1,1) local minimum, (-1,-1) local minimum
+    const parts = raw.split(/[,;](?![^(]*\))/).map((q) => q.trim()).filter(Boolean).map((q) => spaceStatement(q, r));
+    if (parts.every((q) => q.label && NATURE.has(q.label) && q.or.length === 1)) return { lead: null, or: parts.map((q) => q.or[0]), empty: false, ops: [], label: parts[0].label, labels: parts.map((q) => q.label!) };
+  }
+  text = text.replace(/^(?:\\[,;:! ]|[,;.\s])+|(?:\\[,;:! ]|[,;.?\s]|\\)+$/g, "");
   if (!asks.length) {
     // the question on a line of its own
     const alone = LABEL.find(([name, re]) => !NATURE.has(name) && new RegExp(`^(?:${re.source})\\s*\\??$`, "iu").test(text));
     if (alone) return { lead: null, or: [], empty: false, ops: [], ask: alone[0] };
   }
-  text = text.replace(/[,;.?]\s*$/, "").trim();
+  if (!text && asks.length) return { lead: null, or: [], empty: false, ops: [], ask: asks[0], ...(asks.length > 1 ? { asks } : {}) };
   if (!text) throw new ParseError("empty", 0);
   if (text.length > LIMITS.lineLength) throw new ParseError("too_long", LIMITS.lineLength);
   let condition: string | null = null;
@@ -1309,8 +1321,12 @@ const SPACE = [
   /lim[^=]*\s(?:\\left)?\((?:[^()]|\([^()]*\))+,(?:[^()]|\([^()]*\))+(?:,(?:[^()]|\([^()]*\))+)?\)\s*$/,
 ];
 
+/** signs that no line about groups has, although brackets like \\langle occur in both */
+const SURELY_SPACE = /\\vec|\\kappa|κ|∇|\\nabla|\\partial|∂|\\mathbf\s*\{\s*[TNBr]\s*\}|(?:^|[^A-Za-z\\])r\s*(?:\\left)?\(\s*(?:[tsu]|θ|\\theta|theta)\s*(?:\\right)?\)\s*=/;
+
 /** Which course a whole solution belongs to; a single line often doesn't show it. */
 export function courseOf(lines: string[]): Course | undefined {
+  if (lines.some((l) => SURELY_SPACE.test(l))) return "space";
   if (aboutGroups(lines)) return "group";
   // x = t, y = cosh t, z = 0 as the problem is a curve
   const curve = /^\s*x\s*=[^,;=]*(?<![a-z])t(?![a-z])[^=]*[,;]\s*y\s*=/.test((lines[0] ?? "").replace(/\\(?:cos|sin|cosh|sinh|ln|,|;)/g, " "));

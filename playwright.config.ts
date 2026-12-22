@@ -7,7 +7,7 @@ export default defineConfig({
   workers: 6,
   fullyParallel: true,
   reporter: "list",
-  use: { baseURL: "http://localhost:3220", channel, locale: "tr-TR" },
+  use: { baseURL: "http://localhost:3220", channel, locale: "tr-TR", serviceWorkers: "block" },
   webServer: { command: "npm run start", url: "http://localhost:3220", reuseExistingServer: true },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], channel, viewport: { width: 1440, height: 900 } } },

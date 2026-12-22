@@ -1,9 +1,29 @@
 // A line opened in the visual editor must come back as the same tree.
 import assert from "node:assert/strict";
+import { COURSE_QUESTIONS } from "../../lib/courses.ts";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
+import { WORDS } from "../../lib/messages.ts";
 import { editLatex } from "../../lib/math/latex.ts";
-import { parseLine } from "../../lib/math/parse.ts";
+import { courseOf, parseLine } from "../../lib/math/parse.ts";
 import { loadCases } from "../../tools/cases.ts";
+
+// a product inside a product is the same product
+const flat = (v: unknown): unknown => {
+  if (Array.isArray(v)) return v.map(flat);
+  if (!v || typeof v !== "object") return v;
+  const o = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, flat(x)])) as { t?: string; a?: { t?: string; a?: unknown[] }[] };
+  delete (o as { dot?: boolean }).dot;
+  if (o.t === "mul") o.a = o.a!.flatMap((x) => (x.t === "mul" ? (x.a as typeof o.a & object) : [x]));
+  // a minus on any factor is a minus on the product
+  const parts = o.t === "mul" ? (o.a as { t?: string; a?: unknown }[]) : [];
+  const i = parts.findIndex((q) => q.t === "neg");
+  if (i >= 0) return flat({ t: "neg", a: { t: "mul", a: parts.map((q, k) => (k === i ? q.a : q)) } });
+  const inner = o as unknown as { t?: string; a?: { t?: string; a?: unknown } };
+  if (inner.t === "neg" && inner.a?.t === "neg") return inner.a.a;
+  return o;
+};
+const plain = (s: unknown): string => JSON.stringify(flat(s)).replaceAll('"v":"1.0"', '"v":"1"');
 
 test("every line of the test sets survives printing and reading", () => {
   let n = 0;
@@ -15,21 +35,6 @@ test("every line of the test sets survives printing and reading", () => {
       n++;
       const tex = editLatex(p.stmt, { or: "veya", none: "çözüm yok" });
       const q = parseLine(tex);
-      // a product inside a product is the same product
-      const flat = (v: unknown): unknown => {
-        if (Array.isArray(v)) return v.map(flat);
-        if (!v || typeof v !== "object") return v;
-        const o = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, flat(x)])) as { t?: string; a?: { t?: string; a?: unknown[] }[] };
-        if (o.t === "mul") o.a = o.a!.flatMap((x) => (x.t === "mul" ? (x.a as typeof o.a & object) : [x]));
-        // a minus on any factor is a minus on the product
-        const parts = o.t === "mul" ? (o.a as { t?: string; a?: unknown }[]) : [];
-        const i = parts.findIndex((q) => q.t === "neg");
-        if (i >= 0) return flat({ t: "neg", a: { t: "mul", a: parts.map((q, k) => (k === i ? q.a : q)) } });
-        const inner = o as unknown as { t?: string; a?: { t?: string; a?: unknown } };
-        if (inner.t === "neg" && inner.a?.t === "neg") return inner.a.a;
-        return o;
-      };
-      const plain = (s: unknown): string => JSON.stringify(flat(s)).replaceAll('"v":"1.0"', '"v":"1"');
       if (!q.ok || plain(q.stmt) !== plain(p.stmt)) bad.push(`${line}   ->   ${tex}   ${q.ok ? "" : q.code + " " + q.detail}`);
     }
   }
@@ -47,4 +52,24 @@ test("what the visual editor writes is read", () => {
   same("\\sqrt{x+1}=\\frac12", "sqrt(x+1) = 1/2");
   same("\\left|x-1\\right|=3", "|x-1| = 3");
   assert.equal((parseLine("x+\\placeholder{}") as { code: string }).code, "missing_operand");
+});
+
+test("lines of the two courses survive the way through the visual editor", () => {
+  const files = readdirSync("tests/data").filter((f) => /^blind-(an3|alg).*\.json$/.test(f));
+  const sheets: string[][] = [...COURSE_QUESTIONS.map((q) => [...q.given, ...q.solution, ...(q.traps ?? []).map((t) => t.line)]), ...files.flatMap((f) => (JSON.parse(readFileSync(`tests/data/${f}`, "utf8")) as { lines: string[] }[]).map((c) => c.lines))];
+  const bad: string[] = [];
+  let n = 0;
+  for (const lines of sheets) {
+    const course = courseOf(lines);
+    if (!course) continue;
+    for (const line of lines) for (const words of [WORDS.tr, WORDS.en]) {
+      const p = parseLine(line, course);
+      if (!p.ok) continue;
+      n++;
+      const tex = editLatex(p.stmt, words), q = parseLine(tex, course);
+      if (!q.ok || plain(q.stmt) !== plain(p.stmt)) bad.push(`${line}  =>  ${tex}  ${q.ok ? "" : q.code + " " + q.detail}`);
+    }
+  }
+  assert.ok(n > 2000, String(n));
+  assert.deepEqual([...new Set(bad)], []);
 });

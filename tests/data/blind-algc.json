@@ -1,0 +1,697 @@
+[
+ {
+  "id": "algc-001",
+  "topic": "order",
+  "lines": [
+   "Z_12",
+   "ord(8) = 12/ebob(12, 8) = 3",
+   "<8> = {0, 8, 4}",
+   "|<8>| = 3",
+   "ord(5) = 12"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "8 has order 3; 5 is coprime to 12."
+ },
+ {
+  "id": "algc-002",
+  "topic": "order",
+  "lines": [
+   "\\mathbb{Z}_{30}",
+   "\\operatorname{ord}(12) = \\frac{30}{\\operatorname{gcd}(30, 12)} = \\frac{30}{6} = 5",
+   "\\langle 12 \\rangle = \\{0, 6, 12, 18, 24\\}",
+   "\\langle 12 \\rangle = \\langle 6 \\rangle",
+   "[\\mathbb{Z}_{30} : \\langle 12 \\rangle] = 6"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "<12> = <gcd(12,30)> = <6>, index 6."
+ },
+ {
+  "id": "algc-003",
+  "topic": "order",
+  "lines": [
+   "G = <a>, |G| = 12",
+   "ord(a^8) = 12/ebob(12,8) = 3",
+   "<a^8> = {e, a^4, a^8}",
+   "ord(a^9) = 4",
+   "<a^9> = {e, a^3, a^6, a^9}",
+   "ord(a^10) = 5"
+  ],
+  "wrong_at": 5,
+  "mistake": "ord(a^10) = 12/gcd(12,10) = 6, not 5",
+  "note": "a^10 has order 6."
+ },
+ {
+  "id": "algc-004",
+  "topic": "order",
+  "lines": [
+   "U(13)",
+   "|G| = φ(13) = 12",
+   "3^3 = 27 = 1",
+   "ord(3) = 3",
+   "5^2 = 25 = 12",
+   "ord(5) = 4",
+   "<5> = {1, 5, 12, 8}"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "3 has order 3, 5 has order 4 mod 13."
+ },
+ {
+  "id": "algc-005",
+  "topic": "order",
+  "lines": [
+   "Z_4 × Z_6",
+   "|G| = 24",
+   "ord((2, 3)) = ekok(2, 2) = 2",
+   "ord((1, 2)) = ekok(4, 3) = 12",
+   "ord((3, 1)) = lcm(4, 6) = 24"
+  ],
+  "wrong_at": 4,
+  "mistake": "lcm(4,6) = 12, not 24",
+  "note": "Order of (3,1) is 12."
+ },
+ {
+  "id": "algc-006",
+  "topic": "order",
+  "lines": [
+   "S_5",
+   "\\operatorname{ord}((1 2 3)(4 5)) = \\operatorname{lcm}(3, 2) = 6",
+   "ord((1 2 3 4)) = 4",
+   "sgn((1 2 3 4)) = -1",
+   "|<(1 2 3)(4 5)>| = 6"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Orders from disjoint cycle lengths."
+ },
+ {
+  "id": "algc-007",
+  "topic": "cyclic",
+  "lines": [
+   "Z_12",
+   "üreteçler: 1, 5, 7, 11",
+   "φ(12) = φ(4)φ(3) = 4",
+   "alt gruplar: <0>, <1>, <2>, <3>, <4>, <6>",
+   "Z_12 devirli"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Four generators and six subgroups."
+ },
+ {
+  "id": "algc-008",
+  "topic": "cyclic",
+  "lines": [
+   "\\mathbb{Z}_{18}",
+   "\\varphi(18) = 6",
+   "generators: 1, 5, 7, 11, 13, 17",
+   "\\langle 6 \\rangle = \\{0, 6, 12\\}",
+   "subgroups: \\langle 0 \\rangle, \\langle 1 \\rangle, \\langle 2 \\rangle, \\langle 3 \\rangle, \\langle 6 \\rangle"
+  ],
+  "wrong_at": 4,
+  "mistake": "the subgroup <9> = {0, 9} is missing from the list",
+  "note": "Z_18 has 6 subgroups, one for each divisor of 18."
+ },
+ {
+  "id": "algc-009",
+  "topic": "cyclic",
+  "lines": [
+   "Z_20",
+   "4. mertebeden elemanlar: 15, 5",
+   "<15> = <5> = {0, 5, 10, 15}",
+   "5. mertebeden elemanlar: 4, 8, 12, 16",
+   "φ(20) = 8",
+   "üreteçler: 1, 3, 7, 9, 11, 13, 17, 19"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Elements of orders 4 and 5, and the 8 generators."
+ },
+ {
+  "id": "algc-010",
+  "topic": "cyclic",
+  "lines": [
+   "U(15)",
+   "φ(15) = φ(3)·φ(5) = 8",
+   "<2> = {1, 2, 4, 8}",
+   "ord(2) = 4",
+   "<7> = {1, 7, 4, 13}",
+   "U(15) devirli değil",
+   "U(15) ≅ Z_8"
+  ],
+  "wrong_at": 6,
+  "mistake": "U(15) has no element of order 8, so it is not isomorphic to Z_8",
+  "note": "U(15) ≅ Z_2 × Z_4."
+ },
+ {
+  "id": "algc-011",
+  "topic": "cyclic",
+  "lines": [
+   "G = <a>, |G| = 24",
+   "|<a^6>| = 4",
+   "<a^10> = <a^2>",
+   "ord(a^10) = 12",
+   "generators: a, a^5, a^7, a^11, a^13, a^17, a^19, a^23",
+   "φ(24) = 8"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "a^10 generates the same subgroup as a^2."
+ },
+ {
+  "id": "algc-012",
+  "topic": "cyclic",
+  "lines": [
+   "U(7)",
+   "3^2 = 9 = 2",
+   "3^3 = 6",
+   "ord(3) = 6",
+   "U(7) is cyclic",
+   "generators: 3, 4"
+  ],
+  "wrong_at": 5,
+  "mistake": "the generators of U(7) are 3 and 5; 4 has order 3",
+  "note": "4^3 = 64 = 1 mod 7."
+ },
+ {
+  "id": "algc-013",
+  "topic": "cyclic",
+  "lines": [
+   "\\mathbb{Z}_{2} \\times \\mathbb{Z}_{3}",
+   "\\operatorname{ord}((1,1)) = 6",
+   "\\mathbb{Z}_{2} \\times \\mathbb{Z}_{3} \\cong \\mathbb{Z}_{6}",
+   "\\operatorname{ord}((0,2)) = 3",
+   "generators: (1, 1), (1, 2)",
+   "subgroups: \\langle (0,0) \\rangle, \\langle (0,1) \\rangle, \\langle (1,1) \\rangle"
+  ],
+  "wrong_at": 5,
+  "mistake": "the subgroup <(1,0)> = {(0,0), (1,0)} of order 2 is missing",
+  "note": "A cyclic group of order 6 has one subgroup for each of 1, 2, 3, 6."
+ },
+ {
+  "id": "algc-014",
+  "topic": "cosets",
+  "lines": [
+   "Z_12, H = <4>",
+   "H = {0, 4, 8}",
+   "1 + H = {1, 5, 9}",
+   "2 + H = {10, 2, 6}",
+   "3 + H = {3, 7, 11}",
+   "kosetler: H, 1+H, 2+H, 3+H",
+   "[G:H] = 4"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Four cosets of <4>."
+ },
+ {
+  "id": "algc-015",
+  "topic": "cosets",
+  "lines": [
+   "S_3, H = {e, (1 2)}, sağdan sola",
+   "(1 3)H = {(1 3), (1 2 3)}",
+   "H(1 3) = {(1 3), (1 3 2)}",
+   "H normal değil",
+   "[G:H] = 3",
+   "(2 3)H = {(2 3), (1 2 3)}"
+  ],
+  "wrong_at": 5,
+  "mistake": "(2 3)(1 2) = (1 3 2), so (2 3)H = {(2 3), (1 3 2)}",
+  "note": "Read right to left."
+ },
+ {
+  "id": "algc-016",
+  "topic": "cosets",
+  "lines": [
+   "|G| = 24, |H| = 6",
+   "[G:H] = \\frac{|G|}{|H|}",
+   "[G:H] = \\frac{24}{6} = 4",
+   "|G| = |H| \\cdot [G:H] = 6 \\cdot 4 = 24"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Lagrange: index 4."
+ },
+ {
+  "id": "algc-017",
+  "topic": "cosets",
+  "lines": [
+   "D_4, H = {e, s}",
+   "H alt grup",
+   "rH = {r, rs}",
+   "Hr = {r, r^3 s}",
+   "H is not normal",
+   "r^2 H = {r^2, r^2 s}",
+   "[G:H] = 4"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "sr = r^3 s, so Hr = {r, r^3 s}."
+ },
+ {
+  "id": "algc-018",
+  "topic": "cosets",
+  "lines": [
+   "\\mathbb{Z}_{20}, H = \\langle 5 \\rangle",
+   "H = \\{0, 5, 10, 15\\}",
+   "3 + H = \\{3, 8, 13, 18\\}",
+   "7 + H = 2 + H",
+   "10 \\in H",
+   "[\\mathbb{Z}_{20} : H] = 4"
+  ],
+  "wrong_at": 5,
+  "mistake": "the index is |G|/|H| = 20/4 = 5, not 4",
+  "note": "Five cosets."
+ },
+ {
+  "id": "algc-019",
+  "topic": "cosets",
+  "lines": [
+   "U(16), H = <9>",
+   "H = {1, 9}",
+   "3H = {3, 11}",
+   "5H = {5, 13}",
+   "7H = {7, 15}",
+   "cosets: H, 3H, 5H, 7H",
+   "[G:H] = 4"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "9·3 = 27 = 11, 9·5 = 45 = 13, 9·7 = 63 = 15 mod 16."
+ },
+ {
+  "id": "algc-020",
+  "topic": "permutations",
+  "lines": [
+   "(1 2 3)(2 4)",
+   "= (1 2 4 3)",
+   "σ = (1 2 4 3)",
+   "σ^2 = (1 4)(2 3)",
+   "σ^{-1} = (1 3 4 2)",
+   "ord(σ) = 4",
+   "sgn(σ) = -1"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "4-cycle, odd."
+ },
+ {
+  "id": "algc-021",
+  "topic": "permutations",
+  "lines": [
+   "(1 3 5)(2 4)(1 5), right to left",
+   "= (2 4)(3 5)",
+   "\\sigma = (2 4)(3 5)",
+   "\\sigma^{2} = e",
+   "\\operatorname{sgn}(\\sigma) = 1",
+   "σ çift permütasyon"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "(1 3 5)(1 5) fixes 1 and swaps 3 and 5 when read right to left."
+ },
+ {
+  "id": "algc-022",
+  "topic": "permutations",
+  "lines": [
+   "σ = (1 2 3)(4 5)",
+   "σ^2 = (1 3 2)",
+   "σ^3 = (4 5)",
+   "ord(σ) = 6",
+   "σ^{-1} = (1 3 2)(4 5)",
+   "σ çift permütasyon"
+  ],
+  "wrong_at": 5,
+  "mistake": "σ is odd: a 3-cycle (even) times a transposition (odd)",
+  "note": "sgn = -1."
+ },
+ {
+  "id": "algc-023",
+  "topic": "permutations",
+  "lines": [
+   "(1 4)(1 2 3), sağdan sola",
+   "= (1 2 3 4)",
+   "σ = (1 2 3 4)",
+   "σ^2 = (1 3)(2 4)",
+   "σ tek permütasyon",
+   "ord(σ) = 4"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Right to left: 1→2, 2→3, 3→4, 4→1."
+ },
+ {
+  "id": "algc-024",
+  "topic": "permutations",
+  "lines": [
+   "(1 2)(2 3)(3 4), soldan sağa",
+   "= (1 4 3 2)",
+   "σ^{-1} = (1 2 3 4)",
+   "sgn(σ) = (-1)^3 = -1",
+   "σ^2 = (1 3)(2 4)"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Left to right: 1→2→3→4, so 1→4; 4→3, 3→2, 2→1."
+ },
+ {
+  "id": "algc-025",
+  "topic": "permutations",
+  "lines": [
+   "(1 2 4)(3 4), right to left",
+   "= (1 2)(3 4)",
+   "sgn(σ) = 1",
+   "ord(σ) = 2"
+  ],
+  "wrong_at": 1,
+  "mistake": "the product is (1 2 4 3), not (1 2)(3 4): right to left 2 goes to 4 and 3 goes to 1",
+  "note": "Right to left: 3→4→1, 4→3, so (1 2 4 3)."
+ },
+ {
+  "id": "algc-026",
+  "topic": "permutations",
+  "lines": [
+   "S_5, σ = (1 3 5 2), sağdan sola",
+   "\\sigma^{-1} = (1 2 5 3)",
+   "\\sigma^{2} = (1 5)(2 3)",
+   "\\sigma^{4} = e",
+   "\\sigma^{6} = \\sigma^{2}",
+   "\\sigma^{7} = \\sigma"
+  ],
+  "wrong_at": 5,
+  "mistake": "σ has order 4, so σ^7 = σ^3 = σ^{-1}, not σ",
+  "note": "7 = 4 + 3."
+ },
+ {
+  "id": "algc-027",
+  "topic": "permutations",
+  "lines": [
+   "σ = (1 2)(3 4 5)(6 7)",
+   "ord(σ) = ekok(2, 3, 2) = 6",
+   "σ^3 = (1 2)(6 7)",
+   "σ^2 = (3 5 4)",
+   "sgn(σ) = 1",
+   "σ is odd"
+  ],
+  "wrong_at": 5,
+  "mistake": "two transpositions and a 3-cycle give an even permutation",
+  "note": "sgn = (+1)."
+ },
+ {
+  "id": "algc-028",
+  "topic": "permutations",
+  "lines": [
+   "S_3, sağdan sola",
+   "(1 2)(1 3) = (1 3 2)",
+   "(1 3)(1 2) = (1 2 3)",
+   "S_3 değişmeli değil",
+   "(1 2 3)(1 2) = (1 3)",
+   "ord((1 2 3)) = 3"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Right-to-left products."
+ },
+ {
+  "id": "algc-029",
+  "topic": "homomorphisms",
+  "lines": [
+   "f: Z_12 -> Z_4, f(x) = x mod 4",
+   "f(x+y) = f(x) + f(y)",
+   "f(7) + f(7) = 3 + 3 = 6 = 2",
+   "ker f = {0, 4, 8}",
+   "im f = {0, 1, 2, 3}",
+   "f örten, f birebir değil",
+   "Z_12/<4> ≅ Z_4"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Reduction mod 4."
+ },
+ {
+  "id": "algc-030",
+  "topic": "homomorphisms",
+  "lines": [
+   "f: Z_12 -> Z_12, f(x) = 3x",
+   "f homomorfizma",
+   "ker f = {0, 4, 8}",
+   "|ker f| = 3",
+   "im f = {0, 3, 6, 9}",
+   "f örten"
+  ],
+  "wrong_at": 5,
+  "mistake": "the image has only 4 of the 12 elements, so f is not surjective",
+  "note": "im f = <3>."
+ },
+ {
+  "id": "algc-031",
+  "topic": "homomorphisms",
+  "lines": [
+   "f: Z_8 -> Z_8, f(x) = 5x",
+   "f(x + y) = f(x) + f(y)",
+   "\\ker f = \\{0\\}",
+   "f(3) = 15 = 7",
+   "\\operatorname{im} f = \\mathbb{Z}_{8}",
+   "f izomorfizma"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "5 is a unit mod 8, an automorphism."
+ },
+ {
+  "id": "algc-032",
+  "topic": "homomorphisms",
+  "lines": [
+   "f: Z_6 -> Z_6, f(x) = x^2",
+   "f(1) = 1",
+   "f(2) = 4",
+   "f(1 + 2) = f(3) = 3",
+   "f(1) + f(2) = 5",
+   "f homomorfizma değil",
+   "f birebir"
+  ],
+  "wrong_at": 6,
+  "mistake": "f(2) = f(4) = 4, so f is not injective",
+  "note": "Squares mod 6 repeat."
+ },
+ {
+  "id": "algc-033",
+  "topic": "homomorphisms",
+  "lines": [
+   "f: Z_6 -> Z_6, f(x) = 4x",
+   "f is a homomorphism",
+   "ker f = {0, 3}",
+   "im f = {0, 2, 4}",
+   "f is not injective",
+   "Z_6/<3> ≅ Z_3"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Kernel <3>, image <2>."
+ },
+ {
+  "id": "algc-034",
+  "topic": "homomorphisms",
+  "lines": [
+   "f: U(8) -> U(8), f(x) = x^2",
+   "f(xy) = f(x) f(y)",
+   "ker f = {1, 3, 5, 7}",
+   "im f = {1}",
+   "f is surjective"
+  ],
+  "wrong_at": 4,
+  "mistake": "the image is {1}, so f is not surjective",
+  "note": "Every element of U(8) squares to 1."
+ },
+ {
+  "id": "algc-035",
+  "topic": "homomorphisms",
+  "lines": [
+   "f: \\mathbb{Z}_{4} \\to \\mathbb{Z}_{8}, f(x) = 2x",
+   "f(3) = 6",
+   "f(3) + f(2) = 6 + 4 = 10 = 2",
+   "f(x+y) = f(x) + f(y)",
+   "\\ker f = \\{0\\}",
+   "f birebir",
+   "\\operatorname{im} f = \\{0, 2, 4, 6\\}"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Injective, not surjective."
+ },
+ {
+  "id": "algc-036",
+  "topic": "homomorphisms",
+  "lines": [
+   "f: Z_5 -> Z_5, f(x) = x + 1",
+   "f(0) = 1",
+   "f birebir",
+   "f örten",
+   "f izomorfizma"
+  ],
+  "wrong_at": 4,
+  "mistake": "f(0) = 1 ≠ 0, so f is not a homomorphism and hence not an isomorphism",
+  "note": "A bijection that does not preserve addition."
+ },
+ {
+  "id": "algc-037",
+  "topic": "quotients",
+  "lines": [
+   "Z_12, H = <4>",
+   "H ⊲ G",
+   "[G:H] = 4",
+   "ord(1+H) = 4",
+   "ord(2+H) = 2",
+   "Z_12/H ≅ Z_4"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Quotient cyclic of order 4."
+ },
+ {
+  "id": "algc-038",
+  "topic": "quotients",
+  "lines": [
+   "D_4, H = <r^2>",
+   "H = {e, r^2}",
+   "H normal",
+   "kosetler: H, rH, sH, rsH",
+   "ord(rH) = 2",
+   "D_4/H ≅ Z_4"
+  ],
+  "wrong_at": 5,
+  "mistake": "every non-identity coset has order 2, so the quotient is Z_2 × Z_2, not Z_4",
+  "note": "D_4/Z(D_4) is the Klein group."
+ },
+ {
+  "id": "algc-039",
+  "topic": "quotients",
+  "lines": [
+   "Q_8, H = {1, -1}",
+   "H ⊲ G",
+   "iH = {i, -i}",
+   "[G:H] = 4",
+   "ord(iH) = 2",
+   "Q_8/H \\cong \\mathbb{Z}_2 \\times \\mathbb{Z}_2"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Quotient by the centre is the Klein group."
+ },
+ {
+  "id": "algc-040",
+  "topic": "quotients",
+  "lines": [
+   "S_3, H = {e, (1 2 3), (1 3 2)}",
+   "H ⊲ G",
+   "[G:H] = 2",
+   "(1 2)H = {(1 2), (1 3), (2 3)}",
+   "S_3/H ≅ Z_2",
+   "ord((1 2)H) = 2"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "A_3 has index 2."
+ },
+ {
+  "id": "algc-041",
+  "topic": "quotients",
+  "lines": [
+   "Z_2 × Z_4, H = <(0, 2)>",
+   "H = {(0, 0), (0, 2)}",
+   "[G:H] = 4",
+   "ord((0, 1) + H) = 2",
+   "ord((1, 1) + H) = 2",
+   "G/H ≅ Z_2 × Z_2"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "All non-identity cosets have order 2."
+ },
+ {
+  "id": "algc-042",
+  "topic": "quotients",
+  "lines": [
+   "\\mathbb{Z}_{24}, H = \\langle 6 \\rangle",
+   "H = \\{0, 6, 12, 18\\}",
+   "[\\mathbb{Z}_{24} : H] = 6",
+   "\\operatorname{ord}(4 + H) = 3",
+   "\\operatorname{ord}(3 + H) = 3",
+   "\\mathbb{Z}_{24}/H \\cong \\mathbb{Z}_{6}"
+  ],
+  "wrong_at": 4,
+  "mistake": "3 + H has order 2, since 2·3 = 6 lies in H",
+  "note": "Order of a coset is the least k with k·3 in H."
+ },
+ {
+  "id": "algc-043",
+  "topic": "congruences",
+  "lines": [
+   "Z_12, 4x = 8",
+   "ebob(4, 12) = 4",
+   "x = 2, 5, 8, 11",
+   "4·5 = 20 = 8",
+   "x = 2 veya x = 5 veya x = 8 veya x = 11"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Four solutions since gcd is 4."
+ },
+ {
+  "id": "algc-044",
+  "topic": "congruences",
+  "lines": [
+   "Z_9, 3x + 2 = 5",
+   "3x = 3",
+   "x = 1",
+   "3·1 + 2 = 5"
+  ],
+  "wrong_at": 2,
+  "mistake": "divides by 3, which is not a unit mod 9; the solutions 4 and 7 are lost",
+  "note": "x = 1, 4, 7."
+ },
+ {
+  "id": "algc-045",
+  "topic": "congruences",
+  "lines": [
+   "\\mathbb{Z}_{10}, 3x = 4",
+   "7 \\cdot 3x = 7 \\cdot 4",
+   "21x = 28",
+   "x = 8",
+   "3 \\cdot 8 = 24 \\equiv 4 \\pmod{10}"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "7 is the inverse of 3 mod 10."
+ },
+ {
+  "id": "algc-046",
+  "topic": "congruences",
+  "lines": [
+   "Z_8, 6x = 2",
+   "ebob(6, 8) = 2",
+   "x = 3 veya x = 7",
+   "6·3 ≡ 2 (mod 8)",
+   "6·7 = 42 = 4"
+  ],
+  "wrong_at": 4,
+  "mistake": "42 mod 8 is 2, not 4",
+  "note": "Arithmetic slip in the check."
+ },
+ {
+  "id": "algc-047",
+  "topic": "congruences",
+  "lines": [
+   "Z_15, 5x + 3 = 13",
+   "5x = 10",
+   "ekok(5, 15) = 15, ebob(5, 15) = 5",
+   "x = 2, 5, 8, 11, 14",
+   "5·14 = 70 = 10"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Solutions x ≡ 2 mod 3."
+ }
+]

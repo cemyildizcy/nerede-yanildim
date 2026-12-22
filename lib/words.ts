@@ -1,22 +1,25 @@
 // Texts of version two.
 import type { Lang } from "./kinds.ts";
 
-export const PATHS: Record<Lang, { home: string; write: string; bank: string; mistakes: string; how: string }> = {
-  tr: { home: "/", write: "/yaz", bank: "/sorular", mistakes: "/hatalarim", how: "/nasil" },
-  en: { home: "/en", write: "/en/write", bank: "/en/questions", mistakes: "/en/mistakes", how: "/en/how" },
+export const PATHS: Record<Lang, { home: string; write: string; bank: string; mistakes: string; how: string; proof: string }> = {
+  tr: { home: "/", write: "/yaz", bank: "/sorular", mistakes: "/hatalarim", how: "/nasil", proof: "/ispat" },
+  en: { home: "/en", write: "/en/write", bank: "/en/questions", mistakes: "/en/mistakes", how: "/en/how", proof: "/en/proof" },
 };
 
 const tr = {
   name: "Nerede yanıldım?",
   nav: { write: "Yaz", bank: "Sorular", mistakes: "Hatalarım", how: "Yardım" }, menu: "Sayfalar", other: "English",
-  heroLead: "Çözümünü satır satır yaz, kırmızı kalem ilk hatanı bulup nedenini göstersin.",
-  heroWrite: "Çözümünü yaz", heroBank: "Soru seç", heroFix: "Bu hatayı düzelt", replay: "Yeniden oynat",
+  heroLead: "Analiz III ya da Modern Cebir sorusunu çöz, satır satır. Kırmızı kalem ilk hatanı bulur ve nedenini gösterir.",
+  heroWrite: "Kendi çözümünü yaz", heroBank: "Soru seç", heroFix: "Bu hatayı düzelt", replay: "Başka örnek",
   demo: "Örnek çözüm: kırmızı kalem hatayı buluyor", 
   question: "Soru", line: (n: number) => `${n}. satır`, lineLabel: (n: number) => (n === 1 ? "1. satır, soru" : `${n}. satır`),
   openLine: "düzenlemek için aç", askQuestion: "Soruyu yaz", askStep: "Sonraki adımını yaz", 
   keyboard: "Matematik klavyesi", showKeys: "Klavyeyi aç", hideKeys: "Klavyeyi kapat", copyLine: "Üst satırı al", erase: "Sil", newLine: "Yeni satır",
   check: "Kontrol et", checking: "Kalem okuyor", again: "Yeniden kontrol et", removeLine: "Satırı sil", clear: "Temiz sayfa", stop: "Durdur",
   preparing: "Kalem hazırlanıyor, ilk seferde biraz sürer", failed: "Hesap motoru yüklenemedi. Bağlantını kontrol edip yeniden dene.", retry: "Yeniden dene", slow: "Bu biraz uzun sürdü, hâlâ bakıyorum.", stopped: "Durdurdum.",
+  needOne: "Önce ilk adımını yaz.", askFirst: "İlk adımını yaz", sideNote: "ara işlem", allTrue: (n: number) => `${n} adımın hepsi doğru.`, nothingYet: "Yanlış bir şey yok, ama henüz denetlenecek bir sonuç da yok. Devam et.",
+  ownNote: "Bir soruyu sözlerden denkleme doğru çevirip çevirmediğini göremem. İlk satıra soruyu denklemiyle yaz, ondan sonrasına bakarım.",
+  proofs: "İspatlar", proofsLead: "Adımları mantıklı bir sırayla diz. Doğru olan her sıra kabul edilir.", basics: "Temel alıştırmalar", basicsLead: "Limit, türev, integral, denklem ve matris.", claim: "Gösterilecek", cards: "Adımlar", cardsLead: "Sıradaki adımı seç.", whyStep: "Bu adıma neden izin var?", notYet: "Henüz değil. Bu adım şuna dayanıyor:", wrongWhy: "Bu gerekçe yetmiyor. Bir daha bak.", proofDone: "İspat tamam.", flawedTitle: "Şimdi bu ispatta hatalı adımı bul", flawedLead: "Biri yanlış. Hangisi?", notThat: "Bu adım doğru. Başka birine bak.", found: "Buldun.", nextProof: "Sıradaki ispat", restart: "Baştan başla", backBank: "Sorulara dön",
   needTwo: "Önce soruyu, altına da ilk adımını yaz.",
   right: "doğru", wrong: "hata burada", unsure: "emin değilim", given: "soru", definition: "tanım", assumption: "varsayım", skipped: "sırası gelmedi",
   firstMistake: (n: number) => `İlk hata ${n}. satırda.`, noMistake: "Hata bulamadım, ama emin olmadığım satır var.", allRight: "Hepsi doğru!", allRightMore: (n: number) => `${n} adımın her biri bir öncekinden çıkıyor.`,
@@ -36,19 +39,23 @@ const tr = {
   bankTitle: "Soru seç", bankLead: "Seç, defterine açılsın. Çözümünü satır satır yaz.", levels: ["Isınma", "Sınav düzeyi", "Zorlayıcı"], all: "Hepsi",
   myTitle: "Hata defterin", myOff: "Defter kapalı. Açarsan yaptığın hatalar burada birikir, hangisini tekrar ettiğini görürsün. Kayıt yalnız bu tarayıcıda durur.", myOn: "Defteri aç", myEmpty: "Defter açık, henüz hata yok. Bir çözüm yaz, ilk hatan buraya düşsün.",
   times: (n: number) => `${n} kez`, unnamed: "Adı konamayan hata", train: "Bunu çalış", openAgain: "Yeniden aç", export: "Dosya olarak indir", forget: "Defteri sil", forgetSure: "Bütün kayıtlar silinsin mi?", yes: "Evet, sil", no: "Vazgeç", lastOnes: "Son hatalar", removeOne: "Kaydı sil",
+  offline: "Bağlantı yok, defterin yine de çalışıyor.",
   privacy: "Yazdıkların bu cihazdan çıkmaz.", by: "Cem Yıldız yaptı",
 };
 const en: typeof tr = {
   name: "Where did I go wrong?",
   nav: { write: "Write", bank: "Questions", mistakes: "Mistakes", how: "Help" }, menu: "Pages", other: "Türkçe",
-  heroLead: "Write your solution line by line. The red pen finds your first mistake and shows you why.",
-  heroWrite: "Write your solution", heroBank: "Pick a question", heroFix: "Fix this mistake", replay: "Play again",
+  heroLead: "Solve a question from Analysis III or Modern Algebra, line by line. The red pen finds your first mistake and shows you why.",
+  heroWrite: "Write your own solution", heroBank: "Pick a question", heroFix: "Fix this mistake", replay: "Another example",
   demo: "Example solution: the red pen finds the mistake",
   question: "Problem", line: (n) => `Line ${n}`, lineLabel: (n) => (n === 1 ? "Line 1, the problem" : `Line ${n}`),
   openLine: "open to edit", askQuestion: "Write the problem", askStep: "Write your next step",
   keyboard: "Maths keyboard", showKeys: "Open the keyboard", hideKeys: "Close the keyboard", copyLine: "Copy line above", erase: "Delete", newLine: "New line",
   check: "Check it", checking: "The pen is reading", again: "Check again", removeLine: "Delete the line", clear: "Clean page", stop: "Stop",
   preparing: "Getting the pen ready, the first time takes a moment", failed: "The maths engine could not be loaded. Check your connection and try again.", retry: "Try again", slow: "This one takes longer, still checking.", stopped: "Stopped.",
+  needOne: "Write your first step.", askFirst: "Write your first step", sideNote: "side note", allTrue: (n) => `All ${n} steps are right.`, nothingYet: "Nothing wrong so far, but there is no result to check yet. Go on.",
+  ownNote: "I can't see whether you turned a story into the right equation. Write the problem with its equation in the first line and I check everything after it.",
+  proofs: "Proofs", proofsLead: "Put the steps into an order that makes sense. Every correct order is accepted.", basics: "Basic practice", basicsLead: "Limits, derivatives, integrals, equations and matrices.", claim: "To show", cards: "Steps", cardsLead: "Pick the next step.", whyStep: "What allows this step?", notYet: "Not yet. This step rests on:", wrongWhy: "That reason is not enough. Look again.", proofDone: "The proof is complete.", flawedTitle: "Now find the bad step in this proof", flawedLead: "One of them is wrong. Which one?", notThat: "This step is fine. Look at another one.", found: "You found it.", nextProof: "Next proof", restart: "Start again", backBank: "Back to the questions",
   needTwo: "Write the problem first, then your first step below it.",
   right: "right", wrong: "mistake here", unsure: "not sure", given: "problem", definition: "definition", assumption: "assumption", skipped: "not reached",
   firstMistake: (n) => `The first mistake is in line ${n}.`, noMistake: "I found no mistake, but there is a line I'm not sure about.", allRight: "All correct!", allRightMore: (n) => `Each of your ${n} steps follows from the one before.`,
@@ -68,6 +75,7 @@ const en: typeof tr = {
   bankTitle: "Pick a question", bankLead: "Pick one and it opens in your notebook. Write your solution line by line.", levels: ["Warm-up", "Exam level", "Challenge"], all: "All",
   myTitle: "Your mistake notebook", myOff: "The notebook is closed. Open it and your mistakes collect here, so you see which ones you repeat. The record stays in this browser only.", myOn: "Open the notebook", myEmpty: "The notebook is open and still empty. Write a solution and your first mistake will land here.",
   times: (n) => (n === 1 ? "once" : `${n} times`), unnamed: "A mistake without a name", train: "Practise this", openAgain: "Open again", export: "Download as a file", forget: "Delete the notebook", forgetSure: "Delete every record?", yes: "Yes, delete", no: "Keep it", lastOnes: "Latest mistakes", removeOne: "Delete this record",
+  offline: "No connection, your notebook still works.",
   privacy: "What you write never leaves this device.", by: "Made by Cem Yıldız",
 };
 export const T: Record<Lang, typeof tr> = { tr, en };

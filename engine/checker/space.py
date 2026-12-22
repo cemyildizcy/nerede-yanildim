@@ -1320,11 +1320,11 @@ class Space:
                     got.append(v)
             if got:
                 return next((v for v in got if v.status == "right"), None) or next((v for v in got if v.status == "unsure"), None) or got[0]
-        if (len(self.conds) > 1 or self.conds and self.main in COORDS) and self.curve is None and len(s["or"]) == 1:
+        if (len(self.conds) > 1 or self.conds and self.main in COORDS) and (self.curve is None or self.known) and len(s["or"]) == 1:
             v = self.components(s["or"][0])
             if v is not None:
                 return v
-        if len(self.conds) > 1 and self.main is None and self.curve is None and s["or"] and not s.get("label"):
+        if len(self.conds) > 1 and self.main is None and s["or"] and not s.get("label"):
             try:
                 v = self.on_both(s)
             except Unknown:
@@ -1354,6 +1354,8 @@ class Space:
                 return None
             put = {**self.known, **found}
             sides = [T.substitute(v, put) for v in sides]
+            if r["e"][0]["n"] in self.known:
+                sides = [self.known[r["e"][0]["n"]], *sides]  # said again in another form
             if len(V.free(sides[-1]) - set(COORDS)) != 1 or V.free(sides[-1]) & set(COORDS):
                 return None
             found[r["e"][0]["n"]] = sides[-1]
@@ -1374,7 +1376,7 @@ class Space:
                     x, t = next(iter(res.env.items()))
                     return wrong("off_surface", kind="off_surface", proof={"type": "off_surface", "at": [{"name": x, "value": show(t)}], "vector": [show(ev(put[c], {x: to_mpf(t)})) for c in names], "left": show(res.a), "right": show(res.b), "rel": {"e": [a, b], "o": ["="]}})
         self.known = put
-        if len(names) == 3:
+        if len(names) == 3 and self.curve is None:
             self.curve = (next(iter(V.free([put[c] for c in names]))), [put[c] for c in names])
             self.funcs["r"] = ([self.curve[0]], self.curve[1])
         return right("on_surface", points=5, notes=[])
@@ -1624,7 +1626,15 @@ class Space:
                     return None
             if not any(V.free(self.value(e)) for e in r["e"]):
                 return None
-        pts = attempt(4, self.meeting) or []
+        if self.curve and len(self.curve[1]) == 3:
+            pts = []
+            for q in ("0.3", "-0.8", "1.7", "2.9", "-2.2", "4.1", "0.9"):
+                try:
+                    pts.append(dict(zip(COORDS, [ev(c, {self.curve[0]: mpf(q)}) for c in self.curve[1]])))
+                except (Undefined, Unknown):
+                    continue
+        else:
+            pts = attempt(4, self.meeting) or []
         if len(pts) < 5:
             return unsure("unknown")
         bad = []
@@ -1725,7 +1735,8 @@ class Space:
         if self.main is None or self.conds or len(self.funcs[self.main][0]) != 2:
             return unsure("unknown")
         params, f = self.funcs[self.main]
-        for alt in s["or"]:
+        for k, alt in enumerate(s["or"]):
+            label = (s.get("labels") or [s["label"]] * len(s["or"]))[k]
             for r in alt:
                 p = self.value(r["e"][-1])
                 if not isinstance(p, list) or len(p) < 2 or V.free(p):
@@ -1740,7 +1751,7 @@ class Space:
                 if same(d, mpf(0)) is not False:
                     return unsure("second_test")
                 true = "saddle" if d < 0 else "local_min" if a > 0 else "local_max"
-                if true != s["label"]:
+                if true != label:
                     return wrong("nature", kind="second_derivative", proof={"type": "nature", "at": at, "value": show(d), "left": show(a), "a": true})
         return right("nature", points=1, notes=[])
 

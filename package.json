@@ -13,6 +13,7 @@
     "test": "node --test \"tests/unit/*.test.ts\"",
     "e2e": "playwright test",
     "gate": "node tools/gate.mjs",
+    "offline": "node tools/offline-check.mjs",
     "skill": "node tools/build-skill.mjs"
   },
   "dependencies": {

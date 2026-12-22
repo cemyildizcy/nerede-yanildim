@@ -1,0 +1,12 @@
+{
+ "what": "First run of every blind set, before anything was changed because of it. A topic goes on the page only after a set of new cases with no right step called wrong.",
+ "runs": [
+  { "set": "blind-c", "topics": ["inequality", "series", "improper_integral", "eigenvalue", "homework"], "right_steps": 214, "false_alarms": 1, "wrong_steps": 40, "found": 35, "called_right": 0, "note": "the false alarm is in eigenvalue; inequalities, series and improper integrals passed" },
+  { "set": "blind-an3", "topics": ["Analysis III", "eigenvalue"], "right_steps": 403, "false_alarms": 9, "wrong_steps": 52, "found": 42, "called_right": 1 },
+  { "set": "blind-an3b", "topics": ["Analysis III", "eigenvalue"], "right_steps": 375, "false_alarms": 1, "wrong_steps": 34, "found": 34, "called_right": 0, "note": "one odd line stopped the parser and had to be fixed before the set could be counted" },
+  { "set": "blind-an3c", "topics": ["Analysis III", "eigenvalue"], "right_steps": 219, "false_alarms": 0, "wrong_steps": 21, "found": 19, "called_right": 0, "note": "passed" },
+  { "set": "blind-alg", "topics": ["Modern Algebra"], "right_steps": 298, "false_alarms": 2, "wrong_steps": 44, "found": 41, "called_right": 1 },
+  { "set": "blind-algb", "topics": ["Modern Algebra"], "right_steps": 283, "false_alarms": 1, "wrong_steps": 29, "found": 27, "called_right": 1, "note": "one odd line stopped the parser and had to be fixed before the set could be counted" },
+  { "set": "blind-algc", "topics": ["Modern Algebra"], "right_steps": 196, "false_alarms": 1, "wrong_steps": 20, "found": 20, "called_right": 0 }
+ ]
+}

@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { COURSE_QUESTIONS, COURSES } from "../lib/courses.ts";
+import { courseOf } from "../lib/math/parse.ts";
 import { KINDS } from "../lib/kinds.ts";
 import type { Lang } from "../lib/kinds.ts";
 import { drop, forgetAll, readSlips, switchOn } from "../lib/memory.ts";
@@ -10,6 +12,12 @@ import { PRACTISED } from "../lib/practice.ts";
 import { PATHS, T } from "../lib/words.ts";
 import { Line } from "./desk/More.tsx";
 import { Rich } from "./Maths.tsx";
+
+function Slipped({ s, lang }: { s: Slip; lang: Lang }) {
+  const q = s.task ? COURSE_QUESTIONS.find((c) => c.id === s.task) : undefined;
+  const course = q ? COURSES[q.course].engine : courseOf(s.lines);
+  return <div className="slip">{q ? <p><Rich text={q.text[lang]} /></p> : <Line text={s.lines[0]} lang={lang} course={course} />}<Line text={s.lines[s.line] ?? ""} lang={lang} course={course} /></div>;
+}
 
 export function Mistakes({ lang }: { lang: Lang }) {
   const t = T[lang];
@@ -59,7 +67,7 @@ export function Mistakes({ lang }: { lang: Lang }) {
               {[...list].reverse().slice(0, 12).map((s) => (
                 <li key={s.at}>
                   <p><time dateTime={s.at}>{day.format(new Date(s.at))}</time> <span><Rich text={name(s.kind ?? "")} /></span></p>
-                  <div className="slip"><Line text={s.lines[0]} lang={lang} /><Line text={s.lines[s.line] ?? ""} lang={lang} /></div>
+                  <Slipped s={s} lang={lang} />
                   <p><Link href={`${PATHS[lang].write}?kayit=${encodeURIComponent(s.at)}`}>{t.openAgain}</Link><button type="button" onClick={() => { drop(s.at); load(); }}>{t.removeOne}</button></p>
                 </li>
               ))}
