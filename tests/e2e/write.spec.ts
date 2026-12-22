@@ -1,0 +1,133 @@
+import { expect, test } from "@playwright/test";
+import { check, openPage, paste, READY, write } from "./tools.ts";
+
+test("empty page to a found mistake, typed by hand, in under a minute", async ({ page }, info) => {
+  const t0 = Date.now();
+  await openPage(page);
+  await write(page, ["x^2"], 250);
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.type("=3x", { delay: 250 });
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".is-open .number")).toHaveText("2");
+  await expect(page.locator("math-field")).toBeFocused();
+  await page.keyboard.type("x=3", { delay: 250 });
+  await page.keyboard.press("Control+Enter");
+  await expect(page.locator(".answer.shown h2")).toHaveText("İlk hata 2. satırda.", { timeout: READY });
+  const s = (Date.now() - t0) / 1000;
+  console.log(`${info.project.name}: first mistake shown after ${s.toFixed(1)} s, typing 4 characters a second`);
+  expect(s).toBeLessThan(60);
+});
+
+test("a line can be written with the keyboard on the screen only", async ({ page }) => {
+  await openPage(page);
+  await page.locator("math-field").click();
+  const key = (name: string) => page.locator(".keyboard").getByRole("button", { name, exact: true });
+  await page.getByRole("button", { name: "Türev, integral" }).click();
+  await key("integral").click();
+  await page.getByRole("button", { name: "Sayılar" }).click();
+  await key("x").click();
+  await key("kare").click();
+  await page.getByRole("button", { name: "Yeni satır" }).click();
+  await expect(page.locator(".is-open .number")).toHaveText("2");
+  await expect(page.locator("math-field")).toBeFocused();
+  await key("eşittir").click();
+  await key("kesir").click();
+  await key("x").click();
+  await key("kuvvet").click();
+  await key("3").click();
+  await key("sağa git").click();
+  await key("sağa git").click();
+  await key("3").click();
+  await check(page);
+  // the constant is missing, so the pen puts a gap mark there
+  await expect(page.locator(".answer.shown")).toContainText("türevi aynı kalır");
+  await expect(page.locator(".stroke-gap")).toHaveCount(1);
+});
+
+test("hints open one at a time, the correction goes into the line, and the work goes on", async ({ page }) => {
+  await openPage(page, "/yaz?ornek=1");
+  await check(page);
+  await expect(page.locator(".answer.shown h2")).toHaveText("İlk hata 3. satırda.");
+  await expect(page.locator(".answer")).toContainText("dedin");
+  await expect(page.locator(".stroke-circle")).toHaveCount(1);
+  await expect(page.locator(".hints li")).toHaveCount(0);
+  await page.getByRole("button", { name: "İpucu" }).click();
+  await expect(page.locator(".hints li")).toHaveCount(1);
+  await expect(page.locator(".hints li").last()).toBeFocused();
+  await page.getByRole("button", { name: "Bir ipucu daha" }).click();
+  await expect(page.locator(".hints")).toContainText("sınırlar eski kalmış");
+  await page.getByRole("button", { name: "Bir ipucu daha" }).click();
+  await page.getByRole("button", { name: "Bunu satıra yaz" }).click();
+  // line 3 is right now and the next mistake shows up by itself
+  await expect(page.locator(".answer.shown h2")).toHaveText("İlk hata 4. satırda.", { timeout: READY });
+  await page.getByRole("button", { name: "Düzelt ve devam et" }).click();
+  await expect(page.locator(".is-open .number")).toHaveText("4");
+  await expect(page.locator("math-field")).toBeFocused();
+  await page.keyboard.press("Control+A");
+  await paste(page, "= (e^4 - 1)/2");
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".praise")).toBeVisible({ timeout: READY });
+  await expect(page.locator(".stroke-tick")).toHaveCount(3);
+});
+
+test("LaTeX and plain text of several lines can be pasted", async ({ page }) => {
+  await openPage(page);
+  await page.locator("math-field").click();
+  await paste(page, "\\int \\frac{1}{x}\\,dx\n= \\ln x + C");
+  await expect(page.locator(".line")).toHaveCount(2);
+  await check(page);
+  await expect(page.locator(".answer.shown")).toContainText("tanımsız");
+  await expect(page.locator(".stroke-circle")).toHaveCount(1);
+});
+
+test("a change during the check never gets the old verdict", async ({ page }) => {
+  await page.route("**/engine/**/lib.zip", async (r) => { await new Promise((q) => setTimeout(q, 2500)); await r.continue(); });
+  await openPage(page);
+  await page.locator("math-field").click();
+  await paste(page, "int x^2 dx\n= 2x + C");
+  await page.locator(".dock .main").click();
+  await page.locator(".line").nth(1).locator(".written, math-field").first().click();
+  await expect(page.locator("math-field")).toBeFocused();
+  await page.keyboard.press("Control+A");
+  await paste(page, "= x^3/3 + C");
+  await page.waitForTimeout(9000);
+  await expect(page.locator(".is-wrong")).toHaveCount(0);
+  await check(page);
+  await expect(page.locator(".praise")).toBeVisible();
+});
+
+test("keyboard of the computer only", async ({ page }) => {
+  await openPage(page);
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  const inField = () => page.evaluate(() => document.activeElement?.tagName === "MATH-FIELD");
+  for (let i = 0; i < 25 && !(await inField()); i++) await page.keyboard.press("Tab");
+  expect(await inField()).toBe(true);
+  await page.waitForTimeout(200);
+  await page.keyboard.type("x=2+2", { delay: 40 });
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".is-open .number")).toHaveText("2");
+  await expect(page.locator("math-field")).toBeFocused();
+  await page.keyboard.type("x=5", { delay: 40 });
+  await page.keyboard.press("ArrowUp");
+  await expect(page.locator(".is-open .number")).toHaveText("1");
+  await expect(page.locator("math-field")).toBeFocused();
+  await page.waitForTimeout(200);
+  await page.keyboard.press("Control+Enter");
+  await expect(page.locator(".answer.shown")).toBeVisible({ timeout: READY });
+  const hint = page.getByRole("button", { name: "İpucu" });
+  for (let i = 0; i < 25 && !(await hint.evaluate((e) => e === document.activeElement)); i++) await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".hints li")).toHaveCount(1);
+});
+
+test("the graph follows the slider", async ({ page }) => {
+  await openPage(page);
+  await page.locator("math-field").click();
+  await paste(page, "(x+3)^2\n= x^2 + 9");
+  await check(page);
+  const slider = page.getByRole("slider");
+  await slider.fill("2");
+  await expect(page.locator(".readout")).toContainText("25");
+  await expect(page.locator(".readout")).toContainText("13");
+  await expect(page.locator(".stroke-gap")).toHaveCount(1);
+});

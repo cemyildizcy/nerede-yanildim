@@ -61,6 +61,29 @@ def _explain(d, stmts, i, checker):
     return out
 
 
+def _new_bounds(a, raw, checker):
+    """The student's own line with the bounds that belong to the new letter."""
+    if raw is None:
+        return None
+    for m in T.walk(raw):
+        if m["t"] == "int" and m["lo"] and m["x"] in checker.defs:
+            g = checker.expand(checker.defs[m["x"]][1])
+            x = next(iter(T.free(g)), None)
+            if x is None:
+                return None
+            ends = [attempt(1, lambda e=e: from_sympy(sp.simplify(to_sympy(T.substitute(g, {x: e}))))) for e in (m["lo"], m["hi"])]
+            if None in ends:
+                return None
+            good = {**m, "lo": ends[0], "hi": ends[1]}
+
+            def swap(n):
+                return good if n is m else T.rebuild(n, swap)
+            fix = swap(raw)
+            if _is(checker.expand(fix), a):
+                return {"fix": fix, "bounds": {"u": m["x"], "x": x, "body": checker.defs[m["x"]][1], "lo": [m["lo"], ends[0]], "hi": [m["hi"], ends[1]]}}
+    return None
+
+
 def _part_v(d):
     """v for dv = sin x dx"""
     slope, body, x = d["answer"]
@@ -421,6 +444,10 @@ def _value(d, raw, checker):
         if None not in sides:
             return {"kind": "sides_differ", "sides": [show(v) for v in sides]}
     kind = _node_kind(a, b, d)
+    if kind == "bounds_kept":
+        got = _new_bounds(a, raw, checker)
+        if got:
+            return {"kind": kind, **got}
     if kind:
         out["kind"] = kind
     elif a["t"] == "lim":
@@ -453,7 +480,7 @@ def _value(d, raw, checker):
             out.setdefault("kind", got[0])
         out["fix"] = got[1]
     else:
-        better = attempt(3, _answer, a)
+        better = attempt(3, _answer, a, b)
         if better is not None and _is(better, a):
             out["fix"] = better
     return out
@@ -486,7 +513,7 @@ def _entry_fix(d, raw, a):
     return None
 
 
-def _answer(a):
+def _answer(a, b=None):
     """What the line should have been, worked out by SymPy."""
     if a["t"] == "lim":
         e = to_sympy(a)
@@ -494,7 +521,13 @@ def _answer(a):
         e = sp.simplify(to_sympy(a))
     else:
         e = to_sympy(a)
-        e = min((sp.simplify(e), sp.factor(e), e), key=sp.count_ops) if not isinstance(e, sp.MatrixBase) else e.applyfunc(sp.simplify)
+        if isinstance(e, sp.MatrixBase):
+            e = e.applyfunc(sp.simplify)
+        else:
+            # of the ways to write the answer, the one closest to what the student wrote
+            mine = set(sp.Add.make_args(attempt(1, to_sympy, b) or sp.S.Zero)) if b is not None else set()
+            forms = [sp.simplify(e), sp.factor(e), sp.expand(e), e]
+            e = min(forms, key=lambda q: (-len(mine & set(sp.Add.make_args(q))), sp.count_ops(q)))
     if e.has(sp.Integral, sp.Limit, sp.nan, sp.zoo, sp.AccumBounds, sp.Derivative, sp.Piecewise):
         return None
     return from_sympy(e)

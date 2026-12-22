@@ -20,6 +20,7 @@ export type Graph = {
 export type Verdict = {
   status: "given" | "right" | "wrong" | "unsure" | "skipped"; code: string; notes?: string[]; points?: number;
   proof?: Proof; kind?: string; fix?: Node; fix_line?: Statement; factor_tree?: Node; factor?: string; sides?: string[]; name?: string; graph?: Graph; segment?: number;
+  bounds?: { u: string; x: string; body: Node; lo: [Node, Node]; hi: [Node, Node] };
 };
 
 export const WORDS: Record<Lang, { or: string; none: string }> = { tr: { or: "veya", none: "çözüm yok" }, en: { or: "or", none: "no solution" } };
@@ -54,6 +55,12 @@ export function proofSentences(v: Verdict, prevNumber: number, lang: Lang): stri
     }
     return null;
   };
+  if (v.bounds) {
+    const { u, x, body, lo, hi } = v.bounds;
+    const one = (q: [Node, Node]): string => t(`$${symbol(x)}=${toLatex(q[0])}$ olunca $${symbol(u)}=${toLatex(q[1])}$`, `when $${symbol(x)}=${toLatex(q[0])}$, $${symbol(u)}=${toLatex(q[1])}$`);
+    return [t(`$${symbol(u)}=${toLatex(body)}$ dedin. O zaman ${one(lo)}, ${one(hi)} olur.`, `You set $${symbol(u)}=${toLatex(body)}$. Then ${one(lo)}, and ${one(hi)}.`),
+      t("Bu satırdaki sınırlar hâlâ eski değişkenin sınırları.", "The bounds in this line still belong to the old variable.")];
+  }
   const kept = (xs: (string | null)[]): string[] => xs.filter((x): x is string => !!x);
   switch (p.type) {
     case "values":

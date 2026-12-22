@@ -1,0 +1,234 @@
+"use client";
+
+// The notebook page: lines of a solution, the keyboard, and the red pen.
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { Engine } from "../../lib/engine.ts";
+import type { EngineState } from "../../lib/engine.ts";
+import type { Key } from "../../lib/keys.ts";
+import type { Lang } from "../../lib/kinds.ts";
+import { penMarks } from "../../lib/marks.ts";
+import type { Marks } from "../../lib/math/diff.ts";
+import { editLatex, markedLatex } from "../../lib/math/latex.ts";
+import { parseLine } from "../../lib/math/parse.ts";
+import { lineLatex, noteText, parseText, unsureText, WORDS } from "../../lib/messages.ts";
+import type { Verdict } from "../../lib/messages.ts";
+import { T } from "../../lib/words.ts";
+import { Maths, Rich } from "../Maths.tsx";
+import { Correction } from "./Correction.tsx";
+import { Keyboard } from "./Keyboard.tsx";
+import { loadEditor, MathField } from "./MathField.tsx";
+import type { FieldHandle } from "./MathField.tsx";
+import { Pen } from "./Pen.tsx";
+import type { Order } from "./Pen.tsx";
+
+type Line = { id: number; text: string };
+const MAX = 30;
+let serial = 1;
+const make = (text = ""): Line => ({ id: serial++, text });
+
+export type Finished = { lines: string[]; wrong: { kind?: string; line: number } | null; steps: number; doubt: boolean };
+
+export type Verify = (lines: string[]) => Promise<Verdict[] | null>;
+
+export function Sheet({ lang, start, title, onFinish, children }: { lang: Lang; start: string[]; title?: React.ReactNode; onFinish?: (f: Finished) => void; children?: (f: Finished, verify: Verify) => React.ReactNode }) {
+  const t = T[lang];
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const [lines, setLines] = useState<Line[]>(() => (start.length ? start.map((s) => ({ id: serial++, text: s })) : [make()]));
+  const [active, setActive] = useState<number | null>(null);
+  const [verdicts, setVerdicts] = useState<Record<number, Verdict>>({});
+  const [run, setRun] = useState("");
+  const [written, setWritten] = useState(false);
+  const [finished, setFinished] = useState<Finished | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [slow, setSlow] = useState(false);
+  const [state, setState] = useState<EngineState>("idle");
+  const [message, setMessage] = useState("");
+  const [keys, setKeys] = useState(true);
+  const engine = useRef<Engine | null>(null);
+  const field = useRef<FieldHandle>(null);
+  const page = useRef<HTMLDivElement>(null);
+  const checkedOnce = useRef(false);
+  // the newest lines, also between two renders: a fast typist presses Enter before React has caught up
+  const latest = useRef(lines);
+  const put = useCallback((list: Line[]) => { latest.current = list; setLines(list); }, []);
+
+  useEffect(() => {
+    engine.current = new Engine(setState);
+    // the engine is large: fetch it while the student is still writing
+    const idle = window.setTimeout(() => { engine.current?.warm(); void loadEditor().catch(() => undefined); }, 300);
+    setActive(latest.current[latest.current.length - 1].id);
+    return () => { window.clearTimeout(idle); engine.current?.stop(); };
+  }, []);
+
+  const parsed = useMemo(() => new Map(lines.map((l) => [l.id, l.text.trim() ? parseLine(l.text) : null])), [lines]);
+  const filled = lines.filter((l) => l.text.trim());
+  const marks = useMemo(() => {
+    const out = new Map<number, Marks>();
+    for (const l of lines) { const v = verdicts[l.id], p = parsed.get(l.id); if (v?.status === "wrong" && p?.ok) out.set(l.id, penMarks(v, p.stmt)); }
+    return out;
+  }, [lines, verdicts, parsed]);
+  const wrongIndex = lines.findIndex((l) => verdicts[l.id]?.status === "wrong");
+
+  const orders = useMemo((): Order[] => {
+    const out: Order[] = [];
+    for (const l of lines) {
+      const v = verdicts[l.id];
+      if (!v) continue;
+      const at = `[data-line="${uid}${l.id}"]`;
+      if (v.status === "right") out.push({ kind: "tick", target: `${at} .mark`, key: `t${l.id}` });
+      else if (v.status === "unsure") out.push({ kind: "question", target: `${at} .mark`, key: `q${l.id}` });
+      else if (v.status === "wrong") {
+        out.push({ kind: "cross", target: `${at} .mark`, key: `x${l.id}` });
+        out.push(marks.get(l.id)?.gap ? { kind: "gap", target: `${at} .pen-gap`, key: `g${l.id}` } : { kind: "circle", target: `${at} .pen-part`, key: `c${l.id}` });
+      }
+    }
+    return out;
+  }, [lines, verdicts, marks, uid]);
+
+  const forget = useCallback((from: number, list: Line[]) => {
+    // lines before the changed one keep their marks
+    const keep = new Set(list.slice(0, from).map((l) => l.id));
+    setVerdicts((old) => Object.fromEntries(Object.entries(old).filter(([id, v]) => keep.has(Number(id)) && v.status !== "wrong")));
+    setFinished(null);
+    setMessage("");
+  }, []);
+
+  const change = (id: number, text: string): void => {
+    const i = latest.current.findIndex((l) => l.id === id);
+    if (i < 0 || latest.current[i].text === text) return;
+    put(latest.current.map((l) => (l.id === id ? { ...l, text } : l)));
+    forget(i, latest.current);
+  };
+  const addAfter = (id: number, texts: string[] = [""]): void => {
+    const added = texts.map((s) => make(s));
+    const old = latest.current, i = old.findIndex((l) => l.id === id);
+    put([...old.slice(0, i + 1), ...added, ...old.slice(i + 1)].slice(0, MAX));
+    setActive(added[added.length - 1].id);
+  };
+  const enter = (id: number): void => {
+    const lines = latest.current;
+    const i = lines.findIndex((l) => l.id === id);
+    const next = lines[i + 1];
+    if (checkedOnce.current && lines[i].text.trim()) void check(false);
+    if (next) setActive(next.id); else if (lines[i].text.trim() && lines.length < MAX) addAfter(id);
+  };
+  const remove = (id: number): void => {
+    const lines = latest.current;
+    const i = lines.findIndex((l) => l.id === id);
+    const left = lines.filter((l) => l.id !== id);
+    if (!left.length) left.push(make());
+    put(left);
+    forget(i, left);
+    setActive(left[Math.max(0, i - 1)].id);
+  };
+  const paste = (id: number, texts: string[]): void => {
+    const lines = latest.current;
+    const i = lines.findIndex((l) => l.id === id);
+    const empty = !lines[i].text.trim();
+    const added = texts.slice(0, MAX).map((s) => make(s));
+    const list = [...lines.slice(0, empty ? i : i + 1), ...added, ...lines.slice(i + 1).filter((l) => l.text.trim())].slice(0, MAX);
+    put(list);
+    forget(i, list);
+    setActive(added[added.length - 1].id);
+  };
+  const copyAbove = (): void => {
+    const i = lines.findIndex((l) => l.id === active);
+    if (i < 1) return;
+    const above = parsed.get(lines[i - 1].id);
+    if (above?.ok) change(lines[i].id, editLatex({ ...above.stmt, ops: [], lead: above.stmt.or[0]?.[0]?.o.length ? null : "=" }, WORDS[lang]));
+    field.current?.focus();
+  };
+
+  async function check(show = true): Promise<void> {
+    const list = latest.current.filter((l) => l.text.trim());
+    if (list.length < 2) { setMessage(t.needTwo); return; }
+    checkedOnce.current = true;
+    setBusy(true);
+    setMessage("");
+    const timer = window.setTimeout(() => setSlow(true), 7000);
+    const out = await engine.current!.check(list.map((l) => parseLine(l.text)));
+    window.clearTimeout(timer);
+    setBusy(false);
+    setSlow(false);
+    if (!out || out.length !== list.length) { if (engine.current?.state === "failed") setMessage(t.failed); else if (show) setMessage(t.stopped); return; }
+    // the page may have changed while the engine was busy
+    const now = latest.current.filter((l) => l.text.trim());
+    if (now.length !== list.length || now.some((l, i) => l.text !== list[i].text)) return;
+    const bad = out.findIndex((v) => v.status === "wrong");
+    const doubt = out.some((v) => v.status === "unsure");
+    const f: Finished = { lines: list.map((l) => l.text), wrong: bad >= 0 ? { kind: out[bad].kind, line: bad } : null, steps: out.filter((v) => v.status === "right").length, doubt };
+    setVerdicts(Object.fromEntries(list.map((l, i) => [l.id, out[i]])));
+    setWritten(false);
+    setRun(`${Date.now()}`);
+    setFinished(f);
+    setMessage(bad >= 0 ? t.firstMistake(latest.current.findIndex((l) => l.id === list[bad].id) + 1) : doubt ? t.noMistake : `${t.allRight} ${t.allRightMore(f.steps)}`);
+    if (show) { setActive(null); setKeys(false); }
+    onFinish?.(f);
+  }
+
+  const verify = useCallback<Verify>((texts) => engine.current!.check(texts.map(parseLine)), []);
+  const press = (k: Key): void => { if (k.run) field.current?.command(k.run); else if (k.put) field.current?.insert(k.put); };
+  const word = (v: Verdict): string => (v.status === "given" ? (v.code === "definition" ? t.definition : v.code === "assumption" ? t.assumption : t.given) : t[v.status]);
+  const perfect = finished && !finished.wrong && !finished.doubt;
+  const at = lines.findIndex((l) => l.id === active);
+
+  return (
+    <div className={`stage${keys && active !== null ? " with-keys" : ""}`}>
+      <div className="page" ref={page}>
+        {title && <div className="page-title">{title}</div>}
+        <ol className="lines">
+          {lines.map((l, i) => {
+            const p = parsed.get(l.id) ?? null;
+            const v = verdicts[l.id];
+            const open = l.id === active;
+            const m = marks.get(l.id);
+            return (
+              <li key={l.id} data-line={`${uid}${l.id}`} className={`line${v ? ` is-${v.status}` : ""}${open ? " is-open" : ""}`}>
+                <div className="side"><span className="number">{i + 1}</span><span className="mark" aria-hidden="true" />{v && <span className="word">{word(v)}</span>}</div>
+                <div className="ink">
+                  {open ? (
+                    <>
+                      <MathField key={l.id} ref={field} ownKeys={keys} lang={lang} value={l.text} label={t.lineLabel(i + 1)} placeholder={i === 0 ? t.askQuestion : t.askStep} autoFocus={run !== "" || lines.length > 1 || start.length > 0}
+                        onChange={(s) => change(l.id, s)} onEnter={() => enter(l.id)} onEmptyDelete={() => lines.length > 1 && remove(l.id)} onPasteLines={(s) => paste(l.id, s)} onCheck={() => void check()}
+                        onMove={(d) => { const q = lines[i + d]; if (q) setActive(q.id); }} />
+                      {lines.length > 1 && <button type="button" className="drop" aria-label={`${t.removeLine}: ${t.line(i + 1)}`} onClick={() => remove(l.id)}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" /></svg></button>}
+                    </>
+                  ) : (
+                    <button type="button" className="written" onClick={() => { setActive(l.id); setKeys(true); }}>
+                      <span className="away">{t.lineLabel(i + 1)}, {t.openLine}: </span>
+                      {p?.ok ? <Maths block tex={m ? markedLatex(p.stmt, m, WORDS[lang]) : lineLatex(p.stmt, lang)} /> : l.text.trim() ? <span className="raw">{l.text}</span> : <span className="empty">{i === 0 ? t.askQuestion : t.askStep}</span>}
+                    </button>
+                  )}
+                  {p && !p.ok && !open && <p className="cant-read">{t.readsAs}: <Rich text={parseText(p.code, p.detail, lang)} /></p>}
+                  {v?.status === "unsure" && v.code !== "unread" && <p className="aside"><Rich text={unsureText(v, lang)} /></p>}
+                  {v && noteText(v, lang).map((s) => <p key={s} className="aside"><Rich text={s} /></p>)}
+                </div>
+                {v?.status === "wrong" && m && (
+                  <div className={written ? "answer shown" : "answer"}>
+                    <Correction key={run} v={v} marks={m} n={i + 1} lead={p?.ok ? p.stmt.lead : null} lang={lang}
+                      onFix={() => { setActive(l.id); setKeys(true); }}
+                      onWrite={(tex) => { change(l.id, tex); setActive(l.id); window.setTimeout(() => void check(), 60); }} />
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+        {perfect && written && <div className="praise"><p className="stamp">{t.praise[finished.lines.length % 3]}</p><p>{t.allRightMore(finished.steps)}</p></div>}
+        {finished && written && children?.(finished, verify)}
+        <Pen orders={orders} run={run} onDone={() => { setWritten(true); if (wrongIndex >= 0) page.current?.querySelector(".is-wrong")?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }} />
+      </div>
+
+      <div className="dock">
+        {keys && active !== null && <Keyboard lang={lang} onKey={press} onDelete={() => field.current?.command("deleteBackward")} onEnter={() => enter(active)} onCopy={copyAbove} canCopy={at > 0 && !!parsed.get(lines[at - 1]?.id)?.ok} />}
+        <div className="bar">
+          <p className="status" role="status" aria-live="polite">{busy ? (state === "loading" ? `${t.preparing}…` : slow ? t.slow : `${t.checking}…`) : message}</p>
+          {!busy && active !== null && <button type="button" className="toggle" aria-expanded={keys} onClick={() => setKeys(!keys)}>{keys ? t.hideKeys : t.showKeys}</button>}
+          {busy ? <button type="button" onClick={() => engine.current?.stop()}>{t.stop}</button>
+            : state === "failed" ? <button type="button" className="main" onClick={() => { setMessage(""); void check(); }}>{t.retry}</button>
+              : <button type="button" className="main" onClick={() => void check()} disabled={filled.length < 1}>{checkedOnce.current ? t.again : t.check}</button>}
+        </div>
+      </div>
+    </div>
+  );
+}

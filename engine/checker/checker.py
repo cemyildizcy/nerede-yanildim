@@ -87,6 +87,7 @@ class Checker:
         self.solved = {}                   # A, B, ... of a decomposition, worked out by us
         self.squared = False
         self.loosened = None
+        self.keep_prime = False
         self._starts_with_expression = False
         self.primes = set()
         for s in lines:
@@ -167,6 +168,8 @@ class Checker:
             x = x or (n["x"] if n["x"] in T.free(body) else None) or only_variable(body)
             if n["x"] and n["x"] != x:
                 raise Unknown("inverse derivative")
+            if self.keep_prime and not (n.get("at") and f(n["at"]) != T.sym(x)):
+                return {"t": "diff", "a": body, "x": x, "k": n["k"]}
             d = derivative(body, x, n["k"])
             return T.substitute(d, {x: f(n["at"])}) if n.get("at") else d
         if name in self.dvdefs and n["k"] == 1:
@@ -580,7 +583,17 @@ class Checker:
         if fresh and not all(self._constants()(n) for n in fresh):
             return unsure("new_symbol", name=sorted(fresh)[0])
         res = compare(a, b, self.assumptions, only, positive)
-        return self._from_result(res, a, b, raw_a, raw_b)
+        v = self._from_result(res, a, b, raw_a, raw_b)
+        if v.status == "wrong" and T.has(raw_a, "prime"):
+            # the unworked derivative shows which rule was broken
+            self.keep_prime = True
+            try:
+                v.d["source"] = self.expand(raw_a)
+            except (Unknown, Undefined):
+                pass
+            finally:
+                self.keep_prime = False
+        return v
 
     def _letters_of_origin(self):
         try:

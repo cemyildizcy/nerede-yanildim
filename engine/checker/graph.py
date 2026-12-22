@@ -64,7 +64,7 @@ def _graph(d):
     if a["t"] == "lim":
         return _limit(a, b)
     if a["t"] == "int" and a["lo"]:
-        return _area(a, b)
+        return None if d.get("kind") == "bounds_kept" else _area(a, b)
     if d["code"] == "constant":
         x = _pick(T.free(b) or {"x"})
         return {"kind": "shifted", "x": x, "a": _plain(b)}

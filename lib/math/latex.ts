@@ -142,7 +142,9 @@ export function markedLatex(s: Statement, marks: { parts: Set<Node>; gap: { afte
 export function editLatex(s: Statement, words: { or: string; none: string }): string {
   if (s.empty) return `\\text{${words.none}}`;
   const ops = s.ops.map((o) => (o.k === "swap" ? `R_{${o.i}}\\leftrightarrow R_{${o.j}}` : `R_{${o.i}}\\to ${toLatex(o.e)}`)).join(",\\;");
-  const body = s.or.map((alt) => alt.map(relToLatex).join(";\\;")).join(`\\text{ ${words.or} }`);
+  // "x = 2 ve x = 3" stays with its "ve", a system gets semicolons
+  const values = (alt: Rel[]): boolean => alt.length > 1 && alt.every((r) => r.e[0].t === "sym" && r.e[0].n.split("_")[0] === (alt[0].e[0] as { n: string }).n.split("_")[0]);
+  const body = s.or.map((alt) => alt.map(relToLatex).join(values(alt) ? "\\text{ ve }" : ";\\;")).join(`\\text{ ${words.or} }`);
   return (ops ? `${ops}:\\;` : s.lead === "~" ? "\\sim " : s.lead === "=" ? "=" : "") + body;
 }
 

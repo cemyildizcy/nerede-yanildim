@@ -65,7 +65,7 @@ def check(lines, explained=True):
                 picture = attempt(2, graph, d)
             if picture:
                 d["graph"] = picture
-        out.append({k: val for k, val in d.items() if k not in ("pair", "family", "eq", "env", "answer")})
+        out.append({k: val for k, val in d.items() if k not in ("pair", "family", "eq", "env", "answer", "source")})
     while len(out) < len(lines):
         out.append({"status": "skipped", "code": "after_mistake"})
     return out

@@ -1,0 +1,41 @@
+"use client";
+
+import { useState } from "react";
+import { PANES } from "../../lib/keys.ts";
+import type { Key } from "../../lib/keys.ts";
+import type { Lang } from "../../lib/kinds.ts";
+import { T } from "../../lib/words.ts";
+import { Maths } from "../Maths.tsx";
+
+export function Keyboard({ lang, onKey, onDelete, onEnter, onCopy, canCopy }: {
+  lang: Lang; onKey: (k: Key) => void; onDelete: () => void; onEnter: () => void; onCopy: () => void; canCopy: boolean;
+}) {
+  const [pane, setPane] = useState(PANES[0].id);
+  const t = T[lang];
+  const hold = (e: React.PointerEvent): void => e.preventDefault(); // the line keeps the cursor
+  const shown = PANES.find((p) => p.id === pane)!;
+  const face = (k: Key): string => (lang === "en" ? { veya: "or", yok: "none" }[k.show] ?? k.show : k.show);
+  const word = (k: Key): Key => (lang === "en" && k.put ? { ...k, put: k.put.replace(" veya ", " or ").replace("çözüm yok", "no solution") } : k);
+  return (
+    <div className="keyboard" role="group" aria-label={t.keyboard}>
+      <div className="panes">
+        {PANES.map((p) => <button key={p.id} type="button" aria-pressed={p.id === pane} onPointerDown={hold} onClick={() => setPane(p.id)}>{p.name[lang]}</button>)}
+      </div>
+      <div className="keys">
+        {shown.rows.flat().map((k, i) => (
+          <button key={`${pane}${i}`} type="button" className={k.tone} onPointerDown={hold} onClick={() => onKey(word(k))}>
+            {k.tex ? <Maths tex={k.show} hidden={!!k.say} /> : <span aria-hidden={!!k.say || undefined}>{face(k)}</span>}
+            {k.say && <span className="away">{k.say[lang]}</span>}
+          </button>
+        ))}
+      </div>
+      <div className="bottom">
+        <button type="button" className="act" onPointerDown={hold} onClick={onCopy} disabled={!canCopy}>{t.copyLine}</button>
+        <button type="button" className="act" aria-label={t.erase} onPointerDown={hold} onClick={onDelete}>
+          <svg viewBox="0 0 28 20" aria-hidden="true"><path d="M9 2h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H9L2 10zM13 7l7 7M20 7l-7 7" /></svg>
+        </button>
+        <button type="button" className="enter" onPointerDown={hold} onClick={onEnter}>{t.newLine}</button>
+      </div>
+    </div>
+  );
+}

@@ -1,3 +1,3 @@
-import { Page } from "../../components/Page.tsx";
+import { Home } from "../../components/Home.tsx";
 
-export default function Home() { return <Page lang="tr" />; }
+export default function Page() { return <Home lang="tr" />; }

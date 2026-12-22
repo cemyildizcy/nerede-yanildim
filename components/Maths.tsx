@@ -1,9 +1,12 @@
 import katex from "katex";
 
-export function Maths({ tex, block = false }: { tex: string; block?: boolean }) {
-  // the LaTeX is printed from our own tree, never copied from the input
-  const html = katex.renderToString(tex, { throwOnError: false, strict: false, trust: false, displayMode: false, maxExpand: 200 });
-  return <span className={block ? "maths maths-block" : "maths"} dangerouslySetInnerHTML={{ __html: html }} />;
+/** Prints LaTeX that comes from our own tree. The only command it trusts is our own class for the red pen. */
+export function Maths({ tex, block = false, hidden = false }: { tex: string; block?: boolean; hidden?: boolean }) {
+  const html = katex.renderToString(tex, {
+    throwOnError: false, strict: false, displayMode: false, maxExpand: 200,
+    trust: (c) => c.command === "\\htmlClass" && /^pen-(part|gap)$/.test(String((c as { class?: string }).class ?? "")),
+  });
+  return <span className={block ? "maths maths-block" : "maths"} aria-hidden={hidden || undefined} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 /** Text with $maths$ inside. */

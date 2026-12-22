@@ -1,0 +1,73 @@
+// Texts of version two.
+import type { Lang } from "./kinds.ts";
+
+export const PATHS: Record<Lang, { home: string; write: string; bank: string; mistakes: string; how: string }> = {
+  tr: { home: "/", write: "/yaz", bank: "/sorular", mistakes: "/hatalarim", how: "/nasil" },
+  en: { home: "/en", write: "/en/write", bank: "/en/questions", mistakes: "/en/mistakes", how: "/en/how" },
+};
+
+const tr = {
+  name: "Nerede yanıldım?",
+  nav: { write: "Yaz", bank: "Sorular", mistakes: "Hatalarım", how: "Yardım" }, menu: "Sayfalar", other: "English",
+  heroLead: "Çözümünü satır satır yaz, kırmızı kalem ilk hatanı bulup nedenini göstersin.",
+  heroWrite: "Çözümünü yaz", heroBank: "Soru seç", heroFix: "Bu hatayı düzelt", replay: "Yeniden oynat",
+  demo: "Örnek çözüm: kırmızı kalem hatayı buluyor", 
+  question: "Soru", line: (n: number) => `${n}. satır`, lineLabel: (n: number) => (n === 1 ? "1. satır, soru" : `${n}. satır`),
+  openLine: "düzenlemek için aç", askQuestion: "Soruyu yaz", askStep: "Sonraki adımını yaz", 
+  keyboard: "Matematik klavyesi", showKeys: "Klavyeyi aç", hideKeys: "Klavyeyi kapat", copyLine: "Üst satırı al", erase: "Sil", newLine: "Yeni satır",
+  check: "Kontrol et", checking: "Kalem okuyor", again: "Yeniden kontrol et", removeLine: "Satırı sil", clear: "Temiz sayfa", stop: "Durdur",
+  preparing: "Kalem hazırlanıyor, ilk seferde biraz sürer", failed: "Hesap motoru yüklenemedi. Bağlantını kontrol edip yeniden dene.", retry: "Yeniden dene", slow: "Bu biraz uzun sürdü, hâlâ bakıyorum.", stopped: "Durdurdum.",
+  needTwo: "Önce soruyu, altına da ilk adımını yaz.",
+  right: "doğru", wrong: "hata burada", unsure: "emin değilim", given: "soru", definition: "tanım", assumption: "varsayım", skipped: "sırası gelmedi",
+  firstMistake: (n: number) => `İlk hata ${n}. satırda.`, noMistake: "Hata bulamadım, ama emin olmadığım satır var.", allRight: "Hepsi doğru!", allRightMore: (n: number) => `${n} adımın her biri bir öncekinden çıkıyor.`,
+  praise: ["Aferin!", "Tertemiz!", "Eline sağlık!"],
+  proof: "Neden yanlış?", hintAsk: "İpucu", hintNext: "Bir ipucu daha", hintTitles: ["Nereye bakmalı?", "Hangi kural?", "Doğrusu"], lookAt: "Kırmızıyla çizdiğim yere bak.", lookLine: "Bu satırı bir öncekiyle karşılaştır.", missing: "Burada bir şey eksik.",
+  noKind: "Hatanın adını kesin koyamıyorum, ama yukarıdaki sayılar satırın yanlış olduğunu gösteriyor.", noFix: "Tek küçük bir düzeltme bulamadım. Bu adımı önceki satırdan yeniden yap.",
+  fixGo: "Düzelt ve devam et", writeIt: "Bunu satıra yaz", watch: "Nedenini izle", watchTime: "15 saniye, sessiz", closeFilm: "Kapat",
+  graph: "Grafikte gör", graphValue: (x: string) => `${x} değerini kaydır`, prevLine: "Önceki satır", thisLine: "Senin satırın", integrand: "İntegralin içi", slope: "Satırının türevi", answer: "Senin satırın", gap: "Fark", leftSide: "Sorunun sol yanı", rightSide: "Sorunun sağ yanı", undefinedHere: "tanımsız",
+  graphText: {
+    two: "İki satır aynı olsaydı eğriler üst üste gelirdi.", derivative: "İntegral doğru olsaydı satırının türevi integralin içiyle aynı olurdu.", answer: "Solda integralin içi var, ama senin satırın orada yok.",
+    shifted: "Bu eğrilerin hepsinin türevi aynı. Hangisi olduğunu bilemediğimiz için $+C$ yazarız.", equation: "Kökler, iki yanın kesiştiği yerlerdir.", limit: "Eğri bu noktada hangi değere gidiyor?", area: "İntegral bu alandır.", areaTwo: "İki alan eşit olmalıydı.", endless: "Eğri burada sınırsız büyüyor, alanın bir sonu yok.",
+  },
+  lostRoot: "kaybolan kök", falseRoot: "sahte kök", keptRoot: "kök", trueValue: "limit", yourValue: "senin değerin",
+  more: "Aynı türden üç soru", moreIntro: "Bunları da dene. Hepsini hesap motoru çözüp denetledi.", making: "Sorular hazırlanıyor", tryIt: "Çöz", model: "Çözümü göster", 
+  keep: "Hatalarımı bu tarayıcıda biriktir", keepWhy: "Hangi hatayı tekrar ettiğini görürsün. Kayıt yalnız bu cihazda durur.", keepOn: "Hata defterine yazıldı.",
+  next: "Sıradaki soru", another: "Başka bir çözüm yaz", readsAs: "Bu satırı okuyamadım",
+  bankTitle: "Soru seç", bankLead: "Seç, defterine açılsın. Çözümünü satır satır yaz.", levels: ["Isınma", "Sınav düzeyi", "Zorlayıcı"], all: "Hepsi",
+  myTitle: "Hata defterin", myOff: "Defter kapalı. Açarsan yaptığın hatalar burada birikir, hangisini tekrar ettiğini görürsün. Kayıt yalnız bu tarayıcıda durur.", myOn: "Defteri aç", myEmpty: "Defter açık, henüz hata yok. Bir çözüm yaz, ilk hatan buraya düşsün.",
+  times: (n: number) => `${n} kez`, unnamed: "Adı konamayan hata", train: "Bunu çalış", openAgain: "Yeniden aç", export: "Dosya olarak indir", forget: "Defteri sil", forgetSure: "Bütün kayıtlar silinsin mi?", yes: "Evet, sil", no: "Vazgeç", lastOnes: "Son hatalar", removeOne: "Kaydı sil",
+  privacy: "Yazdıkların bu cihazdan çıkmaz.", by: "Cem Yıldız yaptı",
+};
+const en: typeof tr = {
+  name: "Where did I go wrong?",
+  nav: { write: "Write", bank: "Questions", mistakes: "Mistakes", how: "Help" }, menu: "Pages", other: "Türkçe",
+  heroLead: "Write your solution line by line. The red pen finds your first mistake and shows you why.",
+  heroWrite: "Write your solution", heroBank: "Pick a question", heroFix: "Fix this mistake", replay: "Play again",
+  demo: "Example solution: the red pen finds the mistake",
+  question: "Problem", line: (n) => `Line ${n}`, lineLabel: (n) => (n === 1 ? "Line 1, the problem" : `Line ${n}`),
+  openLine: "open to edit", askQuestion: "Write the problem", askStep: "Write your next step",
+  keyboard: "Maths keyboard", showKeys: "Open the keyboard", hideKeys: "Close the keyboard", copyLine: "Copy line above", erase: "Delete", newLine: "New line",
+  check: "Check it", checking: "The pen is reading", again: "Check again", removeLine: "Delete the line", clear: "Clean page", stop: "Stop",
+  preparing: "Getting the pen ready, the first time takes a moment", failed: "The maths engine could not be loaded. Check your connection and try again.", retry: "Try again", slow: "This one takes longer, still checking.", stopped: "Stopped.",
+  needTwo: "Write the problem first, then your first step below it.",
+  right: "right", wrong: "mistake here", unsure: "not sure", given: "problem", definition: "definition", assumption: "assumption", skipped: "not reached",
+  firstMistake: (n) => `The first mistake is in line ${n}.`, noMistake: "I found no mistake, but there is a line I'm not sure about.", allRight: "All correct!", allRightMore: (n) => `Each of your ${n} steps follows from the one before.`,
+  praise: ["Well done!", "Spotless!", "Lovely work!"],
+  proof: "Why is it wrong?", hintAsk: "Hint", hintNext: "One more hint", hintTitles: ["Where to look", "Which rule", "The right line"], lookAt: "Look at the part I marked in red.", lookLine: "Compare this line with the one before it.", missing: "Something is missing here.",
+  noKind: "I can't name the mistake for certain, but the numbers above show that the line is wrong.", noFix: "I couldn't find one small correction. Redo this step from the line before.",
+  fixGo: "Fix it and go on", writeIt: "Write this into the line", watch: "Watch why", watchTime: "15 seconds, silent", closeFilm: "Close",
+  graph: "See it on the graph", graphValue: (x) => `Slide the value of ${x}`, prevLine: "Line before", thisLine: "Your line", integrand: "Integrand", slope: "Derivative of your line", answer: "Your line", gap: "Difference", leftSide: "Left side of the problem", rightSide: "Right side of the problem", undefinedHere: "undefined",
+  graphText: {
+    two: "If the two lines were equal, the curves would lie on top of each other.", derivative: "If the integral were right, the derivative of your line would match the integrand.", answer: "The integrand exists on the left, but your line doesn't.",
+    shifted: "All of these curves have the same derivative. We can't know which one it is, so we write $+C$.", equation: "The roots are where the two sides meet.", limit: "Which value does the curve go to here?", area: "The integral is this area.", areaTwo: "The two areas should have been equal.", endless: "The curve grows without bound here, so the area never ends.",
+  },
+  lostRoot: "lost root", falseRoot: "false root", keptRoot: "root", trueValue: "limit", yourValue: "your value",
+  more: "Three questions of the same kind", moreIntro: "Try these too. The engine solved and checked every one.", making: "Making questions", tryIt: "Solve", model: "Show the solution",
+  keep: "Collect my mistakes in this browser", keepWhy: "You will see which mistakes you repeat. The record stays on this device only.", keepOn: "Written into your mistake notebook.",
+  next: "Next question", another: "Write another solution", readsAs: "I couldn't read this line",
+  bankTitle: "Pick a question", bankLead: "Pick one and it opens in your notebook. Write your solution line by line.", levels: ["Warm-up", "Exam level", "Challenge"], all: "All",
+  myTitle: "Your mistake notebook", myOff: "The notebook is closed. Open it and your mistakes collect here, so you see which ones you repeat. The record stays in this browser only.", myOn: "Open the notebook", myEmpty: "The notebook is open and still empty. Write a solution and your first mistake will land here.",
+  times: (n) => (n === 1 ? "once" : `${n} times`), unnamed: "A mistake without a name", train: "Practise this", openAgain: "Open again", export: "Download as a file", forget: "Delete the notebook", forgetSure: "Delete every record?", yes: "Yes, delete", no: "Keep it", lastOnes: "Latest mistakes", removeOne: "Delete this record",
+  privacy: "What you write never leaves this device.", by: "Made by Cem Yıldız",
+};
+export const T: Record<Lang, typeof tr> = { tr, en };

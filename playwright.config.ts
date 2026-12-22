@@ -3,7 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 const channel = process.env.PW_CHANNEL || undefined;
 export default defineConfig({
   testDir: "tests/e2e",
-  timeout: 90_000,
+  timeout: 60_000,
   workers: 6,
   fullyParallel: true,
   reporter: "list",
