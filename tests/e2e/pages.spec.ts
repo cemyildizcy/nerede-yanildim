@@ -159,6 +159,17 @@ test("hostile text stays text", async ({ page }) => {
   await expect(page.locator(".lines a, .lines img")).toHaveCount(0);
 });
 
+test("a download that breaks is asked for again without a word", async ({ page }) => {
+  let broken = 0;
+  await page.route("**/engine/**/lib.zip", (r) => (broken++ < 2 ? r.abort("connectionreset") : r.continue()));
+  await openPage(page);
+  await page.locator("math-field").click();
+  await paste(page, "2x = 4\nx = 2");
+  await page.locator(".dock .main").click();
+  await expect(page.locator(".praise")).toBeVisible({ timeout: READY });
+  expect(broken).toBeGreaterThan(2);
+});
+
 test("the engine fails politely and can be retried", async ({ page }) => {
   await page.route("**/engine/**/lib.zip", (r) => r.abort());
   await openPage(page);

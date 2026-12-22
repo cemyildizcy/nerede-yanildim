@@ -21,7 +21,7 @@ export function loadEditor(): Promise<typeof import("mathlive")> {
     m.MathfieldElement.fontsDirectory = null; // the page already has these fonts through KaTeX
     m.MathfieldElement.soundsDirectory = null;
     return m;
-  });
+  }).catch((e) => { loading = null; throw e; }); // a broken download is asked for again the next time
   return loading;
 }
 
