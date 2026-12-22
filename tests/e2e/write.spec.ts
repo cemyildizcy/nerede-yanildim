@@ -22,7 +22,7 @@ test("a line can be written with the keyboard on the screen only", async ({ page
   await openPage(page);
   await page.locator("math-field").click();
   const key = (name: string) => page.locator(".keyboard").getByRole("button", { name, exact: true });
-  await page.getByRole("button", { name: "Türev, integral" }).click();
+  await page.getByRole("button", { name: "Analiz", exact: true }).click();
   await key("integral").click();
   await page.getByRole("button", { name: "Sayılar" }).click();
   await key("x").click();
@@ -45,7 +45,9 @@ test("a line can be written with the keyboard on the screen only", async ({ page
 });
 
 test("hints open one at a time, the correction goes into the line, and the work goes on", async ({ page }) => {
-  await openPage(page, "/yaz?ornek=1");
+  await openPage(page);
+  await page.locator("math-field").click();
+  await paste(page, "int_0^2 x e^(x^2) dx\nu = x^2, du = 2x dx\n= 1/2 int_0^2 e^u du\n= (e^2 - 1)/2");
   await check(page);
   await expect(page.locator(".answer.shown h2")).toHaveText("İlk hata 3. satırda.");
   await expect(page.locator(".answer")).toContainText("dedin");

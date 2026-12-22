@@ -25,9 +25,9 @@ export const PANES: Pane[] = [
     [plain("dx", "\\,dx"), plain("du", "\\,du"), plain("dv", "\\,dv"), plain("dt", "\\,dt"), m(",", ",", "virgül", "comma"), LEFT, RIGHT],
   ] },
   { id: "vektor", name: { tr: "Vektör", en: "Vectors" }, rows: [
-    [plain("t"), m("\\footnotesize(a,b,c)", "\\left(#?,#?,#?\\right)", "üç bileşenli vektör", "vector with three components"), m("|v|", "\\left|#0\\right|", "boy", "length"), m("\\cdot", "\\cdot", "iç çarpım", "dot product"), m("\\times", "\\times", "vektörel çarpım", "cross product"), m("r(t)", "r(t)", "r t", "r of t"), m("r'(t)", "r'(t)", "r nin türevi", "derivative of r")],
+    [plain("t"), m("\\footnotesize(a,b,c)", "\\left(#?,#?,#?\\right)", "üç bileşenli vektör", "vector with three components"), m("|v|", "\\left|#0\\right|", "boy", "length"), m("\\cdot", "\\cdot", "iç çarpım", "dot product"), m("\\times", "\\times", "vektörel çarpım", "cross product"), m("r(t)", "r(t)", "r t", "r of t"), m("r'(t)", "r'(t)", "r’nin türevi", "derivative of r")],
     [plain("T(t)"), plain("N(t)"), plain("B(t)"), m("\\kappa(t)", "\\kappa(t)", "eğrilik", "curvature"), m("\\sin", "\\sin\\left(#0\\right)", "sinüs", "sine"), m("\\cos", "\\cos\\left(#0\\right)", "kosinüs", "cosine"), m("\\sqrt{x}", "\\sqrt{#0}", "karekök", "square root")],
-    [plain("x"), plain("y"), plain("z"), m("\\lambda", "\\lambda", "lambda", "lambda"), m("\\nabla f", "\\nabla f", "gradyan", "gradient"), m("f_x", "f_x", "x e göre kısmi türev", "partial derivative by x"), m("f_y", "f_y", "y ye göre kısmi türev", "partial derivative by y")],
+    [plain("x"), plain("y"), plain("z"), m("\\lambda", "\\lambda", "lambda", "lambda"), m("\\nabla f", "\\nabla f", "gradyan", "gradient"), m("f_x", "f_x", "x’e göre kısmi türev", "partial derivative by x"), m("f_y", "f_y", "y’ye göre kısmi türev", "partial derivative by y")],
     [plain("s"), plain("f"), { show: "max", put: "\\max", say: { tr: "en büyük değer", en: "largest value" } }, { show: "min", put: "\\min", say: { tr: "en küçük değer", en: "smallest value" } }, m("=", "=", "eşittir", "equals"), LEFT, RIGHT],
   ] },
   { id: "grup", name: { tr: "Grup", en: "Groups" }, rows: [

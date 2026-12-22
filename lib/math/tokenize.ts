@@ -74,6 +74,7 @@ const DVARS = "xyztuvwrsp";
 
 export function normalise(text: string): string {
   let out = "";
+  text = text.replace(/\^\s*\{\s*((?:\\prime\s*|'\s*|\\doubleprime\s*)+)\}|\^\s*\\prime(?![a-z])/g, (all) => "'".repeat((all.match(/\\prime|'/g) ?? []).length + 2 * (all.match(/\\doubleprime/g) ?? []).length));
   for (const ch of text) {
     if (ch in CHARS) { out += CHARS[ch]; continue; }
     const sup = SUPER.indexOf(ch);
@@ -121,7 +122,7 @@ function splitRun(run: string, p: number, s: boolean, out: Tok[]): void {
 /** Turns one line of text into tokens. `commaIsList` reads 2,3 as two values instead of a decimal. */
 export function tokenize(raw: string, commaIsList: boolean, tuples = false): Tok[] {
   if (raw.length > LIMITS.lineLength) throw new ParseError("too_long", LIMITS.lineLength);
-  const src = normalise(raw);
+  const src = normalise(raw.replace(/\\operatorname\*?\s*\{\s*\\(?:mathrm|mathit|text)\s*\{([^{}]*)\}\s*\}/g, "\\operatorname{$1}"));
   const out: Tok[] = [];
   const envs: string[] = [];
   let i = 0;

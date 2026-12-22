@@ -24,7 +24,8 @@ const SUB = "₀₁₂₃₄₅₆₇₈₉", SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹
 /** LaTeX and typed signs brought to one alphabet; \\text{...} stays as words. */
 function plain(raw: string): string {
   let s = raw.replace(/\\[,;:!]/g, " ").replace(/\\(?:left|right|mleft|mright|big|Big|bigl|bigr|displaystyle|limits|quad|qquad|enspace|thinspace)(?![a-zA-Z])/g, " ");
-  s = s.replace(/\\(?:mathbb|mathbf|mathrm|operatorname|overline|bar|widetilde|mathcal|boldsymbol)\s*\*?\s*\{([^{}]*)\}/g, " $1 ").replace(/\\(?:mathbb|overline|bar)\s*([A-Za-z0-9])/g, " $1 ").replace(/\\text(?:rm|bf|it)?\s*\{([^{}]*)\}/g, " $1 ");
+  // the visual editor nests them: \\operatorname{\\mathrm{ord}}
+  for (let k = 0; k < 2; k++) s = s.replace(/\\(?:mathbb|mathbf|mathrm|operatorname|overline|bar|widetilde|mathcal|boldsymbol)\s*\*?\s*\{([^{}]*)\}/g, " $1 ").replace(/\\(?:mathbb|overline|bar)\s*([A-Za-z0-9])/g, " $1 ").replace(/\\text(?:rm|bf|it)?\s*\{([^{}]*)\}/g, " $1 ");
   s = s.replace(/\\pmod\s*\{([^{}]*)\}/g, " (mod $1)").replace(/\\pmod\s*(\d+)/g, " (mod $1)").replace(/\\bmod|\\mod/g, " mod ");
   for (let k = 0; k < 4; k++) s = s.replace(/\\[dt]?frac\s*(\{(?:[^{}]|\{[^{}]*\})*\})\s*(\{(?:[^{}]|\{[^{}]*\})*\})/g, "{$1/$2}").replace(/\\[dt]?frac\s*(\d)\s*(\d)/g, "{$1/$2}");
   s = s.replace(/\\begin\s*\{[pb]matrix\}([\s\S]*?)\\end\s*\{[pb]matrix\}/g, (_, m: string) => `⟦${m.replace(/&/g, " ").replace(/\\\\/g, ";")}⟧`);

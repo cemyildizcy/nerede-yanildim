@@ -17,6 +17,6 @@ export const DEMOS: Demo[] = [
     lines: ["f: Z_12 -> Z_4, f(x) = x mod 4", "ker f = {0, 4, 8}", "|Z_12/ker f| = 12/3 = 4", "Z_12/ker f ≅ Z_2 × Z_2"],
     wrong: 3,
     verdict: { status: "wrong", code: "claim", kind: "iso_order" },
-    note: { tr: "1 + ker f in mertebesi 4. Bu grup devirli!", en: "1 + ker f has order 4. This group is cyclic!" },
+    note: { tr: "1 + ker f’in mertebesi 4. Bu grup devirli!", en: "1 + ker f has order 4. This group is cyclic!" },
   },
 ];

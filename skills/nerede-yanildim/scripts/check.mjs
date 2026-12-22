@@ -16,7 +16,8 @@ import json
 from mpmath import mp
 
 from . import tree as T
-from .checker import Verdict, run, unsure
+from .checker import Verdict, unsure
+from .checker import run as usual_run
 from .clock import attempt
 from .evaluate import DPS
 from .explain import explain
@@ -46,16 +47,37 @@ def _valid(stmt):
     return stmt
 
 
-def check(lines, explained=True):
+def _runner(lines, options):
+    """The usual checker, or the one of the course these lines belong to."""
+    course = next((q.get("course") for q in lines if q.get("course")), None)
+    if course == "space":
+        from .space import run as course_run
+        extra = {"hidden": int(options.get("hidden", 0)), "model": bool(options.get("model")), "traps": [_valid(q["stmt"]) for q in options.get("traps", []) if q.get("ok")], "also": [_valid(q["stmt"]) for q in options.get("also", []) if q.get("ok")]}
+        return course, lambda s: course_run(s, **extra)
+    if course == "group":
+        from .groups import run as course_run
+        extra = {"hidden": int(options.get("hidden", 0)), "model": bool(options.get("model")), "traps": [_valid(q["stmt"]) for q in options.get("traps", []) if q.get("ok")]}
+        return course, lambda s: course_run(s, **extra)
+    return None, usual_run
+
+
+def check(lines, explained=True, options=None):
     """lines: results of parseLine. One dict per line; lines after the first mistake are "skipped"."""
     if not isinstance(lines, list) or len(lines) > MAX_LINES:
         raise T.BadTree("lines")
     if any(not isinstance(q, dict) for q in lines):
         raise T.BadTree("lines")
     stmts = [_valid(q["stmt"]) if q.get("ok") else None for q in lines]
+    course, run = _runner(lines, options or {})
     verdicts, checker = run(stmts)
     bad = next((i for i, v in enumerate(verdicts) if v.status == "wrong"), None)
-    doubt = None if bad is None else "ambiguous" if _other_reading(lines, stmts, bad) else _other_convention(stmts, bad)
+    doubt = None if bad is None else "ambiguous" if _other_reading(lines, stmts, bad, run) else _other_convention(stmts, bad, run)
+    if doubt == "ambiguous" and course and _other_reading.trial is not None:
+        # x = ±1, y = ±1 read the other way round: that is simply what was meant
+        stmts = _other_reading.trial
+        verdicts, checker = run(stmts)
+        bad = next((i for i, v in enumerate(verdicts) if v.status == "wrong"), None)
+        doubt = None
     if doubt:
         # some people would read the line in a way that makes it right: don't call it wrong
         verdicts[bad] = unsure(doubt)
@@ -66,7 +88,7 @@ def check(lines, explained=True):
     out = []
     for i, v in enumerate(verdicts):
         d = v.d
-        if v.status == "wrong" and explained:
+        if v.status == "wrong" and explained and not course:
             with mp.workdps(DPS):
                 more = attempt(4, explain, d, stmts, i, checker, default={}) or {}
                 for k, val in more.items():
@@ -80,8 +102,9 @@ def check(lines, explained=True):
     return out
 
 
-def _other_reading(lines, stmts, bad):
+def _other_reading(lines, stmts, bad, run):
     options = []
+    _other_reading.trial = None
     for j in range(bad + 1):
         for alt in (lines[j].get("alts") or [])[:4]:
             try:
@@ -93,6 +116,8 @@ def _other_reading(lines, stmts, bad):
         trial[j] = alt
         got, _ = run(trial[: bad + 1] + [None] * (len(stmts) - bad - 1) if bad + 1 < len(stmts) else trial)
         if got[bad if bad < len(got) else -1].status == "right" and all(v.status != "wrong" for v in got[: bad + 1]):
+            if alt.get("pm"):
+                _other_reading.trial = trial
             return True
     return False
 
@@ -114,7 +139,7 @@ def _degrees(n):
     return T.rebuild(n, _degrees)
 
 
-def _other_convention(stmts, bad):
+def _other_convention(stmts, bad, run):
     """log for ln, or angles in degrees, through the whole solution. The name of the doubt, or None."""
     from .solve import map_statement
     calculus = any(T.has(e, "int", "diff", "prime", "bar", "lim") for s in stmts if s for alt in s["or"] for r in alt for e in r["e"])
@@ -132,7 +157,9 @@ def _other_convention(stmts, bad):
 
 def check_json(text):
     try:
-        return json.dumps(check(json.loads(text)), default=_plain)
+        data = json.loads(text)
+        lines, options = (data, None) if isinstance(data, list) else (data["lines"], data)
+        return json.dumps(check(lines, options=options), default=_plain)
     except (T.BadTree, KeyError, TypeError, ValueError, AttributeError, IndexError, RecursionError) as e:
         return json.dumps({"error": type(e).__name__})
 
@@ -388,6 +415,11 @@ def limit_value(n, env):
     f = lambda p: ev(n["a"], {**env, x: p})  # noqa: E731
     if x not in T.free(n["a"]):
         return ev(n["a"], env)
+    if n["a"]["t"] == "int" and n["a"]["lo"] and x not in T.free(n["a"]["a"]):
+        # an improper integral written out by its definition
+        end = next((k for k, o in (("hi", "lo"), ("lo", "hi")) if n["a"][k] == T.sym(x) and x not in T.free(n["a"][o])), None)
+        if end:
+            return integral_value({**n["a"], end: n["to"]}, env)
     old = mp.dps
     try:
         mp.dps = 200
@@ -764,6 +796,16 @@ def is_condition(rel):
     return bool(rel["o"]) and all(o != "=" for o in rel["o"])
 
 
+def is_range(s):
+    """x < 1 veya x = 3: at least one inequality, and otherwise single points."""
+    rels = relations(s) if s["or"] else []
+    return any(is_condition(r) for r in rels) and all(is_condition(r) or len(r["e"]) == 2 and r["e"][0]["t"] == "sym" and not T.free(r["e"][1]) for r in rels)
+
+
+def _roots_only(s):
+    return bool(s["or"]) and all(len(r["e"]) == 2 and r["o"] == ["="] and r["e"][0]["t"] == "sym" and not T.free(r["e"][1]) for r in relations(s))
+
+
 def has_indefinite(n):
     return any(m["t"] == "int" and not m["lo"] for m in T.walk(n))
 
@@ -904,8 +946,8 @@ class Checker:
         if self.ranges is not None:
             return self._inequality(i, s)
         if s["or"] and all(is_condition(r) for r in relations(s)):
-            nxt = next((q for q in self.lines[i + 1:] if q), None)
-            if first and nxt is not None and (nxt["empty"] or all(is_condition(r) for r in relations(nxt))):
+            nxt = next((q for q in self.lines[i + 1:] if q and not _roots_only(q)), None)
+            if first and nxt is not None and (nxt["empty"] or is_range(nxt)):
                 return self._inequality(i, s)
             if first:
                 self.assumptions.extend(relations(s))
@@ -1494,6 +1536,8 @@ class Checker:
                 self.prev, self.prev_line, self.origin = segs[-1], i, segs[0]
                 return right("same", points=14, notes=[])
             return None
+        if (self.eq or not first) and len(segs) == 2 and not T.free(segs[1]) and T.free(segs[0]) and (not self.eq or T.free(segs[0]) & self.eq["names"]) and any(m["t"] == "fn" and m["n"] == "det" for m in T.walk(segs[0])) and not any(T.has(e, "int", "lim", "sum", "diff", "bar", "dne", "conv", "prime") for e in segs) and self._varies(segs[0]):
+            return None  # det(...) = 0 while an equation is being solved
         if self.eq and (segs[0]["t"] == "sym" and segs[0]["n"].split("_")[0] in self.eq["names"] or not (special or defined - self.eq["aliases"])):
             return None
         if self._other_line(segs, defined):
@@ -1522,8 +1566,8 @@ class Checker:
             if v.status == "wrong" and set().union(*(T.free(e) for e in segs)):
                 return unsure("unrelated")
             return v
-        if len(segs) >= 2 and segs[0]["t"] == "sym" and segs[0]["n"] in self.defs:
-            pass
+        if segs[0]["t"] == "sym" and segs[0]["n"] not in self.defs and segs[0]["n"] not in self.seen and self.prev is None:
+            return unsure("new_symbol", name=segs[0]["n"])
         keep = self.prev, self.prev_line
         v = self._chain(i, segs[1:], segs[0])
         if self._starts_with_expression and keep[0] is not None and (v.status != "right" or self._pair(i, keep[0], segs[0], False).status != "right"):
@@ -2081,7 +2125,8 @@ class Checker:
 
     def _inequality(self, i, s):
         from .ranges import judge
-        if s["or"] and not all(is_condition(r) for r in relations(s)):
+        points = bool(s["or"]) and not any(is_condition(r) for r in relations(s))
+        if s["or"] and not points and not is_range(s):
             return unsure("unrelated")
         names = statement_names(s)
         if self.ranges is None:
@@ -2091,8 +2136,10 @@ class Checker:
             return given()
         if names - {self.ranges["x"]}:
             return unsure("new_symbol")
-        others = [q for k, q in enumerate(self.lines) if q and k not in (i,) and k > 0 and q["or"] and all(is_condition(r) for r in relations(q)) and statement_names(q) <= names]
+        others = [q for k, q in enumerate(self.lines) if q and k not in (i,) and k > 0 and is_range(q) and statement_names(q) <= names]
         d = judge(self.ranges["orig"], self.ranges["prev"], s, self.ranges["x"], i == self.last, others)
+        if points and d["status"] != "right":
+            return unsure("unrelated")  # the end points, worked out on their own
         if d["status"] == "right":
             self.ranges["prev"] = s
         return Verdict(d.pop("status"), d.pop("code"), **d)
@@ -2945,6 +2992,9 @@ def ev(n, env):
     if t == "sum":
         from .series import sum_value
         return sum_value(n, env)
+    if t == "lim2":
+        from .space import limit_in_plane
+        return limit_in_plane(n, env)
     if t == "conv":
         return CONV
     if t == "dne":
@@ -3142,7 +3192,7 @@ def function(n, env):
             return mpf(1) if a > 0 else mpf(-1)
         raise Undefined("inf", n)
     if name == "fact":
-        if a != mp.nint(a) or a < 0 or a > 400:
+        if a != mp.nint(a) or a < 0 or a > 1500:
             raise Unknown("factorial")
         return mp.factorial(a)
     if name == "abs":
@@ -4437,6 +4487,289 @@ def bisect(f, l, r):
         else:
             l, vl = m, vm
     return (l + r) / 2
+`, "finite.py": `"""Finite groups, element by element. Everything is computed; nothing is looked up."""
+
+from __future__ import annotations
+
+from itertools import permutations, product
+from math import gcd
+
+from .evaluate import Unknown
+
+LARGEST = 800
+
+
+class Group:
+    """name, the operation, the identity and a way to print elements. Elements are hashable Python values."""
+
+    def __init__(self, kind, name, elems, op, one, show, additive=False, n=0, parts=(), sub=None):
+        self.kind, self.name, self._elems, self.op, self.one, self.show = kind, name, elems, op, one, show
+        self.additive, self.n, self.parts, self.sub = additive, n, parts, sub
+        self._list = None
+
+    @property
+    def elems(self):
+        if self._list is None:
+            self._list = list(self._elems())
+            if len(self._list) > LARGEST:
+                raise Unknown("large group")
+        return self._list
+
+    def __bool__(self):
+        return True  # never list a large group only to ask whether there is one
+
+    def __len__(self):
+        return len(self.elems)
+
+    def __contains__(self, x):
+        return x in self._set()
+
+    def _set(self):
+        if not hasattr(self, "_as_set"):
+            self._as_set = frozenset(self.elems)
+        return self._as_set
+
+    def power(self, x, k):
+        if k < 0:
+            x, k = self.inverse(x), -k
+        out = self.one
+        while k:
+            if k & 1:
+                out = self.op(out, x)
+            x = self.op(x, x)
+            k >>= 1
+        return out
+
+    def order(self, x):
+        y, k = x, 1
+        while y != self.one:
+            y, k = self.op(y, x), k + 1
+            if k > 5000:
+                raise Unknown("order")
+        return k
+
+    def inverse(self, x):
+        return self.power(x, self.order(x) - 1)
+
+    def generated(self, xs):
+        out, new = {self.one}, [self.one]
+        while new:
+            y = new.pop()
+            for x in xs:
+                z = self.op(y, x)
+                if z not in out:
+                    out.add(z)
+                    new.append(z)
+                    if len(out) > LARGEST:
+                        raise Unknown("large group")
+        return frozenset(out)
+
+    def closed(self, s):
+        """None when s is a subgroup, otherwise what breaks it."""
+        if self.one not in s:
+            return "identity", None, None, None
+        for a in s:
+            for b in s:
+                c = self.op(a, b)
+                if c not in s:
+                    return "closed", a, b, c
+        return None
+
+    def not_normal(self, s):
+        """(g, h, g h g^-1) outside s, or None."""
+        for g in self.elems:
+            back = self.inverse(g)
+            for h in s:
+                c = self.op(self.op(g, h), back)
+                if c not in s:
+                    return g, h, c
+        return None
+
+    def not_commuting(self, s=None):
+        s = list(s if s is not None else self.elems)
+        for a in s:
+            for b in s:
+                if self.op(a, b) != self.op(b, a):
+                    return a, b
+        return None
+
+    def profile(self, s=None):
+        """{order: how many elements}"""
+        out = {}
+        for x in (s if s is not None else self.elems):
+            k = self.order(x)
+            out[k] = out.get(k, 0) + 1
+        return out
+
+    def subgroups(self):
+        """All of them, for small groups."""
+        if len(self) > 60:
+            raise Unknown("large group")
+        cyclic = {self.generated([x]) for x in self.elems}
+        found, new = set(cyclic), list(cyclic)
+        while new:
+            s = new.pop()
+            for c in cyclic:
+                if not c <= s:
+                    t = self.generated(list(s | c))
+                    if t not in found:
+                        found.add(t)
+                        new.append(t)
+        return found
+
+
+def _sub_name(k):
+    return f"_{{{k}}}"
+
+
+def cyclic(n):
+    return Group("Z", f"\\\\mathbb{{Z}}{_sub_name(n)}", lambda: range(n), lambda a, b: (a + b) % n, 0, str, additive=True, n=n)
+
+
+def units(n):
+    return Group("U", f"U({n})", lambda: [k for k in range(1, max(n, 2)) if gcd(k, n) == 1], lambda a, b: a * b % n, 1 % n if n > 1 else 0, str, n=n)
+
+
+def powers(n, letter="a"):
+    """C_n = <a>, elements a^k"""
+    show = lambda k: "e" if k == 0 else letter if k == 1 else f"{letter}^{{{k}}}"  # noqa: E731
+    return Group("C", f"\\\\langle {letter}\\\\rangle", lambda: range(n), lambda a, b: (a + b) % n, 0, show, n=n)
+
+
+def after(p, q):
+    """p q: first q, then p"""
+    return tuple(p[i] for i in q)
+
+
+def cycles(p):
+    out, seen = [], set()
+    for i in range(len(p)):
+        if i in seen or p[i] == i:
+            continue
+        c, j = [i], p[i]
+        while j != i:
+            c.append(j)
+            j = p[j]
+        seen |= set(c)
+        out.append(tuple(k + 1 for k in c))
+    return out
+
+
+def show_perm(p):
+    return "".join("(" + "\\\\;".join(map(str, c)) + ")" for c in cycles(p)) or "e"
+
+
+def sign(p):
+    return -1 if sum(len(c) - 1 for c in cycles(p)) % 2 else 1
+
+
+def symmetric(n):
+    return Group("S", f"S{_sub_name(n)}", lambda: permutations(range(n)) if n <= 6 else _large(), after, tuple(range(n)), show_perm, n=n)
+
+
+def alternating(n):
+    return Group("A", f"A{_sub_name(n)}", lambda: [p for p in permutations(range(n)) if sign(p) == 1] if n <= 6 else _large(), after, tuple(range(n)), show_perm, n=n)
+
+
+def _large():
+    raise Unknown("large group")
+
+
+def dihedral(n):
+    """(k, f) is r^k s^f with s r = r^-1 s; it has 2n elements."""
+    def op(a, b):
+        return ((a[0] + (-b[0] if a[1] else b[0])) % n, a[1] ^ b[1])
+
+    def show(x):
+        r = "" if x[0] == 0 else "r" if x[0] == 1 else f"r^{{{x[0]}}}"
+        return (r + ("s" if x[1] else "")) or "e"
+    return Group("D", f"D{_sub_name(n)}", lambda: [(k, f) for f in (0, 1) for k in range(n)], op, (0, 0), show, n=n)
+
+
+_Q = {("i", "j"): (1, "k"), ("j", "k"): (1, "i"), ("k", "i"): (1, "j"), ("j", "i"): (-1, "k"), ("k", "j"): (-1, "i"), ("i", "k"): (-1, "j")}
+
+
+def quaternion():
+    def op(a, b):
+        s = a[0] * b[0]
+        if a[1] == "1":
+            return s, b[1]
+        if b[1] == "1":
+            return s, a[1]
+        if a[1] == b[1]:
+            return -s, "1"
+        t, c = _Q[a[1], b[1]]
+        return s * t, c
+    return Group("Q", "Q_{8}", lambda: [(s, c) for c in "1ijk" for s in (1, -1)], op, (1, "1"), lambda x: ("-" if x[0] < 0 else "") + x[1], n=8)
+
+
+def direct(gs):
+    names = " \\\\times ".join(g.name for g in gs)
+    return Group("prod", names, lambda: product(*(g.elems for g in gs)), lambda a, b: tuple(g.op(p, q) for g, p, q in zip(gs, a, b)), tuple(g.one for g in gs),
+                 lambda x: "(" + ",".join(g.show(c) for g, c in zip(gs, x)) + ")", additive=all(g.additive for g in gs), parts=tuple(gs))
+
+
+def coset(g, x, s):
+    return frozenset(g.op(x, h) for h in s)
+
+
+def quotient(g, s):
+    if g.closed(s) or g.not_normal(s):
+        raise Unknown("not normal")
+
+    def show(c):
+        x = min(c, key=lambda q: (q != g.one, g.show(q)))
+        return ("" if x == g.one else g.show(x) + ("+" if g.additive else "")) + "N"
+    out = Group("quot", f"{g.name}/N", lambda: {coset(g, x, s) for x in g.elems}, lambda a, b: frozenset(coset(g, next(iter(a)), b)), frozenset(s), show, additive=g.additive, parts=(g,), sub=frozenset(s))
+    return out
+
+
+def restrict(g, s):
+    """A subgroup as a group of its own."""
+    return Group("sub", g.name, lambda: list(s), g.op, g.one, g.show, additive=g.additive, n=g.n, parts=(g,))
+
+
+def isomorphic(g, h):
+    if len(g) != len(h):
+        return False
+    if g.profile() != h.profile():
+        return False
+    a, b = g.not_commuting() is None, h.not_commuting() is None
+    if a != b:
+        return False
+    if a:
+        return True  # finite abelian groups with the same number of elements of every order
+    if len(g) > 60:
+        raise Unknown("large group")
+    gens, made = [], frozenset([g.one])
+    for x in sorted(g.elems, key=g.order, reverse=True):
+        if x not in made:
+            gens.append(x)
+            made = g.generated(gens)
+        if len(made) == len(g):
+            break
+    choices = [[y for y in h.elems if h.order(y) == g.order(x)] for x in gens]
+    return any(_extends(g, h, dict(zip(gens, pick))) for pick in product(*choices))
+
+
+def _extends(g, h, images):
+    """Does sending the generators to these images give a bijective homomorphism?"""
+    f, new = {g.one: h.one}, [g.one]
+    while new:
+        x = new.pop()
+        for a, b in images.items():
+            y, z = g.op(x, a), h.op(f[x], b)
+            if y in f:
+                if f[y] != z:
+                    return False
+            else:
+                f[y] = z
+                new.append(y)
+    return len(set(f.values())) == len(g)
+
+
+def totient(n):
+    return sum(1 for k in range(1, n + 1) if gcd(k, n) == 1)
 `, "graph.py": `"""What the page draws under a mistake: plain trees in one letter, and the points that matter."""
 
 from __future__ import annotations
@@ -4567,6 +4900,1189 @@ def _equation(eq):
     got = [float(c.value) for c in candidates(new, x)[0] if truth(new, {x: c.value})[0] is True][:12] if not new["empty"] else []
     return {"kind": "equation", "x": x, "a": left, "b": right, "roots": good, "got": got}
 
+`, "groups.py": `"""Modern algebra: judges lines about finite groups. The groups are small enough to try every element,
+so "for all x, y" really means all of them. The rules are in docs/StepRules.md, "Groups"."""
+
+from __future__ import annotations
+
+from fractions import Fraction
+from itertools import product
+from math import gcd, lcm
+
+from . import finite as F
+from . import tree as T
+from .checker import given, right, unsure, wrong
+from .clock import TimeUp, limit
+from .evaluate import Unknown
+
+STEP_SECONDS = 8
+COUNTING = {"ord", "phi", "gcd", "lcm", "sgn", "size", "index", "mod"}
+MANY = 4000
+
+
+class El:
+    __slots__ = ("g", "x")
+
+    def __init__(self, g, x):
+        self.g, self.x = g, x
+
+
+class Set:
+    __slots__ = ("g", "s")
+
+    def __init__(self, g, s):
+        self.g, self.s = g, frozenset(s)
+
+
+class Hom:
+    def __init__(self, name, a, b):
+        self.name, self.a, self.b, self.rule = name, a, b, None  # rule: (letter, tree)
+
+
+class NoGroup(Unknown):
+    pass
+
+
+def number(v):
+    if isinstance(v, Fraction) and v.denominator == 1:
+        return int(v)
+    raise Unknown("whole number")
+
+
+def same_kind(g, h):
+    return g is h or g.kind == h.kind and g.n == h.n and g.name == h.name
+
+
+class Groups:
+    def __init__(self, lines, hidden=0, model=False, traps=()):
+        self.lines, self.hidden, self.model, self.traps = lines, hidden, model, list(traps)
+        self.G = None
+        self.defs = {}
+        self.homs = {}
+        self.sizes = {}        # |G| = 24 for a group we know nothing else about
+        self.eqn = None        # (letter, statement): an equation to be solved in the group
+        self.prev = None
+        self.started = False
+        self.back = False      # products read from left to right
+        self.declared = hidden > 0
+        self.turned = False
+        self.used_order = False
+        self.last_group = None
+        biggest = 0
+        for s in lines:
+            for n in nodes(s):
+                if n["t"] == "g" and n["k"] in ("paren", "tworow"):
+                    for c in n["a"]:
+                        if c["t"] == "num":
+                            v = int(c["v"])
+                            biggest = max(biggest, max(map(int, c["v"])) if len(n["a"]) == 1 and v > 9 else v)
+        self.points = biggest
+        for s in lines:
+            for r in (r for alt in (s or {"or": []})["or"] for r in alt):
+                v = r["e"][0].get("v") if r["e"][0]["t"] == "g" and r["e"][0]["k"] == "claim" else None
+                if v in ("left_to_right", "right_to_left"):
+                    self.declared, self.back = True, v == "left_to_right"
+
+    # ---- values --------------------------------------------------------------------------
+
+    def group(self):
+        if self.G is None:
+            if 2 <= self.points <= 9:
+                self.G = F.symmetric(self.points)
+            else:
+                raise NoGroup("no group")
+        return self.G
+
+    def op(self, g, a, b):
+        if g.kind in ("S", "A", "sub") and isinstance(a, tuple) and isinstance(g.one, tuple) and g.kind != "prod":
+            base = g.parts[0].kind if g.kind == "sub" and g.parts else g.kind
+            if base in ("S", "A"):
+                if F.after(a, b) != F.after(b, a):
+                    self.used_order = True
+                return F.after(b, a) if self.back else F.after(a, b)
+        return g.op(a, b)
+
+    def as_el(self, v, g=None):
+        g = g or self.group()
+        if isinstance(v, El):
+            if same_kind(v.g, g) or v.x in g:
+                return El(g, v.x)
+            raise Unknown("other group")
+        if isinstance(v, Set):
+            if g.kind == "quot" and v.s in g._set():
+                return El(g, v.s)
+            raise Unknown("set for element")
+        if isinstance(v, Fraction):
+            if g.kind == "Z":
+                return El(g, number(v) % g.n)
+            if g.kind == "U":
+                k = number(v) % g.n
+                if gcd(k, g.n) != 1:
+                    raise Unknown("not in the group")
+                return El(g, k)
+            if g.kind == "Q" and v in (1, -1):
+                return El(g, (int(v), "1"))
+            if v == 1 and not g.additive or v == 0 and g.additive:
+                return El(g, g.one)
+        raise Unknown("element")
+
+    def as_set(self, v, g=None):
+        if isinstance(v, Set):
+            return v
+        if isinstance(v, F.Group):
+            g = g or self.G
+            if g is None or v is g:
+                return Set(v, v.elems)
+            if v.kind == "A" and g.kind == "S" and v.n == g.n or v.kind == g.kind and v.n == g.n:
+                return Set(g, v.elems)
+            return Set(v, v.elems)
+        raise Unknown("set")
+
+    def as_group(self, v):
+        if isinstance(v, F.Group):
+            return v
+        if isinstance(v, Set):
+            if v.g.closed(v.s):
+                raise Unknown("not a subgroup")
+            return F.restrict(v.g, v.s)
+        raise Unknown("group")
+
+    def value(self, n, env=None):
+        env = env or {}
+        f = lambda c: self.value(c, env)  # noqa: E731
+        t = n["t"]
+        if t == "num":
+            return Fraction(int(n["v"]))
+        if t == "sym":
+            return self.name(n["n"], env)
+        if t == "neg":
+            v = f(n["a"])
+            if isinstance(v, Fraction):
+                return -v
+            if isinstance(v, El):
+                if v.g.kind == "Q":
+                    return El(v.g, (-v.x[0], v.x[1]))
+                return El(v.g, v.g.inverse(v.x))
+            raise Unknown("minus")
+        if t == "add":
+            out = f(n["a"][0])
+            for c in n["a"][1:]:
+                out = self.plus(out, f(c))
+            return out
+        if t == "mul":
+            vals = [f(c) for c in n["a"]]
+            out = vals[0]
+            for v in vals[1:]:
+                out = self.times(out, v)
+            return out
+        if t == "div":
+            a, b = f(n["a"]), f(n["b"])
+            if isinstance(a, Fraction) and isinstance(b, Fraction):
+                if not b:
+                    raise Unknown("zero")
+                return a / b
+            if isinstance(a, (F.Group, Set)) and isinstance(b, (F.Group, Set)):
+                g = self.as_group(a)
+                return F.quotient(g, self.as_set(b, g).s)
+            raise Unknown("quotient")
+        if t == "pow":
+            return self.power(f(n["a"]), number(f(n["b"])))
+        if t == "call":
+            return self.apply(n["n"], f(n["at"]))
+        if t == "g":
+            return self.special(n, f)
+        raise Unknown(t)
+
+    def name(self, x, env):
+        if x in env:
+            return env[x]
+        if x in self.defs:
+            return self.defs[x]
+        g = self.G
+        if x == "e" and g is not None or x == "e" and self.points:
+            return El(self.group(), self.group().one)
+        if g is not None:
+            if g.kind == "C" and x == g.letter:
+                return El(g, 1 % g.n)
+            if g.kind == "D" and x in ("r", "s", "rho"):
+                return El(g, (0, 1) if x == "s" else (1 % g.n, 0))
+            if g.kind == "Q" and x in ("i", "j", "k"):
+                return El(g, (1, x))
+            if x == "G":
+                return g
+        raise Unknown("undefined " + x)
+
+    def plus(self, a, b):
+        if isinstance(a, Fraction) and isinstance(b, Fraction):
+            return a + b
+        if isinstance(a, Set) and isinstance(b, Set):
+            return Set(a.g, [a.g.op(p, q) for p in a.s for q in self.as_set(b).s])
+        if isinstance(a, Set) or isinstance(b, Set):
+            s, x = (a, b) if isinstance(a, Set) else (b, a)
+            if not s.g.additive:
+                raise Unknown("plus")
+            return Set(s.g, F.coset(s.g, self.as_el(x, s.g).x, s.s))
+        g = a.g if isinstance(a, El) else b.g if isinstance(b, El) else None
+        if g is None or not g.additive:
+            raise Unknown("plus")
+        return El(g, g.op(self.as_el(a, g).x, self.as_el(b, g).x))
+
+    def times(self, a, b):
+        if isinstance(a, Fraction) and isinstance(b, Fraction):
+            return a * b
+        if isinstance(a, F.Group) or isinstance(b, F.Group):
+            if isinstance(a, F.Group) and isinstance(b, F.Group):
+                raise Unknown("product of groups")
+            a, b = (self.as_set(v, w.g if isinstance(w, (El, Set)) else None) if isinstance(v, F.Group) else v for v, w in ((a, b), (b, a)))
+        if isinstance(a, Set) and isinstance(b, Set):
+            return Set(a.g, [self.op(a.g, p, q) for p in a.s for q in b.s])
+        if isinstance(a, Set) or isinstance(b, Set):
+            s = a if isinstance(a, Set) else b
+            g = s.g
+            if g.additive:
+                raise Unknown("times")
+            x = self.as_el(b if s is a else a, g).x
+            return Set(g, [self.op(g, h, x) if s is a else self.op(g, x, h) for h in s.s])
+        g = a.g if isinstance(a, El) else b.g
+        if g.additive:
+            # 3x in Z_n, or the product of two residues
+            if isinstance(a, El) and isinstance(b, El):
+                if g.kind == "Z":
+                    return El(g, a.x * b.x % g.n)
+                raise Unknown("times")
+            k, x = (a, b) if isinstance(b, El) else (b, a)
+            return El(g, g.power(x.x, number(k)))
+        return El(g, self.op(g, self.as_el(a, g).x, self.as_el(b, g).x))
+
+    def power(self, a, k):
+        if isinstance(a, Fraction):
+            if k < 0:
+                if self.G is not None and self.G.kind == "U":
+                    return self.power(self.as_el(a), k)
+                raise Unknown("inverse")
+            if abs(a) > 1 and k > 4000:
+                if self.G is not None and self.G.kind in ("U", "Z"):
+                    return El(self.G, pow(number(a), k, self.G.n))
+                raise Unknown("size")
+            return a ** k
+        if isinstance(a, El):
+            if a.g.additive and a.g.kind == "Z" and k >= 0:
+                return El(a.g, pow(a.x, k, a.g.n))
+            return El(a.g, a.g.power(a.x, k))
+        if isinstance(a, Set) and k == -1:
+            return Set(a.g, [a.g.inverse(x) for x in a.s])
+        if isinstance(a, Set) and 1 <= k <= 60:
+            out = a  # (3H)^2 = 9H
+            for _ in range(k - 1):
+                out = Set(a.g, [self.op(a.g, p, q) for p in out.s for q in a.s])
+            return out
+        raise Unknown("power")
+
+    def apply(self, name, v):
+        h = self.homs.get(name)
+        if h is None or h.rule is None:
+            raise Unknown("undefined " + name)
+        x = self.as_el(v, h.a)
+        letter, body = h.rule
+        g = h.a
+        # x stands for its usual representative, so 3x can land in another group
+        raw = Fraction(x.x) if g.kind in ("Z", "U") else x
+        got = self.value(body, {letter: raw})
+        return self.as_el(got, h.b) if not isinstance(got, El) or not same_kind(got.g, h.b) else got
+
+    def permutation(self, nums, g):
+        if len(nums) == 1 and nums[0] > 9:
+            nums = [int(c) for c in str(nums[0])]
+        if len(set(nums)) != len(nums) or min(nums) < 1 or max(nums) > g.n:
+            raise Unknown("cycle")
+        p = list(range(g.n))
+        for a, b in zip(nums, nums[1:] + nums[:1]):
+            p[a - 1] = b - 1
+        return El(g, tuple(p))
+
+    def special(self, n, f):
+        k, a = n["k"], n["a"]
+        if k == "group":
+            return self.known(n["v"], number(f(a[0])) if a else 0)
+        if k == "units":
+            g = f(a[0])
+            if isinstance(g, F.Group) and g.kind == "Z":
+                return F.units(g.n)
+            raise Unknown("units")
+        if k == "times":
+            vals = [f(c) for c in a]
+            if all(isinstance(v, F.Group) for v in vals):
+                return F.direct(vals)
+            out = vals[0]
+            for v in vals[1:]:
+                out = self.times(out, v)
+            return out
+        if k in ("paren", "tworow"):
+            return self.brackets(n, f)
+        if k == "gen":
+            g = self.group()
+            return Set(g, g.generated([self.as_el(f(c)).x for c in a]))
+        if k == "set":
+            vals = [f(c) for c in a]
+            if self.G is None and all(isinstance(v, Fraction) for v in vals):
+                raise NoGroup("no group")
+            g = next((v.g for v in vals if isinstance(v, El)), None) or self.group()
+            if vals and isinstance(vals[0], Set) and g.kind != "quot":
+                raise Unknown("set of sets")
+            return Set(g, [self.as_el(v, g).x for v in vals])
+        if k == "size":
+            if a[0]["t"] == "sym" and a[0]["n"] in self.sizes:
+                return self.sizes[a[0]["n"]]
+            v = f(a[0])
+            if isinstance(v, F.Group):
+                return Fraction(len(v))
+            if isinstance(v, Set):
+                return Fraction(len(v.s))
+            return Fraction(self.order(v))
+        if k == "ord":
+            return Fraction(self.order(f(a[0])))
+        if k == "phi":
+            m = number(f(a[0]))
+            if not 0 < m <= 5000:
+                raise Unknown("size")
+            return Fraction(F.totient(m))
+        if k in ("gcd", "lcm"):
+            return Fraction((gcd if k == "gcd" else lcm)(*[number(f(c)) for c in a]))
+        if k == "sgn":
+            v = self.as_el(f(a[0]))
+            if v.g.kind not in ("S", "A"):
+                raise Unknown("sign")
+            return Fraction(F.sign(v.x))
+        if k in ("ker", "im"):
+            h = self.homs.get(a[0].get("n"))
+            if h is None:
+                raise Unknown("undefined map")
+            table = {x: self.apply(h.name, El(h.a, x)).x for x in h.a.elems}
+            return Set(h.a, [x for x, y in table.items() if y == h.b.one]) if k == "ker" else Set(h.b, table.values())
+        if k == "index":
+            sizes = []
+            for c in a:
+                if c["t"] == "sym" and c["n"] in self.sizes:
+                    sizes.append(self.sizes[c["n"]])
+                else:
+                    v = f(c)
+                    sizes.append(Fraction(len(v) if isinstance(v, F.Group) else len(self.as_set(v).s)))
+            return sizes[0] / sizes[1]
+        if k == "mod":
+            m, v = number(f(a[1])), f(a[0])
+            if m < 1:
+                raise Unknown("mod")
+            return Fraction((v.x if isinstance(v, El) and v.g.kind == "Z" else number(v)) % m)
+        raise Unknown(k)
+
+    def known(self, kind, n):
+        if kind == "Z" and not n:
+            raise Unknown("infinite group")
+        if not 1 <= n <= 5000:
+            raise Unknown("size")
+        if kind == "Z":
+            return F.cyclic(n)
+        if kind == "U":
+            return F.units(n)
+        if kind == "C":
+            g = F.powers(n)
+            g.letter = "a"
+            return g
+        if kind == "D":
+            return F.dihedral(n)
+        if kind == "Q" and n == 8:
+            return F.quaternion()
+        if kind in ("S", "A") and n <= 9:
+            return F.symmetric(n) if kind == "S" else F.alternating(n)
+        raise Unknown("group")
+
+    def brackets(self, n, f):
+        a = n["a"]
+        plain = all(c["t"] == "num" for c in a)
+        g = self.G
+        if n["k"] == "tworow":
+            nums = [int(c["v"]) for c in a]
+            k = len(nums) // 2
+            g = self.permuting()
+            if sorted(nums[:k]) != sorted(nums[k:]) or max(nums) > g.n:
+                raise Unknown("permutation")
+            p = list(range(g.n))
+            for x, y in zip(nums[:k], nums[k:]):
+                p[x - 1] = y - 1
+            return El(g, tuple(p))
+        pairs = [q for q in (g, *(h.a for h in self.homs.values()), *(h.b for h in self.homs.values())) if q is not None and q.kind in ("prod", "quot") and (q.parts[0].kind == "prod" or q.kind == "prod") and n.get("v") == ","]
+        if pairs:
+            q = pairs[0] if pairs[0].kind == "prod" else pairs[0].parts[0]
+            q = next((p for p in pairs if p.kind == "prod" and len(p.parts) == len(a)), q)
+            if len(a) != len(q.parts):
+                raise Unknown("pair")
+            return El(q, tuple(self.as_el(f(c), h).x for c, h in zip(a, q.parts)))
+        if plain and (n.get("v") == " " and len(a) > 1 or g is None and self.points and not self.homs or g is not None and self._permutes(g)):
+            return self.permutation([int(c["v"]) for c in a], self.permuting())
+        if len(a) == 1:
+            return f(a[0])
+        raise Unknown("brackets")
+
+    def _permutes(self, g):
+        return g.kind in ("S", "A") or g.kind == "quot" and g.parts[0].kind in ("S", "A")
+
+    def permuting(self):
+        g = self.group()
+        if g.kind in ("S", "A"):
+            return g if g.kind == "S" else F.symmetric(g.n)
+        if g.kind == "quot" and g.parts[0].kind in ("S", "A"):
+            return g.parts[0]
+        raise Unknown("permutation")
+
+    def order(self, v):
+        if isinstance(v, F.Group):
+            return len(v)
+        if isinstance(v, Set):
+            # a coset as an element of the quotient
+            g = v.g
+            n = frozenset(x for x in g.elems if F.coset(g, x, v.s) == v.s)
+            if len(n) != len(v.s) or g.not_normal(n):
+                raise Unknown("order of a set")
+            x, k = next(iter(v.s)), 1
+            y = x
+            while y not in n:
+                y, k = g.op(y, x), k + 1
+            return k
+        e = self.as_el(v)
+        return e.g.order(e.x)
+
+    # ---- the problem ----------------------------------------------------------------------------
+
+    def give(self, s):
+        """Reads a line of the problem. None when it claims something instead."""
+        if len(s["or"]) != 1 or s["lead"]:
+            return None
+        out = None
+        for r in s["or"][0]:
+            got = self._give(r, s)
+            if got is None:
+                return None
+            out = got
+        return out
+
+    def _give(self, r, s):
+        e = r["e"]
+        a = e[0]
+        if a["t"] == "g" and a["k"] == "map":
+            x, y = self.value(a["a"][0]), self.value(a["a"][1])
+            if not isinstance(x, F.Group) or not isinstance(y, F.Group):
+                return None
+            self.homs[a["v"]] = Hom(a["v"], x, y)
+            self.G = self.G or x
+            return given("problem")
+        if a["t"] == "g" and a["k"] == "claim":
+            return given("assumption") if a["v"] in ("left_to_right", "right_to_left") else None
+        if not r["o"]:
+            v = self.value(a)
+            if isinstance(v, F.Group):
+                self.G = v
+            elif isinstance(v, Set) and self.G is None:
+                self.G = v.g
+            self.prev = a
+            return given("problem")
+        if set(r["o"]) != {"="}:
+            return None
+        if a["t"] == "call" and a["n"] in self.homs and self.homs[a["n"]].rule is None and a["at"]["t"] in ("sym", "g"):
+            return self._rule(a, e[1])
+        if a["t"] == "g" and a["k"] in ("size", "ord") and a["a"][0]["t"] == "sym" and len(e) == 2:
+            x, v = a["a"][0]["n"], self.value(e[1])
+            if x not in self.defs and not (x == "G" and self.G is not None) and isinstance(v, Fraction):
+                return self._size(x, number(v), a["k"])
+            return None
+        if a["t"] == "sym" and a["n"] not in self.defs:
+            b = e[1]
+            if b["t"] == "g" and b["k"] == "gen" and len(b["a"]) == 1 and b["a"][0]["t"] == "sym" and self.G is None:
+                self.sizes["<" + a["n"]] = b["a"][0]["n"]  # G = <a>, the order comes next
+                if len(e) == 2:
+                    return given("problem")
+                return self._size(b["a"][0]["n"], number(self.value(e[2])), "ord")
+            free = self.letters([b])
+            if free - {a["n"]}:
+                return None
+            if a["n"] in ("x", "y") and not isinstance(self.value(b), (Set, F.Group)):
+                return None
+            v = self.value(b)
+            self.defs[a["n"]] = v
+            if isinstance(v, F.Group) and (a["n"] == "G" or self.G is None):
+                self.G = v
+            self.prev = b
+            return given("problem")
+        return self._equation(r, s)
+
+    def _size(self, x, n, how):
+        if n < 1 or n > 5000:
+            raise Unknown("size")
+        if self.G is None and (how == "ord" or "<" + x in self.sizes or x not in ("G", "H", "K", "N")):
+            letter = self.sizes.get("<" + x, x if how == "ord" or x.islower() else None)
+            if letter:
+                self.G = F.powers(n, letter)
+                self.G.letter = letter
+                if x != letter:
+                    self.defs[x] = self.G
+                for k in [k for k in self.sizes if self.sizes[k] == letter]:
+                    self.defs[k[1:]] = self.G
+                return given("problem")
+        self.sizes[x] = Fraction(n)
+        return given("problem")
+
+    def _rule(self, call, body):
+        h = self.homs[call["n"]]
+        at = call["at"]
+        if at["t"] != "sym":
+            return None  # f(x, y) = ... on a product is not read
+        h.rule = (at["n"], body)
+        try:
+            for x in h.a.elems[:200]:
+                self.apply(h.name, El(h.a, x))
+        except Unknown:
+            h.rule = None
+            raise
+        return given("problem")
+
+    def _equation(self, r, s):
+        free = self.letters(r["e"])
+        if len(free) != 1 or self.G is None or len(r["e"]) != 2:
+            return None
+        x = next(iter(free))
+        if x not in ("x", "y", "z", "k", "n", "m"):
+            return None
+        got = self.solutions(s, x)
+        if 0 < len(got) < len(self.G) or not got:
+            self.eqn = (x, got)
+            return given("problem")
+        return None
+
+    def letters(self, trees):
+        out = set()
+        for e in trees:
+            for n in walk(e):
+                if n["t"] == "sym":
+                    try:
+                        self.name(n["n"], {})
+                    except Unknown:
+                        out.add(n["n"])
+        return out - set(self.homs) - set(self.sizes)
+
+    # ---- comparing ---------------------------------------------------------------------------------
+
+    def match(self, a, b, count):
+        """True or False. \`count\`: the line is about whole numbers, not residues."""
+        if isinstance(a, Fraction) and isinstance(b, Fraction):
+            if a == b:
+                return True
+            if not count and self.G is not None and self.G.kind in ("Z", "U") and a.denominator == b.denominator == 1:
+                return (a - b) % self.G.n == 0
+            return False
+        if isinstance(a, F.Group) and isinstance(b, F.Group):
+            return F.isomorphic(a, b) and (a.kind == b.kind or frozenset(a.elems) == frozenset(b.elems))
+        if isinstance(a, (Set, F.Group)) and isinstance(b, (Set, F.Group)):
+            g = a.g if isinstance(a, Set) else b.g
+            return self.as_set(a, g).s == self.as_set(b, g).s
+        if isinstance(a, Set) and isinstance(b, El) and b.g.kind == "quot" or isinstance(b, Set) and isinstance(a, El) and a.g.kind == "quot":
+            return (a.s if isinstance(a, Set) else a.x) == (b.s if isinstance(b, Set) else b.x)
+        if isinstance(a, El) or isinstance(b, El):
+            if isinstance(a, (Set, F.Group)) or isinstance(b, (Set, F.Group)):
+                raise Unknown("shape")
+            g = a.g if isinstance(a, El) else b.g
+            return self.as_el(a, g).x == self.as_el(b, g).x
+        raise Unknown("shape")
+
+    def counting(self, *trees):
+        return any(n["t"] == "g" and n["k"] in COUNTING for e in trees for n in walk(e))
+
+    def both_ways(self, f):
+        """f() read right to left; a product read the other way is accepted when nobody said which."""
+        self.used_order = False
+        out = f()
+        if not self.used_order:
+            return out
+        if out[0]:
+            if not self.declared and not self.turned:
+                self.back = not self.back
+                try:
+                    self.turned = not f()[0]  # only one direction fits: from here on it is settled
+                finally:
+                    self.back = not self.back
+            return out
+        self.back = not self.back
+        try:
+            other = f()
+        finally:
+            self.back = not self.back
+        if other[0]:
+            if self.declared or self.turned:
+                return (*out[:-1], "other_way")
+            if not self.turned:
+                self.back, self.turned = not self.back, True
+                return other
+            return None, *out[1:]
+        return out
+
+    def pair(self, a, b, count=None):
+        count = self.counting(a, b) if count is None else count
+        free = sorted(self.letters([a, b]))
+        if free:
+            return self.for_all(a, b, free, count)
+
+        def test():
+            home = self.G
+            try:
+                u = self.value(a)
+                if self.homs and isinstance(u, (El, Set)):
+                    self.G = u.g  # {0, 3} next to im f means elements of the target
+                v = self.value(b)
+                if self.homs and isinstance(v, (El, Set)) and isinstance(u, (Fraction, Set)):
+                    self.G = v.g
+                    u = self.value(a)
+                self.last_group = self.G
+                return self.match(u, v, count), u, v, None
+            finally:
+                self.G = home
+        ok, u, v, way = self.both_ways(test)
+        if ok:
+            note = ["left_to_right"] if self.turned and self.back and self.used_order else []
+            return right("same", points=1, notes=note)
+        if ok is None:
+            return unsure("direction")
+        d = wrong("differs", proof=self.proof(a, u, v), kind="composition" if way == "other_way" else self.diagnose(a, u, v))
+        d.d = {k: w for k, w in d.d.items() if w is not None}
+        d.d["truth"] = self.show(u)
+        return d
+
+    def for_all(self, a, b, free, count):
+        """x and y run through the whole group."""
+        h = next(iter(self.homs.values()), None)
+        g = h.a if h else self.group()
+        if any(x in ("n", "m", "k") for x in free):
+            raise Unknown("whole numbers")
+        if len(g) ** len(free) > MANY:
+            raise Unknown("many")
+
+        def test():
+            for xs in product(g.elems, repeat=len(free)):
+                env = {x: El(g, v) for x, v in zip(free, xs)}
+                u, v = self.value(a, env), self.value(b, env)
+                if not self.match(u, v, count):
+                    return False, u, v, env
+            return True, None, None, None
+        self.used_order = False
+        ok, u, v, env = test()
+        if ok:
+            return right("for_all", points=len(g) ** len(free), notes=[])
+        inside = {n["n"] for e in (a, b) for m in walk(e) if m["t"] == "call" and m["n"] in self.homs for n in walk(m["at"]) if n["t"] == "sym"}
+        if self.letters([a]) != self.letters([b]) or not (set(free) <= inside or set(free) <= set("abghxy")):
+            raise Unknown("undefined " + free[0])  # sigma^-1 = (1 2 3) is about one sigma that nobody introduced
+        return wrong("differs", proof={"type": "for_all", "at": [{"name": x, "value": g.show(env[x].x)} for x in free], "left": self.show(u), "right": self.show(v)})
+
+    # ---- showing --------------------------------------------------------------------------------------
+
+    def show(self, v):
+        if isinstance(v, Fraction):
+            return str(v.numerator) if v.denominator == 1 else f"\\\\frac{{{v.numerator}}}{{{v.denominator}}}"
+        if isinstance(v, El):
+            return v.g.show(v.x)
+        if isinstance(v, F.Group):
+            return v.name
+        if len(v.s) > 16:
+            return f"\\\\{{{', '.join(v.g.show(x) for x in self.sort(v)[:8])}, \\\\dots\\\\}}"
+        return "\\\\{" + ", ".join(v.g.show(x) for x in self.sort(v)) + "\\\\}"
+
+    def sort(self, v):
+        try:
+            return sorted(v.s, key=lambda x: (x != v.g.one, x))
+        except TypeError:
+            return sorted(v.s, key=lambda x: (x != v.g.one, v.g.show(x)))
+
+    def proof(self, raw, u, v):
+        if raw["t"] == "g" and raw["k"] in ("ord", "size") and isinstance(u, Fraction) and isinstance(v, Fraction) and v.denominator == 1:
+            try:
+                x = self.value(raw["a"][0])
+                if not isinstance(x, (F.Group, Set)):
+                    x = self.as_el(x)
+                    k = int(v)
+                    if 0 < k <= 5000:
+                        y = x.g.power(x.x, k)
+                        return {"type": "order", "a": x.g.show(x.x), "value": str(int(u)), "right": str(k), "left": x.g.show(y), "why": "sum" if x.g.additive else "power", "expected": [x.g.show(x.g.one)], "same": y == x.g.one}
+            except Unknown:
+                pass
+        if isinstance(u, (Set, F.Group)) and isinstance(v, (Set, F.Group)):
+            g = u.g if isinstance(u, Set) else v.g if isinstance(v, Set) else None
+            p, q = self.as_set(u, g), self.as_set(v, g)
+            gone, more = p.s - q.s, q.s - p.s
+            pick = lambda s: p.g.show(self.sort(Set(p.g, s))[0]) if s else None  # noqa: E731
+            return {"type": "set", "missing": pick(gone), "extra": pick(more), "left": self.show(p)}
+        if isinstance(u, El) and u.g.kind in ("S", "A") and isinstance(v, El) and len(u.x) == len(v.x):
+            i = next(i for i in range(len(u.x)) if u.x[i] != v.x[i])
+            return {"type": "permutation", "at": [], "a": str(i + 1), "left": str(u.x[i] + 1), "right": str(v.x[i] + 1), "back": self.back}
+        return {"type": "values", "at": [], "left": self.show(u), "right": self.show(v)}
+
+    def diagnose(self, raw, u, v):
+        k = raw.get("k") if raw["t"] == "g" else None
+        if k in ("ord", "size") and isinstance(v, Fraction) and isinstance(u, Fraction):
+            x = self.value(raw["a"][0])
+            if isinstance(x, (F.Group, Set)):
+                return None
+            x = self.as_el(x)
+            g = x.g
+            if g.kind in ("Z", "C") and v == gcd(int(x.x), g.n):
+                return "order_gcd"
+            if g.kind == "Z" and v == x.x:
+                return "order_itself"
+            if g.kind in ("S", "A"):
+                lens = [len(c) for c in F.cycles(x.x)]
+                p = 1
+                for q in lens:
+                    p *= q
+                if v == p or v == sum(lens):
+                    return "order_product"
+            if v.denominator == 1 and v > 0 and v % u == 0:
+                return "order_least"
+            if g.kind == "prod" and v == max(1, _prod(h.order(c) for h, c in zip(g.parts, x.x))):
+                return "order_product"
+        if k == "phi" and isinstance(v, Fraction):
+            m = number(self.value(raw["a"][0]))
+            return "phi_minus_one" if v == m - 1 else None
+        if k == "sgn":
+            return "sign_length"
+        if k == "gen" and isinstance(v, Set) and u.g.one not in v.s:
+            return "no_identity"
+        if k in ("ker", "im"):
+            other = self.value({**raw, "k": "im" if k == "ker" else "ker"})
+            if isinstance(v, Set) and other.s == v.s:
+                return "kernel_image"
+            if k == "ker" and isinstance(v, Set) and v.g.one not in v.s:
+                return "no_identity"
+        if isinstance(u, Set) and isinstance(v, Set) and u.s and raw["t"] in ("add", "mul"):
+            return "coset"
+        if isinstance(u, El) and u.g.kind in ("S", "A") and isinstance(v, El) and raw["t"] == "pow" and v.x == u.g.inverse(u.x):
+            return "wrong_inverse"
+        return None
+
+    # ---- judging -----------------------------------------------------------------------------------------
+
+    def step(self, i, s):
+        if any(n["t"] == "g" and n["k"] == "map" and n.get("v") == "phi" for n in nodes(s)) or "phi" in self.homs:
+            s = {**s, "or": [[{**r, "e": [_phi_as_map(e) for e in r["e"]]} for r in alt] for alt in s["or"]]}
+        readable = [k for k, q in enumerate(self.lines) if q]
+        final = i == readable[-1]
+        if i < self.hidden:
+            v = self.give(s)
+            if v is None:
+                raise Unknown("problem")
+            self.prev = None
+            return v
+        if not self.started and not self.hidden and (i == 0 or self._more(s)):
+            keep = self.G, dict(self.defs), dict(self.homs), self.prev
+            try:
+                v = self.give(s)
+            except NoGroup:
+                raise
+            except Unknown:
+                v = None
+            if v is not None:
+                return v
+            self.G, self.defs, self.homs, self.prev = keep
+            if i == 0 and s["or"] and self.G is None:
+                self._place(s)
+                if s["or"][0][0]["e"][0].get("k") == "claim":
+                    return given("problem")
+        self.started = True
+        if self.model and i == self.hidden:
+            k = self.trapped(s)
+            if k is not None:
+                return wrong("model", trap=k, proof={"type": "model"})
+        v = self.judge(s, final)
+        if v.status == "wrong" and self.traps:
+            k = self.trapped(s)
+            if k is not None:
+                v.d["trap"] = k
+        return v
+
+    def _place(self, s):
+        """A claim as the first line still tells which group we are in."""
+        for n in nodes(s):
+            if n["t"] == "g" and n["k"] in ("group", "times"):
+                v = self.value(n)
+                if isinstance(v, F.Group) and self.G is None:
+                    self.G = v
+                    return
+
+    def _more(self, s):
+        """Another line of the problem: a map, its rule, a subgroup, an order, an equation when nothing is asked yet."""
+        if self.eqn or len(s["or"]) != 1:
+            return False
+        for r in s["or"][0]:
+            a = r["e"][0]
+            if a["t"] == "g" and a["k"] == "map":
+                continue
+            if a["t"] == "call" and a["n"] in self.homs and self.homs[a["n"]].rule is None:
+                continue
+            if a["t"] == "g" and a["k"] in ("size", "ord") and a["a"][0]["t"] == "sym" and self.G is None and a["a"][0]["n"] not in self.sizes:
+                continue
+            if a["t"] == "g" and a["k"] == "claim" and a["v"] in ("left_to_right", "right_to_left"):
+                continue
+            if len(r["e"]) == 2 and r["o"] == ["="] and self.prev is not None and self.prev["t"] == "g" and self.prev["k"] in ("group", "times") and len(self.letters(r["e"]) & {"x", "y"}) == 1 and a["t"] != "sym":
+                continue
+            return False
+        return True
+
+    def judge(self, s, final):
+        if s["empty"]:
+            if self.eqn:
+                return right("solutions", points=len(self.G), notes=[]) if not self.eqn[1] else wrong("lost", proof={"type": "solves", "at": [{"name": self.eqn[0], "value": self.G.show(min(self.eqn[1]))}]})
+            return unsure("unknown")
+        if self.eqn and self.eqn[0] in set().union(*(self.letters(r["e"]) for alt in s["or"] for r in alt)):
+            return self.solving(s, final)
+        if len(s["or"]) != 1:
+            return unsure("unknown")
+        verdicts = [self.relation(s, r) for r in s["or"][0]]
+        return worst(verdicts)
+
+    def relation(self, s, r):
+        e = r["e"]
+        a = e[0]
+        if a["t"] == "g" and a["k"] == "claim":
+            return self.claim(a)
+        if a["t"] == "g" and a["k"] == "map":
+            return self._give(r, s) or unsure("unknown")
+        if r["o"] and set(r["o"]) != {"="}:
+            if len(e) == 2:
+                got = self.pair(e[0], e[1])
+                if got.status == "unsure":
+                    return got
+                return right("same", points=1, notes=[]) if got.status == "wrong" else wrong("equal", proof={"type": "equal", "left": self.show(self.value(e[0]))})
+            return unsure("mixed")
+        if s["lead"] == "=":
+            if self.prev is None:
+                return unsure("unrelated")
+            return self.chain(self.prev, e, 0)
+        if not r["o"]:
+            old, self.prev = self.prev, a
+            if old is not None and not self.letters([a, old]) and self._same_safely(old, a):
+                return right("same", points=1, notes=[])
+            self.value(a) if not self.letters([a]) else None
+            return given("expression")
+        if a["t"] == "call" and a["n"] in self.homs and self.homs[a["n"]].rule is None:
+            return self._rule(a, e[1]) or unsure("unknown")
+        new = a["t"] == "sym" and a["n"] not in self.defs and a["n"] in self.letters([a])
+        if a["t"] == "g" and a["k"] in ("size", "ord") and a["a"][0]["t"] == "sym" and a["a"][0]["n"] in self.letters([a["a"][0]]):
+            raise Unknown("undefined")
+        if new:
+            if self.letters(e[1:]):
+                raise Unknown("undefined")
+            self.defs[a["n"]] = self.value(e[1])
+            if len(e) == 2:
+                self.prev = e[1]
+                return given("definition")
+            return self.chain(e[1], e[2:], 1)
+        return self.chain(a, e[1:], 0)
+
+    def _same_safely(self, a, b):
+        try:
+            return self.pair(a, b).status == "right"
+        except Unknown:
+            return False
+
+    def chain(self, a, segments, start):
+        count = self.counting(a, *segments)
+        last, home = None, self.G
+        try:
+            return self._chain(a, segments, start, count, last)
+        finally:
+            self.G = home
+
+    def _chain(self, a, segments, start, count, last):
+        for k, b in enumerate(segments):
+            v = self.pair(a, b, count)
+            if self.homs and v.status == "right" and self.last_group is not None:
+                self.G = self.last_group  # f(3) + f(3) = 6 = 2 goes on in the target group
+            v.d["segment"] = k + start
+            if v.status != "right":
+                return v
+            a, last = b, v
+        self.prev = segments[-1]
+        return last
+
+    # ---- equations in the group ------------------------------------------------------------------------------
+
+    def solutions(self, s, x):
+        g = self.group()
+        out = set()
+        for v in g.elems:
+            env = {x: El(g, v)}
+            for alt in s["or"]:
+                if all(self._true(r, env) for r in alt):
+                    out.add(v)
+                    break
+        return out
+
+    def _true(self, r, env):
+        if r["e"][0]["t"] == "g" and r["e"][0]["k"] == "claim":
+            if r["e"][0]["v"] != "cong":
+                raise Unknown("claim")
+            *sides, m = r["e"][0]["a"]
+            m = number(self.value(m))
+            vals = [self.value(c, {k: Fraction(v.x) for k, v in env.items()}) for c in sides]
+            if self.G.kind != "Z" or self.G.n % m:
+                raise Unknown("other modulus")
+            return all((number(a) - number(b)) % m == 0 for a, b in zip(vals, vals[1:]))
+        vals = [self.value(e, env) for e in r["e"]]
+        return all(self.match(a, b, False) == (o == "=") for a, b, o in zip(vals, vals[1:], r["o"]))
+
+    def solving(self, s, final):
+        x, good = self.eqn
+        if any(self.letters(r["e"]) - {x} for alt in s["or"] for r in alt):
+            raise Unknown("undefined")
+        got = self.solutions(s, x)
+        g = self.G
+        lost, more = good - got, got - good
+        at = lambda v: [{"name": x, "value": g.show(v)}]  # noqa: E731
+        if lost:
+            v = min(lost)
+            others = [self._try(q, x) for q in self.lines[max(1, self.hidden):] if q and q is not s and q["or"]]
+            cases = set().union(*(t for t in others if t < good))
+            if got & good and lost <= cases:
+                return right("case", points=len(g), notes=["case"])
+            return wrong("lost", kind="cancelled_mod" if good & got else None, proof={"type": "solves", "at": at(v)})
+        if more and final:
+            return wrong("added", proof={"type": "solves_not", "at": at(min(more))})
+        return right("solutions", points=len(g), notes=["multiplied"] if more else [])
+
+    def _try(self, s, x):
+        try:
+            return self.solutions(s, x)
+        except Unknown:
+            return set()
+
+    # ---- claims ------------------------------------------------------------------------------------------------
+
+    def claim(self, n):
+        v, a = n["v"], n["a"]
+        no = v.startswith("not_")
+        v = v.removeprefix("not_")
+        if v in ("left_to_right", "right_to_left"):
+            return given("assumption")
+        if v in ("generators", "subgroups", "cosets", "order_elements"):
+            return self.listing(v, a)
+        true, proof, kind = self.holds(v, a)
+        if true != no:
+            return right("claim", points=1, notes=[])
+        out = {"proof": {"type": "claim", "why": v, **(proof or {})}}
+        if no:
+            out["proof"] = {"type": "claim_true", "why": v, "a": self.show(self.value(a[0])) if v not in ("hom", "injective", "surjective", "isomorphism") else a[0].get("n", "f")}
+        if kind and not no:
+            out["kind"] = kind
+        return wrong("claim", **out)
+
+    def holds(self, v, a):
+        """(true, proof when false, kind)"""
+        if v == "cong":
+            *sides, m = a
+            m = number(self.value(m))
+            if self.letters(a):
+                raise Unknown("undefined")
+            vals = [number(self.value(c)) for c in sides]
+            bad = next(((p, q) for p, q in zip(vals, vals[1:]) if (p - q) % m), None)
+            return bad is None, bad and {"left": str(bad[0] % m), "right": str(bad[1] % m), "value": str(m)}, None
+        if v in ("hom", "injective", "surjective", "isomorphism"):
+            return self.map_claim(v, a[0])
+        if v in ("even", "odd"):
+            p = self.as_el(self.value(a[0]))
+            if p.g.kind not in ("S", "A"):
+                raise Unknown("sign")
+            k = sum(len(c) - 1 for c in F.cycles(p.x))
+            return (k % 2 == 0) == (v == "even"), {"a": self.show(p), "value": str(k)}, "sign_length"
+        first = self.value(a[0])
+        if v == "in":
+            s = self.as_set(self.value(a[1]))
+            return self.as_el(first, s.g).x in s.s, {"a": self.show(first), "left": self.show(s)}, None
+        if v == "iso":
+            g, h = self.as_group(first), self.as_group(self.value(a[1]))
+            if F.isomorphic(g, h):
+                return True, None, None
+            p, q = g.profile(), h.profile()
+            if len(g) != len(h):
+                return False, {"case": "size", "left": str(len(g)), "right": str(len(h))}, "iso_order"
+            k = max((k for k in set(p) | set(q) if p.get(k, 0) != q.get(k, 0)), default=None)
+            if k is None:
+                return False, {"case": "other"}, "iso_order"
+            return False, {"case": "orders", "value": str(k), "left": str(p.get(k, 0)), "right": str(q.get(k, 0))}, "iso_order"
+        if v in ("cyclic", "abelian"):
+            g = self.as_group(first)
+            if v == "abelian":
+                got = g.not_commuting()
+                return got is None, got and {"a": g.show(got[0]), "b": g.show(got[1]), "left": g.show(g.op(*got)), "right": g.show(g.op(got[1], got[0]))}, None
+            top = max(g.profile())
+            return top == len(g), {"value": str(top), "left": str(len(g))}, "not_cyclic"
+        if v in ("subgroup", "normal", "subset"):
+            big = self.value(a[1]) if len(a) == 2 else self.group()
+            s = self.as_set(first, big if isinstance(big, F.Group) else big.g)
+            whole = self.as_set(big, s.g)
+            out = s.s - whole.s
+            if out:
+                return False, {"case": "outside", "a": s.g.show(next(iter(out)))}, None
+            if v == "subset":
+                return True, None, None
+            bad = s.g.closed(s.s)
+            if bad:
+                why, p, q, c = bad
+                return False, {"case": why, **({} if p is None else {"a": s.g.show(p), "b": s.g.show(q), "left": s.g.show(c)})}, "not_subgroup"
+            if v == "normal":
+                g = F.restrict(s.g, whole.s) if len(a) == 2 and isinstance(big, Set) else s.g
+                got = g.not_normal(s.s)
+                if got:
+                    return False, {"case": "conjugate", "a": g.show(got[0]), "b": g.show(got[1]), "left": g.show(got[2])}, "not_normal"
+            return True, None, None
+        raise Unknown(v)
+
+    def map_claim(self, v, a):
+        h = self.homs.get(a.get("n"))
+        if h is None or h.rule is None:
+            raise Unknown("undefined map")
+        table = {x: self.apply(h.name, El(h.a, x)).x for x in h.a.elems}
+        if v in ("hom", "isomorphism"):
+            for x in h.a.elems:
+                for y in h.a.elems:
+                    p, q = table[h.a.op(x, y)], h.b.op(table[x], table[y])
+                    if p != q:
+                        return False, {"why": "hom", "a": h.a.show(x), "b": h.a.show(y), "left": h.b.show(p), "right": h.b.show(q), "additive": [h.a.additive, h.b.additive], "name": h.name}, "not_hom"
+        if v in ("injective", "isomorphism"):
+            seen = {}
+            for x, y in table.items():
+                if y in seen:
+                    return False, {"why": "injective", "a": h.a.show(seen[y]), "b": h.a.show(x), "left": h.b.show(y), "name": h.name}, None
+                seen[y] = x
+        if v in ("surjective", "isomorphism"):
+            gone = set(h.b.elems) - set(table.values())
+            if gone:
+                return False, {"why": "surjective", "a": h.b.show(min(gone, key=h.b.show)), "name": h.name}, None
+        return True, None, None
+
+    def listing(self, v, a):
+        """üreteçler: 1, 5, 7, 11 : exactly these."""
+        about = None if a[0].get("k") == "none" else a[0]
+        items = a[1:]
+        if v == "order_elements":
+            g, k = self.group(), number(self.value(about)) if about else None
+            if k is None:
+                raise Unknown("elements")
+            want, got = {x for x in g.elems if g.order(x) == k}, {self.as_el(self.value(c), g).x for c in items}
+        elif v == "generators":
+            g = self.as_group(self.value(about)) if about else self.group()
+            want, got = {x for x in g.elems if g.order(x) == len(g)}, {self.as_el(self.value(c), g).x for c in items}
+        elif v == "subgroups":
+            g = self.as_group(self.value(about)) if about else self.group()
+            want, got = g.subgroups(), {frozenset(self.as_set(self.value(c), g).s) if not isinstance(self.value(c), Fraction) else None for c in items}
+            bad = next((s for s in got if s is not None and g.closed(s)), None)
+            if bad is not None:
+                why = g.closed(bad)
+                return wrong("claim", kind="not_subgroup", proof={"type": "claim", "why": "subgroup", "case": why[0], **({} if why[1] is None else {"a": g.show(why[1]), "b": g.show(why[2]), "left": g.show(why[3])})})
+        else:
+            s = self.as_set(self.value(about)) if about else next((d for d in self.defs.values() if isinstance(d, Set) and not d.g.closed(d.s)), None)
+            if s is None:
+                raise Unknown("cosets")
+            g = s.g
+            want = {F.coset(g, x, s.s) for x in g.elems}
+            other = {frozenset(g.op(h, x) for h in s.s) for x in g.elems}
+            got = {frozenset(self.as_set(self.value(c), g).s) for c in items}
+            if got == other:
+                want = other
+        if None in got:
+            raise Unknown("items")
+        if want == got:
+            return right("list", points=len(want), notes=[])
+        text = lambda q: self.show(Set(g, q)) if isinstance(q, frozenset) and v != "generators" else g.show(q)  # noqa: E731
+        first = lambda s: min((text(q) for q in s), key=lambda t: (len(t), t)) if s else None  # noqa: E731
+        return wrong("list", kind="list_" + v, proof={"type": "list", "why": v, "missing": first(want - got), "extra": first(got - want), "value": str(len(want)), "right": str(len(got))})
+
+    def trapped(self, s):
+        """Which known wrong set-up this line is: the same list, the same equation, or the same value for the same thing."""
+        for k, t in enumerate(self.traps):
+            if t["or"] == s["or"]:
+                return k
+            for alt in t["or"]:
+                for q in alt:
+                    for mine in (r for m in s["or"] for r in m):
+                        try:
+                            if self.letters(q["e"]) or self.letters(mine["e"]):
+                                if self.eqn and self.solutions(t, self.eqn[0]) == self.solutions(s, self.eqn[0]) != self.eqn[1]:
+                                    return k
+                                continue
+                            a, b = q["e"][0], mine["e"][0]
+                            if len(q["e"]) > 1 and a["t"] == "g" and a["k"] in COUNTING and (b.get("k") != a["k"] or len(mine["e"]) < 2):
+                                continue
+                            if a["t"] == b["t"] == "g" and a["k"] == b["k"] == "claim":
+                                continue
+                            if self.match(self.value(q["e"][-1]), self.value(mine["e"][-1]), True):
+                                return k
+                        except Unknown:
+                            continue
+        return None
+
+
+def _phi_as_map(n):
+    """phi is Euler's function unless the problem gave a map that name."""
+    n = T.rebuild(n, _phi_as_map)
+    return {"t": "call", "n": "phi", "at": n["a"][0]} if n["t"] == "g" and n["k"] == "phi" else n
+
+
+def _prod(vals):
+    out = 1
+    for v in vals:
+        out *= v
+    return out
+
+
+def walk(n):
+    yield n
+    for c in T.children(n):
+        yield from walk(c)
+
+
+def nodes(s):
+    if s:
+        for alt in s["or"]:
+            for r in alt:
+                for e in r["e"]:
+                    yield from walk(e)
+
+
+def worst(verdicts):
+    order = {"wrong": 0, "unsure": 1, "right": 2, "given": 3}
+    return min(verdicts, key=lambda v: order[v.status])
+
+
+def run(lines, hidden=0, model=False, traps=(), stop=True, seconds=STEP_SECONDS):
+    c = Groups(lines, hidden, model, traps)
+    out = []
+    for i, s in enumerate(lines):
+        if s is None:
+            out.append(unsure("unread"))
+            continue
+        try:
+            with limit(seconds):
+                v = c.step(i, s)
+        except TimeUp:
+            v = unsure("time")
+        except NoGroup:
+            v = unsure("no_group")
+        except Unknown as u:
+            v = unsure("new_symbol" if "undefined" in str(u) else "unknown")
+        except (RecursionError, MemoryError, OverflowError):
+            v = unsure("too_big")
+        except Exception as e:  # a bug of ours must never look like a mistake of the student
+            v = unsure("internal", error=type(e).__name__ + ": " + str(e)[:80])
+        if v.status == "unsure" and s["lead"] != "=":
+            c.prev = None
+        out.append(v)
+        if v.status == "wrong" and stop:
+            break
+    return out, c
 `, "ranges.py": `"""Inequalities in one unknown. Between two neighbouring critical points nothing changes, so one test value each decides."""
 
 from __future__ import annotations
@@ -4692,7 +6208,8 @@ def judge(orig, prev, new, x, final, others):
             (extended if why[0] == "undefined" and not final else added).append(p)
     nice = lambda p: (not isinstance(p, Fraction), abs(p), getattr(p, "denominator", 99))  # noqa: E731
     if lost or added:
-        if lost and all(any(_holds(q, x, p)[0] is True for q in others) for p in lost) and not added:
+        partial = [q for q in others if not all(_holds(q, x, p)[0] is True for p in test_values(points) if _holds(orig, x, p)[0] is True)]
+        if lost and all(any(_holds(q, x, p)[0] is True for q in partial) for p in lost) and not added:
             return {"status": "unsure", "code": "cases"}
         p = min(lost or added, key=nice)
         d = {"status": "wrong", "code": "lost" if lost else "added", "proof": {"type": "lost" if lost else "added", "at": [{"name": x, "value": show(p)}], "before": _sides(orig, x, p), "after": _sides(new, x, p)}}
@@ -4985,7 +6502,7 @@ from mpmath import mp, mpf
 
 from . import tree as T
 from .clock import attempt
-from .evaluate import DNE, INDEX, Mat, Unknown, ev, is_inf
+from .evaluate import DNE, INDEX, Mat, Undefined, Unknown, ev, is_inf
 from .symbolic import symbol, to_sympy
 
 LONGEST = 400
@@ -5003,6 +6520,9 @@ def sum_value(n, env):
         return mp.fsum(term(k) for k in range(lo, int(hi) + 1))
     if T.free(n["a"]) - {n["x"]}:
         raise Unknown("series with letters")
+    quick = _by_ratio(term, lo)
+    if quick is not None:
+        return quick
     got = attempt(4, _exact, n, lo)
     if got is None:
         raise Unknown("series")
@@ -5030,6 +6550,33 @@ def sum_value(n, env):
     if all(b < a for a, b in zip(parts, parts[1:])):
         return -mp.inf
     return DNE
+
+
+def _by_ratio(term, lo):
+    """Geometric series, factorials and the like: the ratio of neighbours decides, and the terms fall so fast that adding them is exact."""
+    ratios = []
+    for k in (60, 61, 200, 201):
+        try:
+            p, q = term(lo + k), term(lo + k + 1)
+        except (Unknown, Undefined):
+            return None
+        if not p or is_inf(p) or is_inf(q):
+            return None
+        ratios.append(q / p)
+    r = max(abs(v) for v in ratios)
+    if r < mpf("0.9"):
+        s, k = mpf(0), lo
+        while k < lo + 1200:
+            a = term(k)
+            s += a
+            k += 1
+            if k > lo + 30 and abs(a) < mpf(10) ** -(mp.dps + 3) * (1 + abs(s)):
+                return s
+        return None
+    low = min(abs(v) for v in ratios)
+    if low > mpf("1.1"):
+        return mp.inf if all(v > 0 for v in ratios) and term(lo + 60) > 0 else -mp.inf if all(v > 0 for v in ratios) else DNE
+    return None
 
 
 def _exact(n, lo):
@@ -5475,6 +7022,1853 @@ def system_points(stmt, names):
                 if point:
                     pts.append(point)
     return pts, complete
+`, "space.py": `"""Analysis III: curves, frames, partial derivatives, tangent lines and planes, constrained extrema.
+
+The usual checker compares a line with the line before it. Here the problem fixes everything there is
+to know (a curve, a function, a point, a constraint), so every line is compared with the truth itself.
+The rules are in docs/StepRules.md, "Analysis III".
+"""
+
+from __future__ import annotations
+
+import re
+from fractions import Fraction
+
+import sympy as sp
+from mpmath import mp, mpf
+
+from . import tree as T
+from . import vectors as V
+from .calculus import clear_cache
+from .checker import given, is_condition, right, unsure, wrong
+from .clock import TimeUp, attempt, limit
+from .compare import compare, show, to_mpf
+from .evaluate import CONV, DNE, DPS, Undefined, Unknown, ev, is_inf, same
+from .solve import rel_truth
+from .symbolic import symbol, to_sympy
+
+COORDS = ("x", "y", "z")
+MULTIPLIER = "lambda"
+STEP_SECONDS = 8
+ONE, ZERO = T.num(1), T.num(0)
+AUTO = {"T", "N", "B", "kappa", "tau", "a_T", "a_N"}
+LINES, PLANES = ("tangent_line", "normal_line"), ("tangent_plane", "normal_plane", "osculating_plane")
+KINDS_OF_POINT = ("saddle", "local_min", "local_max")
+
+
+def limit_in_plane(n, env):
+    """lim f as (x, y) -> (a, b): the same value on ever smaller circles, or two paths that disagree."""
+    old = mp.dps
+    try:
+        mp.dps = 120
+        return _in_plane(n, env)
+    finally:
+        mp.dps = old
+
+
+def _in_plane(n, env):
+    a = [ev(c, env) for c in n["to"]]
+    if len(a) != 2 or any(is_inf(c) for c in a):
+        raise Unknown("limit")
+    x, y = n["xs"]
+
+    def f(p, q):
+        try:
+            v = ev(n["a"], {**env, x: a[0] + p, y: a[1] + q})
+        except Undefined:
+            return None
+        return v if isinstance(v, mpf) and not mp.isinf(v) else None
+    # straight lines and parabolas, from both sides
+    paths = [lambda h, m=m: (h, m * h) for m in (0, 1, -1, 2, mpf(1) / 3)] + [lambda h: (mpf(0), h)]
+    paths += [lambda h, m=m: (h, m * h * h) for m in (1, -1, 2)] + [lambda h, m=m: (m * h * h, h) for m in (1, -1, 2)]
+    paths += [lambda h: (h ** 3, h), lambda h: (h, h ** 3)]
+    ends = []
+    for p in paths:
+        for s in (1, -1):
+            vals = [f(*p(s * mpf(10) ** -k)) for k in (6, 8, 10)]
+            if None in vals:
+                continue
+            if abs(vals[2] - vals[1]) < mpf(10) ** -5 * (1 + abs(vals[2])):
+                ends.append(vals[2])
+            elif all(abs(c) > 10 ** 3 for c in vals[1:]) and abs(vals[2]) > 5 * abs(vals[1]):
+                ends.append(mp.inf)
+    if len(ends) < 8:
+        raise Unknown("limit")
+    for v in ends[1:]:
+        if is_inf(v) != is_inf(ends[0]) or not is_inf(v) and abs(v - ends[0]) > mpf("0.001"):
+            return DNE
+    if is_inf(ends[0]):
+        raise Unknown("limit")
+    # all paths agree: the largest distance from that value on a circle has to shrink
+    guess = _nice(ends[0])
+    worst = []
+    for k in (2, 4, 6):
+        r = mpf(10) ** -k
+        d = [f(r * mp.cos(w), r * mp.sin(w)) for w in (mp.pi * 2 * mpf(j) / 97 + mpf("0.013") for j in range(97))]
+        d = [abs(v - guess) for v in d if v is not None]
+        if len(d) < 60:
+            raise Unknown("limit")
+        worst.append(max(d))
+    if worst[2] < mpf("0.001") and worst[2] <= worst[1] <= worst[0] or worst[2] < mpf(10) ** -20:
+        return guess
+    raise Unknown("limit")
+
+
+def _nice(v):
+    q = Fraction(int(mp.nint(v * 10 ** 12)), 10 ** 12).limit_denominator(60)
+    return to_mpf(q) if abs(to_mpf(q) - v) < mpf(10) ** -4 else v
+
+
+def constant_value(v):
+    try:
+        return ev(v, {})
+    except (Unknown, Undefined):
+        return None
+
+
+class Space:
+    def __init__(self, lines, hidden=0, model=False, traps=(), also=()):
+        self.lines = lines
+        self.hidden = hidden      # lines at the top the student has not written
+        self.model = model        # the hidden lines are the model the student has to find
+        self.traps = list(traps)
+        self.also = list(also)    # other functions with the same extrema, such as the distance and its square
+        self.funcs = {}           # name -> (parameters, tree or list)
+        self.vals = {}            # name -> tree or list
+        self.curve = None         # (variable, components)
+        self.conds = []           # (left, right) in x, y, z
+        self.only = None          # (variable, lo, hi) as trees
+        self.assume = []
+        self.t0 = None
+        self.point = None
+        self.goal = None
+        self.goals = []
+        self.prev = None
+        self.started = False
+        self.unit = any(m == {"t": "const", "n": "i"} for s in lines if s for alt in s["or"] for r in alt for e in r["e"] for m in T.walk(e))
+        self._frame = None
+        self._points = "new"
+        self.flips = [lambda v: v, lambda v: -v, lambda v: 1 / v, lambda v: -1 / v]  # ways to write the multiplier
+        self.fresh = set()        # names the student has introduced
+        self.path = None          # (x, y, body): the limit is taken along y = body
+        self.plane_limit = None
+        self.surfaces = False
+        self.known = {}           # x = 1 + cos t, y = sin t while a curve of intersection is being built
+        self.main = None          # name of the function whose extrema are asked for
+        self.modelled = set()
+
+    # ---- values ------------------------------------------------------------------------
+
+    def frame(self):
+        if self.curve is None:
+            raise Unknown("no curve")
+        if self._frame is None:
+            self._frame = V.frame(self.curve[1], self.curve[0])
+        return self._frame
+
+    def auto(self, name):
+        got = self.frame().get(name)
+        if got is None:
+            raise Unknown("undefined " + name)
+        return got
+
+    def lookup(self, name, own=False):
+        """(parameters or None, value) of a name, or None. own: only what was written down."""
+        if name in self.funcs:
+            return self.funcs[name]
+        if name in self.vals:
+            return None, self.vals[name]
+        if name in AUTO and self.curve:
+            return [self.curve[0]], self.auto(name)
+        if name == "f" and self.main in COORDS and self.main in self.funcs and not own:
+            return self.funcs[self.main]  # z = x^2 + y^2 and then f_x
+        if name in ("g", "F") and len(self.conds) == 1 and not own:
+            g = V.sub(*self.conds[0])
+            return self.coords(T.free(g) | set(self.funcs[self.main][0] if self.main in self.funcs else ())), g
+        return None
+
+    def value(self, n, depth=0):
+        """The tree with everything known put in: a scalar tree, or a list for a vector."""
+        if depth > 40:
+            raise Unknown("depth")
+        f = lambda c: self.value(c, depth + 1)  # noqa: E731
+        t = n["t"]
+        if t == "const" and n["n"] == "i":
+            return [ONE, ZERO, ZERO]
+        if t in ("num", "const", "dne", "conv", "dvar"):
+            return n
+        if t == "sym":
+            got = self.lookup(n["n"])
+            if got and not (n["n"] in COORDS and got[0]):
+                return got[1]  # z stays a coordinate even when a surface is written as z = f(x, y)
+            if self.unit and n["n"] in ("j", "k"):
+                return [ZERO, ONE, ZERO] if n["n"] == "j" else [ZERO, ZERO, ONE]
+            if n["n"] in ("t_0",) and self.t0 is not None:
+                return self.t0
+            return n
+        if t == "vec":
+            cells = [f(c) for c in n["a"]]
+            if any(isinstance(c, list) for c in cells):
+                raise V.Shape("shape")
+            return cells
+        if t == "mat":
+            if len(n["r"]) == 1 or len(n["r"][0]) == 1:
+                return [f(c) for r in n["r"] for c in r]
+            raise Unknown("matrix")
+        if t == "add":
+            out = f(n["a"][0])
+            for c in n["a"][1:]:
+                out = V.add(out, f(c))
+            return out
+        if t == "neg":
+            return V.neg(f(n["a"]))
+        if t == "mul":
+            out = f(n["a"][0])
+            for c in n["a"][1:]:
+                out = V.times(out, f(c))
+            return out
+        if t == "cross":
+            return V.cross(f(n["a"]), f(n["b"]))
+        if t == "div":
+            a, b = f(n["a"]), f(n["b"])
+            if isinstance(b, list):
+                raise V.Shape("shape")
+            return V.over(a, b)
+        if t == "pow":
+            a, b = f(n["a"]), f(n["b"])
+            if isinstance(b, list):
+                raise V.Shape("shape")
+            if isinstance(a, list):
+                if T.rational(b) == 2:
+                    return V.square(a)
+                raise V.Shape("shape")
+            return T.pow_(a, b)
+        if t == "fn":
+            if n["n"] == "det":
+                return self.determinant(n["a"][0], f)
+            a = f(n["a"][0])
+            if isinstance(a, list):
+                if n["n"] == "abs":
+                    return V.norm(a)
+                raise V.Shape("shape")
+            return T.fn(n["n"], a, *[f(c) for c in n["a"][1:]])
+        if t == "call":
+            return self.call(n, f)
+        if t == "prime":
+            return self.primed(n, f)
+        if t == "partial":
+            return self.partial(n, f)
+        if t == "grad":
+            got = self.lookup(n["a"]["n"]) if n["a"]["t"] == "sym" else None
+            if got and got[0]:
+                params, body = got
+            else:
+                body = f(n["a"])
+                if isinstance(body, list) or n["a"]["t"] == "sym" and not got:
+                    raise Unknown("undefined")
+                params = got[0] if got and got[0] else self.coords(V.free(body))
+            if isinstance(body, list):
+                raise V.Shape("shape")
+            params = [p for p in params if p != MULTIPLIER] if not n.get("at") else params
+            return self.placed([V.diff(body, p) for p in params], params, n.get("at"), f)
+        if t == "ddir":
+            u = f(n["u"])
+            g = f({"t": "grad", "a": n["a"], "at": n["at"]})
+            if not isinstance(u, list):
+                raise Unknown("direction")
+            return V.dot(g, V.over(u, V.norm(u)))
+        if t == "diff":
+            a = f(n["a"])
+            x = n["x"] or self._variable(a)
+            return V.diff(a, x, n["k"])
+        if t in ("int", "lim", "bar", "sum"):
+            return self.bound(n, f, depth)
+        if t == "lim2":
+            hidden = {k: self.vals.pop(k) for k in n["xs"] if k in self.vals}
+            try:
+                a = f(n["a"])
+            finally:
+                self.vals.update(hidden)
+            if isinstance(a, list):
+                raise Unknown("limit")
+            return {**n, "a": a, "to": [f(c) for c in n["to"]]}
+        raise Unknown(t)
+
+    def determinant(self, m, f):
+        if m["t"] != "mat" or len(m["r"]) != len(m["r"][0]) or len(m["r"]) > 3:
+            raise Unknown("matrix")
+        first = m["r"][0]
+        if len(first) == 3 and first[0] == {"t": "const", "n": "i"} and [c.get("n") for c in first[1:]] == ["j", "k"]:
+            return V.cross([f(c) for c in m["r"][1]], [f(c) for c in m["r"][2]])
+        r = [[f(c) for c in q] for q in m["r"]]
+        if any(isinstance(c, list) for q in r for c in q):
+            raise V.Shape("shape")
+        if len(r) == 1:
+            return r[0][0]
+        if len(r) == 2:
+            return T.sub(T.mul(r[0][0], r[1][1]), T.mul(r[0][1], r[1][0]))
+        return V.dot(r[0], V.cross(r[1], r[2]))
+
+    def bound(self, n, f, depth):
+        x = n.get("x")
+        if n["t"] == "bar" and not x:
+            x = self.curve[0] if self.curve and self.curve[0] in T.free(n["a"]) else T.bar_var(n)
+        hidden = self.vals.pop(x, None)
+        try:
+            a = f(n["a"])
+        finally:
+            if hidden is not None:
+                self.vals[x] = hidden
+        ends = {}
+        for k in ("lo", "hi", "to"):
+            if n.get(k):
+                ends[k] = f(n[k])
+                if isinstance(ends[k], list):
+                    raise V.Shape("shape")
+        if n["t"] == "int" and not n["lo"]:
+            raise Unknown("indefinite")
+        make = lambda c: {**n, **ends, "a": c, "x": x}  # noqa: E731
+        return [make(c) for c in a] if isinstance(a, list) else make(a)
+
+    def coords(self, names):
+        return [c for c in (*COORDS, "u", "v", "w", "t") if c in names] or sorted(names)
+
+    def _variable(self, v):
+        names = V.free(v)
+        if self.curve and self.curve[0] in names:
+            return self.curve[0]
+        if len(names) == 1:
+            return next(iter(names))
+        raise Unknown("variable")
+
+    def placed(self, v, params, at, f):
+        if not at:
+            return v
+        p = f(at)
+        p = p if isinstance(p, list) else [p]
+        if len(p) != len(params):
+            if len(p) == 3 and len(params) == 2:
+                p = p[:2]  # grad f at the point of the graph
+            else:
+                raise Unknown("arguments")
+        return V.swap(v, dict(zip(params, p)))
+
+    def call(self, n, f):
+        name, at = n["n"], n["at"]
+        got = self.lookup(name)
+        if got is None:
+            if at["t"] == "vec" and name in ("s", "t", "u", "k", "m", "r", "c", "a", "b", "l"):
+                return V.scale(T.sym(name), f(at))
+            if name == "f" or name not in ("v", "a", "s") or not self.curve:
+                raise Unknown("undefined " + name)
+            v = self.frame()["r1" if name == "v" else "r2" if name == "a" else "none"] if name != "s" else None
+            if v is None:
+                raise Unknown("undefined " + name)
+            return self.placed(v, [self.curve[0]], at, f)
+        params, body = got
+        if params is None:
+            names = V.free(body)
+            params = self.funcs[self.main][0] if self.main in self.funcs and names <= set(self.funcs[self.main][0]) else self.coords(names)
+        return self.placed(body, params, at, f)
+
+    def primed(self, n, f):
+        got = self.lookup(n["n"])
+        if got is None and n["n"] in ("v",) and self.curve:
+            got = [self.curve[0]], self.frame()["r1"]
+        if got is None and n["n"] == "s" and self.curve:
+            got, k = ([self.curve[0]], self.frame()["speed"]), n["k"] - 1
+            v = V.diff(got[1], self.curve[0], k) if k else got[1]
+            return self.placed(v, got[0], n.get("at"), f)
+        if got is None:
+            raise Unknown("undefined " + n["n"])
+        params, body = got
+        params = params or [self._variable(body)]
+        if len(params) != 1:
+            raise Unknown("prime of several variables")
+        x = params[0]
+        v = body
+        for _ in range(n["k"]):
+            v = V.diff(v, x)
+            if n["x"] == "s" and x != "s":
+                v = V.over(v, self.frame()["speed"])  # with respect to arc length
+        if n["x"] not in (None, x, "s"):
+            raise Unknown("variable")
+        return self.placed(v, params, n.get("at"), f)
+
+    def partial(self, n, f):
+        if n["n"]:
+            got = self.lookup(n["n"])
+            if got is None:
+                raise Unknown("undefined " + n["n"])
+            params, v = got
+            params = params or self.coords(V.free(v))
+            if not set(n["xs"]) <= set(params):
+                raise Unknown("variable")
+        else:
+            v = f(n["a"])
+            params = self.coords(V.free(v))
+        for x in n["xs"]:
+            v = V.diff(v, x)
+        return self.placed(v, params, n.get("at"), f)
+
+    # ---- the problem -----------------------------------------------------------------------
+
+    def problem(self, s):
+        """Everything the first lines give. None when the line is not a statement of a problem."""
+        if s.get("ask"):
+            self.goal = s["ask"]
+            self.goals = s.get("asks") or [s["ask"]]
+        if not s["or"] and s.get("ask"):
+            return given("problem")
+        if s["empty"] or len(s["or"]) != 1:
+            return None
+        rels = s["or"][0]
+        self.surfaces = len([r for r in rels if r["o"] == ["="] and not any(m["t"] in ("vec", "call") for e in r["e"] for m in T.walk(e))]) > 1
+        together = self._parametric(rels)
+        if together:
+            return together
+        out = None
+        for r in rels:
+            v = self._given(r)
+            if v is None:
+                return None
+            out = v
+        return out
+
+    def _parametric(self, rels):
+        """x = cos t, y = sin t, z = t"""
+        rows = [r for r in rels if r["o"] == ["="] and r["e"][0]["t"] in ("sym", "call") and r["e"][0]["n"] in COORDS]
+        names = [r["e"][0]["n"] for r in rows]
+        if len(rows) < 2 or names != list(COORDS[: len(rows)]) or self.curve:
+            return None
+        try:
+            comps = [self.value(r["e"][1]) for r in rows]
+        except Unknown:
+            return None
+        var = V.free(comps)
+        if any(isinstance(c, list) for c in comps) or len(var) != 1 or var & set(COORDS):
+            return None
+        self.curve = (next(iter(var)), comps)
+        self.funcs["r"] = ([self.curve[0]], comps)
+        for r in rels:
+            if r not in rows and self._given(r) is None:
+                return None
+        return given("problem")
+
+    def _given(self, r):
+        e, o = r["e"], r["o"]
+        if o and is_condition(r):
+            return self._condition(r)
+        if not o:
+            self.prev = e[0]
+            return given("problem")
+        left = e[0]
+        if set(o) != {"="}:
+            return None
+        name = left.get("n") if left["t"] in ("sym", "call") else None
+        params = self._params(left)
+        if left["t"] == "vec" and all(c["t"] == "sym" for c in left["a"]) and [c["n"] for c in left["a"]] == list(COORDS[: len(left["a"])]):
+            v = self.value(e[-1])
+            if isinstance(v, list) and not V.free(v):
+                self.point = v
+                return given("problem")
+            if isinstance(v, list) and len(V.free(v)) == 1 and not self.curve:
+                self.curve = (next(iter(V.free(v))), v)
+                self.funcs["r"] = ([self.curve[0]], v)
+                return given("problem")
+            return None
+        if params is not None and name not in self.funcs and not (name in AUTO and self.curve):
+            return self._function(name, params, e)
+        if left["t"] != "sym":
+            return self._constraint(e)
+        v = self.value(e[-1])
+        if name in ("t", "t_0", "s", "theta", "u") and not isinstance(v, list) and not V.free(v) and (self.curve or name in ("t", "t_0")):
+            self.t0 = v
+            return given("problem")
+        if isinstance(v, list):
+            if not V.free(v):
+                self.vals[name] = v
+                if re.match(r"^[PQAM](_\\d)?$", name) and self.point is None:
+                    self.point = v
+                return given("problem")
+            if len(V.free(v)) == 1 and self.curve is None:
+                self.curve = (next(iter(V.free(v))), v)
+                self.funcs[name] = ([self.curve[0]], v)
+                self.funcs.setdefault("r", self.funcs[name])
+                return given("problem")
+            return None
+        names = V.free(v)
+        if name in ("z", "w") and not (self.conds and not self.main) and names and names <= {"x", "y", "z"} - {name}:
+            self.funcs[name] = (self.coords(names | {"x", "y"}), v)
+            self.main = self.main or name
+            return given("problem")
+        if name in COORDS and (names & set(COORDS) or not names) and len(e) == 2:
+            if name == "y" and names == {"x"} and not self.funcs and not self.conds and not self.surfaces:
+                self.curve = ("x", [T.sym("x"), v])  # y = x^2 as a curve
+            return self._constraint(e)
+        if name in COORDS:
+            return None
+        if names and names <= set(COORDS) and name not in self.vals:
+            self.funcs[name] = (self.coords(names), v)
+            self.main = self.main or name
+            return given("problem")
+        self.vals[name] = v
+        return given("problem")
+
+    def _params(self, left):
+        """[x, y] for f(x, y)"""
+        if left["t"] != "call":
+            return None
+        cells = left["at"]["a"] if left["at"]["t"] == "vec" else [left["at"]]
+        return [c["n"] for c in cells] if all(c["t"] == "sym" for c in cells) else None
+
+    def _function(self, name, params, e):
+        body = self.value(e[1])
+        if not V.free(body) <= set(params) | {"a", "b", "c"}:
+            return None
+        self.funcs[name] = (params, body)
+        if isinstance(body, list) and len(params) == 1 and self.curve is None:
+            self.curve = (params[0], body)
+        elif not isinstance(body, list) and len(params) > 1:
+            if len(e) == 3 and not V.free(self.value(e[2])):
+                self.conds.append((body, self.value(e[2])))  # g(x, y) = x^2 + y^2 = 1
+            else:
+                self.main = self.main or name
+        elif not isinstance(body, list) and params == ["x"] and self.curve is None:
+            self.curve = ("x", [T.sym("x"), body])
+        return given("problem")
+
+    def _constraint(self, e):
+        if len(e) != 2:
+            return None
+        a, b = self.value(e[0]), self.value(e[1])
+        if isinstance(a, list) or isinstance(b, list):
+            return None
+        names = V.free(a) | V.free(b)
+        if not names or not names <= set(COORDS) | {"a", "b", "c", "r", "h"}:
+            return None
+        self.conds.append((a, b))
+        return given("problem")
+
+    def _condition(self, r):
+        names = set().union(*(T.free(x) for x in r["e"]))
+        if len(names) != 1:
+            return None
+        x = next(iter(names))
+        ends = {}
+        for a, b, o in zip(r["e"], r["e"][1:], r["o"]):
+            if a == T.sym(x):
+                ends["lo" if o in (">", ">=") else "hi"] = b
+            elif b == T.sym(x):
+                ends["hi" if o in (">", ">=") else "lo"] = a
+        if "lo" in ends and "hi" in ends:
+            self.only = (x, ends["lo"], ends["hi"])
+        self.assume.append(r)
+        return given("problem")
+
+    # ---- comparing --------------------------------------------------------------------------
+
+    def interval(self, names):
+        if not self.only or self.only[0] not in names:
+            return None
+        lo, hi = constant_value(self.only[1]), constant_value(self.only[2])
+        if lo is None or hi is None or is_inf(lo) or is_inf(hi):
+            return None
+        q = lambda v: Fraction(int(mp.nint(v * 10 ** 6)), 10 ** 6)  # noqa: E731
+        return self.only[0], q(lo), q(hi)
+
+    def equal(self, a, b, positive=()):
+        """('same' | 'differs' | 'unknown', result, component)"""
+        if isinstance(a, list) != isinstance(b, list):
+            if isinstance(b, dict) and b["t"] == "dne":
+                raise Unknown("shape")
+            raise V.Shape("shape")
+        if isinstance(a, list):
+            if len(a) != len(b):
+                if {len(a), len(b)} == {2, 3}:
+                    a, b = V.pad(a), V.pad(b)
+                else:
+                    raise V.Shape("shape")
+            state, last = "same", None
+            for k, (p, q) in enumerate(zip(a, b)):
+                s, res, _ = self.equal(p, q, positive)
+                if s == "differs":
+                    return s, res, k
+                if s == "unknown":
+                    state, last = s, res
+            return state, last, None
+        if a == b:
+            return "same", None, None
+        only = self.interval(T.free(a) | T.free(b))
+        res = compare(a, b, [r for r in self.assume if not (only and only[0] in T.free(r["e"][0]) | T.free(r["e"][-1]))], only, positive, strict_domain=False)
+        return ("same" if res.kind == "same" else "differs" if res.kind == "differs" else "unknown"), res, None
+
+    def pair(self, raw_a, raw_b):
+        a, b = self.value(raw_a), self.value(raw_b)
+        loose = V.free(b) - V.free(a) - set(COORDS) - {self.curve[0] if self.curve else "t", "t", MULTIPLIER}
+        if any(n not in self.fresh for n in loose):
+            return unsure("new_symbol", name=sorted(loose)[0])
+        state, res, k = self.equal(a, b)
+        if state == "same":
+            return right("same", points=res.points if res else 1, notes=[])
+        if state == "unknown":
+            return unsure("rounded" if res.why == "rounded" else "unknown")
+        if any(m.get("n") in ("g", "F") and self.lookup(m["n"], own=True) is None for m in T.walk(raw_a)) and self.equal(V.neg(a), b)[0] == "same":
+            return right("same", points=5, notes=[])  # nobody said whether F is left minus right or right minus left
+        names = V.free(a) | V.free(b)
+        if not self.interval(names) and len(names) == 1 and self.equal(a, b, positive=tuple(names))[0] == "same":
+            return unsure("sign", name=next(iter(names)))  # sqrt(t^2) = t holds for t >= 0 only
+        v = wrong("differs", proof=self.proof(res, k), pair=(a, b), env=res.env)
+        kind = self.diagnose(raw_a, a, b)
+        if kind:
+            v.d["kind"] = kind
+        if k is not None:
+            v.d["component"] = k
+        fix = self.short(raw_a, a)
+        if fix is not None:
+            v.d["fix"] = fix
+        return v
+
+    def proof(self, res, k=None):
+        at = [{"name": n, "value": show(q)} for n, q in sorted(res.env.items())]
+        p = {"type": "component" if k is not None else "values", "at": at, "left": show(res.a), "right": show(res.b)}
+        if k is not None:
+            p["row"] = k + 1
+        return p
+
+    def short(self, raw, v):
+        """The right value of the side, when it is short enough to be read."""
+        parts = v if isinstance(v, list) else [v]
+        out = []
+        for c in parts:
+            s = attempt(2, _tidy_value, c)
+            if s is None:
+                return None
+            out.append(s)
+        got = V.tree(out) if isinstance(v, list) else out[0]
+        return got if sum(1 for _ in T.walk(got)) <= 60 else None
+
+    def diagnose(self, raw, a, b):
+        """The name of a well known mistake that gives exactly this result."""
+        def same_as(v):
+            try:
+                return self.equal(v, b)[0] == "same"
+            except Unknown:
+                return False
+        tests = []
+        t = raw["t"]
+        whole = raw
+        if t == "fn" and raw["n"] == "abs":
+            v = self.value(raw["a"][0])
+            if isinstance(v, list):
+                tests.append(("norm_no_root", V.square(v)))
+                tests += [("norm_component", V.norm(v[:k] + v[k + 1:])) for k in range(len(v)) if len(v) > 1]
+                tests.append(("norm_sum", T.add(*v)))
+        name = raw.get("n") if t in ("call", "sym", "prime", "partial") else None
+        at = lambda v: self.placed(v, [self.curve[0]], raw.get("at"), self.value) if raw.get("at") else v  # noqa: E731
+        if self.curve and name in ("T", "N", "B") and t != "prime" and name not in self.funcs:
+            fr = self.frame()
+            if name == "T":
+                tests.append(("not_unit", at(fr["r1"])))
+            if name == "N":
+                tests += [("not_unit", at(V.diff(fr["T"], self.curve[0]))), ("not_unit", at(fr["r2"])), ("normal_from_second", at(V.over(fr["r2"], V.norm(fr["r2"]))))]
+            if name == "B" and "cross" in fr:
+                tests += [("not_unit", at(fr["cross"])), ("cross_order", at(V.neg(fr["B"])))]
+        if self.curve and name == "kappa":
+            fr = self.frame()
+            c = V.norm(fr["cross"])
+            tests += [("curvature_power", at(T.div(c, T.pow_(fr["speed"], T.num(k))))) for k in (1, 2)] + [("curvature_power", at(c)), ("curvature_second", at(V.norm(fr["r2"])))]
+            tests.append(("curvature_speed", at(V.norm(V.diff(fr["T"], self.curve[0])))))
+        if t == "cross" and isinstance(a, list) and len(a) == 3:
+            tests += [("cross_sign", [a[0], T.neg(a[1]), a[2]]), ("cross_order", V.neg(a))]
+            p, q = self.value(raw["a"]), self.value(raw["b"])
+            if isinstance(p, list) and isinstance(q, list):
+                tests.append(("cross_products", [T.mul(c, d) for c, d in zip(V.pad(p), V.pad(q))]))
+        if t == "grad" and isinstance(a, list):
+            tests.append(("gradient_order", a[::-1]))
+        if t == "partial":
+            tests += self._partial_slips(raw)
+        if t == "ddir":
+            u, g = self.value(raw["u"]), self.value({"t": "grad", "a": raw["a"], "at": raw["at"]})
+            if isinstance(u, list):
+                tests.append(("direction_unit", V.dot(g, u)))
+        if t == "int" and self.curve:
+            pass
+        for kind, v in tests:
+            if attempt(2, same_as, v, default=False):
+                return kind
+        del whole
+        return None
+
+    def _partial_slips(self, raw):
+        """f_x with y treated as if it moved along, or the other variable's derivative."""
+        got = self.lookup(raw["n"]) if raw["n"] else None
+        if not got:
+            return []
+        params, body = got[0] or self.coords(V.free(got[1])), got[1]
+        put = lambda v: self.placed(v, params, raw.get("at"), self.value)  # noqa: E731
+        out = []
+        if len(raw["xs"]) == 1:
+            x = raw["xs"][0]
+            out += [("partial_other", put(V.diff(body, y))) for y in params if y != x]
+            out.append(("partial_constant", put(T.add(*[V.diff(body, y) for y in params]))))
+            if body["t"] == "add":
+                # a term without x kept instead of dropped
+                for c in body["a"]:
+                    if x not in T.free(c):
+                        out.append(("partial_constant", put(T.add(V.diff(body, x), c))))
+                        out += [("partial_constant", put(T.add(V.diff(body, x), V.diff(c, y)))) for y in params if y in T.free(c)]
+        elif len(set(raw["xs"])) > 1:
+            out += [("partial_mixed", put(V.diff(V.diff(body, y), y))) for y in set(raw["xs"])]
+        return out
+
+    # ---- points where the gradient condition holds ---------------------------------------------
+
+    def points(self):
+        """[(values of the letters, multiplier or None)], complete, or None when we can't find them all."""
+        if self._points == "new":
+            self._points = attempt(6, self._find_points)
+        return self._points
+
+    def _find_points(self):
+        name = self.main
+        if name is None or name not in self.funcs:
+            return None
+        params, body = self.funcs[name]
+        xs = [symbol(p) for p in params]
+        f = to_sympy(body)
+        gs = [to_sympy(a) - to_sympy(b) for a, b in self.conds]
+        lams = [sp.Symbol(f"m{k}", real=True) for k in range(len(gs))]
+        eqs = [sp.diff(f, x) - sum(m * sp.diff(g, x) for m, g in zip(lams, gs)) for x in xs] + gs
+        eqs = [sp.together(e).as_numer_denom()[0] for e in eqs]
+        if not all(e.is_polynomial(*xs, *lams) for e in eqs) or any(e.free_symbols - set(xs) - set(lams) for e in eqs):
+            return None
+        if gs and len(gs) == 1:
+            # points where the constraint itself has no direction would be extra candidates
+            flat = sp.solve([sp.diff(gs[0], x) for x in xs] + gs, xs, dict=True)
+            if flat:
+                return None
+        found = sp.solve(eqs, [*xs, *lams], dict=True)
+        out = []
+        for sol in found:
+            vals = [sol.get(x) for x in (*xs, *lams)]
+            if any(v is None or v.free_symbols for v in vals):
+                return None
+            nums = [sp.N(v, 40) for v in vals]
+            if any(abs(sp.im(v)) > sp.Float("1e-25") for v in nums):
+                continue
+            nums = [mpf(sp.Float(sp.re(v), 40)._mpf_) for v in nums]
+            env = dict(zip(params, nums))
+            if any(rel_truth(r, env)[0] is False for r in self.assume if set().union(*(T.free(e) for e in r["e"])) <= set(params)):
+                continue
+            exact = dict(zip(params, [sp.nsimplify(v) if v.is_Float else v for v in vals]))
+            out.append((env, nums[len(xs)] if len(gs) == 1 else None, exact))
+        return out
+
+    def extremal(self):
+        """critical points are what the lines are about"""
+        return self.main is not None and self.main in self.funcs and (self.goal in ("extrema", "critical") or bool(self.conds) or self.goal is None and self.curve is None)
+
+    def _env(self, p, flip):
+        env, m, _ = p
+        if m is None:
+            return dict(env)
+        try:
+            return {**env, MULTIPLIER: flip(m)}
+        except ZeroDivisionError:
+            return dict(env)
+
+    def _alternative_holds(self, alt, env):
+        out = True
+        for r in alt:
+            try:
+                sides = [self.value(e) for e in r["e"]]
+            except Unknown:
+                return None
+            if len(sides) == 1:
+                if not isinstance(sides[0], list):
+                    return None
+                sides = [[T.sym(c) for c in self.funcs[self.main][0]], sides[0]]
+                r = {"e": sides, "o": ["="]}
+            if any(isinstance(q, list) for q in sides):
+                if not all(isinstance(q, list) and len(q) == len(sides[0]) for q in sides) or set(r["o"]) != {"="}:
+                    return None
+                rows = [{"e": list(c), "o": r["o"]} for c in zip(*sides)]
+            else:
+                rows = [{"e": sides, "o": r["o"]}]
+            for q in rows:
+                got = rel_truth(q, env)[0]
+                if got is False:
+                    return False
+                if got is None:
+                    out = None
+        return out
+
+    def _holds_at(self, s, env):
+        got = [self._alternative_holds(alt, env) for alt in s["or"]]
+        return True if True in got else None if None in got else False
+
+    def by_points(self, i, s):
+        """The line must be true at every point that solves the problem."""
+        pts = self.points()
+        if not pts:
+            return unsure("unknown" if pts is None else "no_points")
+        names = set()
+        for alt in s["or"]:
+            for r in alt:
+                for e in r["e"]:
+                    names |= V.free(self.value(e))
+        params = set(self.funcs[self.main][0])
+        if names - params - {MULTIPLIER}:
+            return unsure("new_symbol", name=sorted(names - params - {MULTIPLIER})[0])
+        flips = self.flips if MULTIPLIER in names else self.flips[:1]
+        if MULTIPLIER in names and len(self.conds) != 1:
+            return unsure("unknown")
+        table = [[self._holds_at(s, self._env(p, f)) for p in pts] for f in flips]
+        if None in table[0]:
+            return unsure("unknown")
+        table = [[v is True for v in row] for row in table]  # 1/m does not exist for m = 0
+        good = [f for f, row in zip(flips, table) if all(row)]
+        extra = self._not_a_point(s, i)
+        if extra:
+            return extra
+        if good:
+            if MULTIPLIER in names:
+                self.flips = good
+            return right("at_points", points=len(pts), notes=[])
+        best = max(range(len(flips)), key=lambda k: sum(table[k]))
+        row = table[best]
+        lost = [p for p, ok in zip(pts, row) if not ok]
+        if any(row):
+            kept = [p for p, ok in zip(pts, row) if ok]
+            if self._covered(i, lost, flips[best]):
+                return right("case", points=len(kept), notes=["case"])
+            if {self._height(p) for p in lost} <= {self._height(p) for p in kept}:
+                return unsure("other_point", at=self._where(lost[0]))
+            return wrong("lost", kind="lost_point", proof={"type": "lost_point", "at": self._where(lost[0]), "value": self._height(lost[0])})
+        p = min(pts, key=lambda q: sum(len(str(v)) for v in q[2].values()))
+        return wrong("differs", proof={"type": "point_fails", "at": self._where(p), **self._sides(s, self._env(p, flips[best]))})
+
+    def _height(self, p):
+        try:
+            return show(ev(self.funcs[self.main][1], p[0]))
+        except (Unknown, Undefined):
+            return "?"
+
+    def _where(self, p):
+        return [{"name": k, "value": sp.latex(v) if len(str(v)) < 24 else show(p[0][k])} for k, v in p[2].items()]
+
+    def _sides(self, s, env):
+        """What the two sides of the first relation are worth at a point."""
+        for r in s["or"][0]:
+            for a, b in zip(r["e"], r["e"][1:]):
+                try:
+                    p, q = self.value(a), self.value(b)
+                    for x, y in zip(*(v if isinstance(v, list) else [v] for v in (p, q))):
+                        u, w = ev(x, env), ev(y, env)
+                        if same(u, w) is False:
+                            return {"left": show(u), "right": show(w)}
+                except (Unknown, Undefined):
+                    continue
+        return {}
+
+    def _covered(self, i, lost, flip):
+        """Every lost point is treated on some other line that is about single cases."""
+        pts = self.points()
+        for p in lost:
+            for k, s in enumerate(self.lines):
+                if k == i or not s or s["empty"] or k < self.hidden:
+                    continue
+                try:
+                    got = [self._holds_at(s, self._env(q, flip)) for q in pts]
+                    if got[pts.index(p)] is True and False in got:
+                        break
+                    if any(r["e"][0]["t"] == "call" and self._is_at(r["e"][0], p) for alt in s["or"] for r in alt):
+                        break  # f(2, -2) = -4
+                except Unknown:
+                    continue
+            else:
+                return False
+        return True
+
+    def _is_at(self, call, p):
+        try:
+            at = self.value(call["at"])
+            return isinstance(at, list) and all(same(ev(c, {}), p[0][n]) is True for c, n in zip(at, self.funcs[self.main][0]))
+        except (Unknown, Undefined, KeyError):
+            return False
+
+    def _full_points(self, s):
+        """[(values, alternative)] for alternatives that fix every coordinate."""
+        params = self.funcs[self.main][0]
+        out = []
+        for alt in s["or"]:
+            env = {}
+            for r in alt:
+                sides = [self.value(e) for e in r["e"]]
+                if len(sides) == 1 and isinstance(sides[0], list):
+                    env.update(zip(params, sides[0]))
+                elif len(sides) == 2 and isinstance(sides[0], list) and isinstance(sides[1], list):
+                    env.update({a["n"]: b for a, b in zip(*sides) if a["t"] == "sym"})
+                elif len(sides) == 2 and not isinstance(sides[0], list) and sides[0]["t"] == "sym":
+                    env[sides[0]["n"]] = sides[1]
+                else:
+                    env = None
+                    break
+            if env and set(params) <= set(env):
+                nums = {p: constant_value(env[p]) for p in params}
+                if all(isinstance(v, mpf) for v in nums.values()):
+                    out.append((nums, {p: env[p] for p in params}))
+        return out
+
+    def _not_a_point(self, s, i):
+        pts = self.points()
+        try:
+            full = self._full_points(s)
+        except Unknown:
+            return None
+        for nums, trees in full:
+            if any(all(same(nums[n], p[0][n]) is True for n in nums) for p in pts):
+                continue
+            at = [{"name": n, "value": show(v)} for n, v in nums.items()]
+            for a, b in self.conds:
+                u, w = ev(a, nums), ev(b, nums)
+                if same(u, w) is False:
+                    return wrong("added", kind="off_constraint", proof={"type": "off_constraint", "at": at, "left": show(u), "right": show(w)})
+            if i == self.last_line and not any(rel_truth(r, nums)[0] is False for r in self.assume):
+                g = [ev(V.diff(self.funcs[self.main][1], n), nums) for n in nums]
+                return wrong("added", proof={"type": "not_critical", "at": at, "vector": [show(c) for c in g], "constrained": bool(self.conds)})
+        return None
+
+    # ---- lines and planes --------------------------------------------------------------------------
+
+    def aim(self):
+        """(a point, a direction or a normal) that the wanted line or plane has. Raises Unknown when the problem doesn't fix it."""
+        goal = self.goal
+        if self.curve and goal in ("tangent_line", "normal_plane", "osculating_plane") or self.curve and goal == "normal_line" and len(self.curve[1]) == 2:
+            x, comps = self.curve
+            t0 = self.t0 if self.t0 is not None else self._parameter()
+            put = {x: t0}
+            fr = self.frame()
+            p = V.swap(comps, put)
+            d = V.swap(fr["cross"] if goal == "osculating_plane" else fr["r1"], put)
+            if goal == "normal_line":
+                return p, [T.neg(d[1]), d[0]], d
+            if goal == "tangent_line" and len(d) == 2:
+                return p, d, [T.neg(d[1]), d[0]]
+            return p, d, d
+        if goal in ("tangent_plane", "normal_line", "tangent_line"):
+            if self.point is None:
+                raise Unknown("point")
+            p = list(self.point)
+            if len(self.conds) == 1 and (self.main is None or len(p) == len(V.free(self.conds[0][0]) | V.free(self.conds[0][1]))):
+                g = V.sub(*self.conds[0])
+                params = list(COORDS[: len(p)])
+            elif self.main:
+                params, body = self.funcs[self.main]
+                if len(params) == 2 and goal != "tangent_line":
+                    height = V.swap(body, dict(zip(params, p[:2])))
+                    p = [*p[:2], height]
+                    g, params = T.sub(body, T.sym("z")), [*params, "z"]
+                else:
+                    g = body
+            else:
+                raise Unknown("surface")
+            n = V.swap([V.diff(g, c) for c in params], dict(zip(params, p)))
+            if goal == "tangent_line" and len(n) == 2:
+                return p, [T.neg(n[1]), n[0]], n
+            if goal == "tangent_line":
+                raise Unknown("tangent line of a surface")
+            return p, n, n
+        raise Unknown("goal")
+
+    def _parameter(self):
+        """The parameter value of the given point on the curve."""
+        if self.point is None:
+            raise Unknown("point")
+        x, comps = self.curve
+        tries = [T.num(k) for k in range(-6, 7)] + [T.num(Fraction(k, 2)) for k in (-3, -1, 1, 3)]
+        tries += [T.div(T.mul(T.num(k), {"t": "const", "n": "pi"}), T.num(m)) for m in (1, 2, 3, 4, 6) for k in range(-6, 13) if k]
+        hits = []
+        for t in tries:
+            try:
+                if all(same(ev(T.substitute(c, {x: t}), {}), ev(p, {})) is True for c, p in zip(comps, self.point)):
+                    hits.append(t)
+            except (Unknown, Undefined):
+                continue
+        lo = self.interval({x})
+        hits = [h for h in hits if not lo or to_mpf(lo[1]) - mpf("1e-5") <= ev(h, {}) <= to_mpf(lo[2]) + mpf("1e-5")]
+        if not hits:
+            raise Unknown("point")
+        return min(hits, key=lambda h: abs(ev(h, {})))
+
+    def _numbers(self, v):
+        return [ev(c, {}) for c in v]
+
+    def shape(self, s):
+        """Judges an equation of a line or a plane, or None when the statement is not one."""
+        if s["empty"] or len(s["or"]) != 1:
+            return None
+        rels = s["or"][0]
+        p, d, n = self.aim()
+        p, d, n = self._numbers(p), self._numbers(d), self._numbers(n)
+        # x, y, z are the coordinates of a point of the plane here, not the height f(x, y)
+        away = {c: self.funcs.pop(c) for c in COORDS if c in self.funcs}
+        try:
+            return self._shape(rels, p, d, n)
+        finally:
+            self.funcs.update(away)
+
+    def _shape(self, rels, p, d, n):
+        if all(same(c, mpf(0)) is True for c in n):
+            raise Unknown("no direction")
+        dim = len(p)
+        param = self._line_parts(rels, dim)
+        if param is not None:
+            if self.goal in PLANES:
+                return None
+            q, w = param
+            if all(same(c, mpf(0)) is True for c in w):
+                return None
+            if not _parallel(w, d):
+                kind = "tangent_uses_curve" if _parallel(w, p) else None
+                return wrong("direction", kind=kind or "line_direction", proof={"type": "direction", "expected": [show(c) for c in d], "vector": [show(c) for c in w], "goal": self.goal})
+            if not _parallel([a - b for a, b in zip(q, p)], d, zero=True):
+                return wrong("point", kind="line_point", proof={"type": "off_line", "expected": [show(c) for c in p], "goal": self.goal, "vector": [show(c) for c in q]})
+            return right("aim", points=2, notes=[])
+        rows = [(a, b) for r in rels if r["o"] and set(r["o"]) == {"="} for a, b in zip(r["e"], r["e"][1:])]
+        if not rows:
+            return None
+        names = list(COORDS[:dim])
+        planes = []
+        for a, b in rows:
+            a, b = self.value(a), self.value(b)
+            if isinstance(a, list) or isinstance(b, list):
+                return None
+            g = V.sub(a, b)
+            if not T.free(g) or not T.free(g) <= set(names):
+                return None
+            grad = [V.diff(g, c) for c in names]
+            # flat: the derivative does not move
+            here, there = {c: mpf("0.37") * (k + 1) for k, c in enumerate(names)}, {c: mpf("-1.9") - k for k, c in enumerate(names)}
+            try:
+                m, m2 = [ev(c, here) for c in grad], [ev(c, there) for c in grad]
+                value = ev(g, dict(zip(names, p)))
+            except (Undefined, Unknown):
+                return None
+            if any(same(u, w) is not True for u, w in zip(m, m2)) or all(same(c, mpf(0)) is True for c in m):
+                return None
+            planes.append((m, value, a, b))
+        flat = self.goal in PLANES or dim == 2
+        if flat:
+            if len(planes) != 1:
+                return None
+            m, value, a, b = planes[0]
+            if not _parallel(m, n):
+                return wrong("direction", kind=self._normal_slip(m, n), proof={"type": "normal", "expected": [show(c) for c in n], "vector": [show(c) for c in m], "goal": self.goal})
+            if same(value, mpf(0)) is not True:
+                at = dict(zip(names, p))
+                return wrong("point", kind="plane_point", proof={"type": "off_plane", "at": [{"name": c, "value": show(v)} for c, v in at.items()], "left": show(ev(a, at)), "right": show(ev(b, at)), "goal": self.goal})
+            return right("aim", points=2, notes=[])
+        # (x-1)/1 = (y-1)/2 = (z-1)/3 : every equality has to contain the whole line
+        for m, value, a, b in planes:
+            along = mp.fsum(u * w for u, w in zip(m, d))
+            if same(value, mpf(0)) is not True:
+                at = dict(zip(names, p))
+                return wrong("point", kind="line_point", proof={"type": "off_plane", "at": [{"name": c, "value": show(v)} for c, v in at.items()], "left": show(ev(a, at)), "right": show(ev(b, at)), "goal": self.goal})
+            if same(along, mpf(0)) is not True:
+                return wrong("direction", kind="line_direction", proof={"type": "direction", "expected": [show(c) for c in d], "goal": self.goal})
+        return right("aim", points=2, notes=[]) if len(planes) >= dim - 1 else unsure("half_line")
+
+    def _normal_slip(self, m, n):
+        if len(m) == 3 and _parallel([m[0], m[1], -m[2]], n):
+            return "plane_sign"
+        return "plane_normal"
+
+    def _line_parts(self, rels, dim):
+        """(point, direction) of (1, 2, 3) + s(4, 5, 6), of l(s) = ... or of x = 1 + 4s, y = ..., z = ..."""
+        v = None
+        names = [r["e"][0].get("n") if r["o"] == ["="] and r["e"][0]["t"] == "sym" else None for r in rels]
+        if len(rels) == dim and names == list(COORDS[:dim]):
+            v = [self.value(r["e"][1]) for r in rels]
+            if any(isinstance(c, list) for c in v):
+                return None
+        elif len(rels) == 1:
+            r = rels[0]
+            left = r["e"][0]
+            named = left["t"] == "vec" and all(c["t"] == "sym" for c in left["a"]) or left["t"] in ("call", "sym")
+            if r["o"] and not named:
+                return None
+            if left["t"] in ("call", "sym") and r["o"] and (left["n"] in self.funcs or left["n"] in AUTO or left["n"] in self.vals):
+                return None
+            v = self.value(r["e"][-1])
+        if not isinstance(v, list) or len(v) != dim or len(V.free(v)) != 1:
+            return None
+        s = next(iter(V.free(v)))
+        if s in COORDS:
+            return None
+        try:
+            a, b, c = ([ev(q, {s: mpf(k)}) for q in v] for k in (0, 1, 3))
+        except (Undefined, Unknown):
+            return None
+        d = [q - p for p, q in zip(a, b)]
+        if any(same(p + 3 * w, q) is not True for p, w, q in zip(a, d, c)):
+            return None
+        return a, d
+
+    # ---- arc length -----------------------------------------------------------------------------------
+
+    def arc(self):
+        if not self.curve or not self.only or self.only[0] != self.curve[0]:
+            raise Unknown("no interval")
+        x, lo, hi = self.only
+        speed = self.frame()["speed"]
+        short = attempt(1.5, _short_root, V.square(self.frame()["r1"]))
+        if short is not None and self.equal(speed, short)[0] == "same":
+            speed = short
+        return {"t": "int", "a": speed, "x": x, "lo": lo, "hi": hi}
+
+    def length(self, raw, answer):
+        """raw is claimed to be the arc length."""
+        want = self.arc()
+        got = self.value(raw)
+        if isinstance(got, list):
+            return wrong("differs", kind="length_vector", proof={"type": "length_vector"}) if T.has(raw, "int") else unsure("shape")
+        if V.free(got):
+            return unsure("unknown")
+        state, res, _ = self.equal(want, got)
+        if state == "same":
+            return right("aim", points=1, notes=[])
+        if state == "unknown":
+            return unsure("rounded" if res.why == "rounded" else "unknown")
+        x, lo, hi = self.only
+        kind = None
+        for name, body in (("length_position", V.norm(self.curve[1])), ("length_no_root", V.square(self.frame()["r1"]))):
+            if attempt(2, lambda b=body: self.equal({**want, "a": b}, got)[0] == "same", default=False):
+                kind = name
+        if raw["t"] == "int" and raw["lo"] and kind is None:
+            ends = [self.value(raw[k]) for k in ("lo", "hi")]
+            if any(self.equal(p, q)[0] == "differs" for p, q in zip(ends, (lo, hi))):
+                kind = "length_bounds"
+        return wrong("differs", kind=kind, proof={"type": "length", "left": show(res.a), "right": show(res.b)}, fix=want)
+
+    # ---- the student's model ----------------------------------------------------------------------------
+
+    def modelling(self, s):
+        """Word problems: the first equations are compared with the model we know."""
+        if s["empty"] or len(s["or"]) != 1:
+            return None
+        verdicts = []
+        for r in s["or"][0]:
+            if not r["o"] or set(r["o"]) != {"="}:
+                return None
+            left, sides = r["e"][0], r["e"]
+            name = left.get("n") if left["t"] in ("call", "sym") else None
+            body = None
+            if self.main and len(sides) == 2 and (left["t"] == "sym" and name == self.main or left["t"] == "call" and (name not in self.funcs or name == self.main) and self._params(left) == self.funcs[self.main][0]):
+                body, want = sides[1], self.funcs[self.main][1]
+                got = self.value(body)
+                if isinstance(got, list):
+                    return None
+                state, res, _ = self.equal(want, got)
+                key = "main"
+                for q in self.also if state != "same" else ():
+                    other = self.value(q["or"][0][0]["e"][-1])
+                    if self.equal(other, got)[0] == "same":
+                        state = "same"
+                        self.funcs[self.main] = (self.funcs[self.main][0], other)
+                        self._points = "new"
+            elif len(sides) == 2 and self.conds:
+                a, b = self.value(sides[0]), self.value(sides[1])
+                if isinstance(a, list) or isinstance(b, list) or not (V.free(a) | V.free(b)) <= set(COORDS) | {"r", "h"} or not V.free(a) | V.free(b):
+                    return None
+                state, res, key = "unknown", None, "conds"
+                for p, q in self.conds:
+                    if _same_equation(T.sub(a, b), T.sub(p, q)):
+                        state = "same"
+            else:
+                return None
+            if state == "same":
+                self.modelled.add(key)
+                if key == "main" and name:
+                    self.fresh.add(name)
+                    self.funcs[name] = self.funcs[self.main]
+                verdicts.append(right("model", points=1, notes=[]))
+                continue
+            trap = self.trapped(r)
+            if trap is not None:
+                verdicts.append(wrong("model", trap=trap, proof={"type": "model"}))
+            elif key == "main" and state == "differs":
+                verdicts.append(wrong("model", proof={"type": "model_function", **{k: v for k, v in self.proof(res).items() if k != "type"}}))
+            elif key == "conds":
+                return None  # not a set-up but a step; judged like any other
+            else:
+                verdicts.append(unsure("model"))
+        return _worst(verdicts)
+
+    def _known_sides(self, r):
+        """V(x, y) = xy counts as xy when V is only a name for it."""
+        e = r["e"]
+        if len(e) > 1 and (e[0]["t"] == "call" and self._params(e[0]) or e[0]["t"] == "sym" and self.lookup(e[0]["n"]) is None and e[0]["n"] not in COORDS):
+            e = e[1:]
+        return [self.value(c) for c in e]
+
+    def trapped(self, r):
+        """Which of the known wrong set-ups this line is, or None."""
+        try:
+            mine = self._known_sides(r)
+        except Unknown:
+            return None
+        for k, s in enumerate(self.traps):
+            for alt in s["or"]:
+                for q in alt:
+                    try:
+                        theirs = self._known_sides(q)
+                        if len(theirs) == 1:
+                            if any(type(m) is type(theirs[0]) and self.equal(theirs[0], m)[0] == "same" for m in mine[-2:]):
+                                return k
+                        elif not any(isinstance(v, list) for v in (*mine, *theirs)) and len(mine) >= 2 and _same_equation(T.sub(mine[0], mine[1]), T.sub(theirs[0], theirs[1])):
+                            return k
+                    except Unknown:
+                        continue
+        return None
+
+    # ---- judging -----------------------------------------------------------------------------------------
+
+    def step(self, i, s):
+        readable = [k for k, q in enumerate(self.lines) if q]
+        self.last_line = readable[-1]
+        if i < self.hidden:
+            v = self.problem(s)
+            if v is None:
+                raise Unknown("problem")
+            if self.funcs or self.curve or self.conds:
+                self.prev = None
+            return v
+        if not self.started and not self.hidden:
+            keep = i > 0 and not self._adds(s) or self._claims_known(s)
+            v = None if keep else self.problem(s)
+            if v is not None:
+                return v
+            if i == 0 and self.goal is None and not s["empty"] and s["or"] and s["or"][0][0]["o"]:
+                self.started = True
+                r = s["or"][0][0]
+                if set(r["o"]) == {"="}:
+                    self.prev = r["e"][0]
+                    return self.chain(r["e"][0], r["e"][1:])
+        self.started = True
+        if self.model and i == self.hidden:
+            for r in (r for alt in s["or"] for r in alt):
+                k = self.trapped(r)
+                if k is not None:
+                    return wrong("model", trap=k, proof={"type": "model"})
+        v = self.judge(i, s)
+        if v.status == "wrong" and self.traps and "trap" not in v.d and s["or"]:
+            for alt in s["or"]:
+                for r in alt:
+                    k = self.trapped(r)
+                    if k is not None:
+                        v.d["trap"] = k
+        return v
+
+    def _adds(self, s):
+        """A later line that still belongs to the problem: a range, a point, a constraint, the first function."""
+        if self.goal is not None or len(s["or"]) != 1:
+            return False
+        nothing = not (self.funcs or self.curve or self.conds or self.vals or self.prev)
+        for r in s["or"][0]:
+            e = r["e"]
+            if not r["o"] or nothing or is_condition(r) or s.get("ask"):
+                continue
+            left = e[0]
+            coords = left["t"] == "vec" and all(c["t"] == "sym" for c in left["a"])
+            if len(e) == 2 and (coords or left["t"] == "sym" and (left["n"] in ("t", "t_0") or re.match(r"^[PQAM](_\\d)?$", left["n"]))) and self.point is None and self.t0 is None:
+                continue
+            if left["t"] == "call" and self.lookup(left["n"]) is None and self.main and not self.conds and left["at"]["t"] == "vec":
+                continue  # g(x, y) = x^2 + y^2 = 1 under f(x, y)
+            names = set().union(*(T.free(c) for c in e))
+            if self._slope(e):
+                return False
+            plain = not any(m["t"] in ("call", "prime", "partial", "grad", "dne", "vec", "int") for c in e for m in T.walk(c))
+            if len(e) == 2 and plain and names and names <= set(COORDS) and not self.curve and len(self.conds) < 2 and (self.main and not self.conds or self.conds and not self.main):
+                continue
+            return False
+        return True
+
+    def _slope(self, e):
+        """2x - 4 = 0 is f_x = 0, not a constraint."""
+        if len(e) != 2 or self.main not in self.funcs:
+            return False
+        params, f = self.funcs[self.main]
+        try:
+            d = V.sub(self.value(e[0]), self.value(e[1]))
+            return isinstance(d, dict) and any(_same_equation(d, V.diff(f, x)) for x in params)
+        except Unknown:
+            return False
+
+    def _claims_known(self, s):
+        """The line talks about things that can be worked out already: r'(t), f_x, T(t), |v|, f(1, 2)."""
+        for alt in s["or"]:
+            for r in alt:
+                e = r["e"][0]
+                if any(m["t"] in ("prime", "partial", "grad", "ddir", "cross", "lim2") for m in T.walk(e)):
+                    return bool(self.funcs or self.curve or self.vals)
+                if e["t"] == "call" and self.lookup(e["n"]):
+                    return True
+                if e["t"] == "sym" and e["n"] in AUTO and self.curve:
+                    return True
+        return s["lead"] == "=" or s.get("label") is not None
+
+    def judge(self, i, s):
+        if s.get("label") in KINDS_OF_POINT:
+            return self.nature(s)
+        if s.get("label"):
+            self.goal = s["label"] if self.goal is None or s["label"] in LINES + PLANES else self.goal
+        if s["empty"]:
+            return unsure("unknown")
+        if self.model:
+            v = self.modelling(s)
+            if v is not None:
+                return v
+        if s.get("label") or self.goal in LINES + PLANES or any(g in LINES + PLANES for g in self.goals):
+            got = []
+            for g in [self.goal] if s.get("label") else dict.fromkeys([*self.goals, self.goal]):
+                if g not in LINES + PLANES:
+                    continue
+                self.goal = g
+                try:
+                    v = self.shape(s)
+                except Unknown:
+                    v = unsure("aim") if s.get("label") else None
+                if v is not None:
+                    got.append(v)
+            if got:
+                return next((v for v in got if v.status == "right"), None) or next((v for v in got if v.status == "unsure"), None) or got[0]
+        if (len(self.conds) > 1 or self.conds and self.main in COORDS) and (self.curve is None or self.known) and len(s["or"]) == 1:
+            v = self.components(s["or"][0])
+            if v is not None:
+                return v
+        if len(self.conds) > 1 and self.main is None and s["or"] and not s.get("label"):
+            try:
+                v = self.on_both(s)
+            except Unknown:
+                v = None
+            if v is not None:
+                return v
+        if len(s["or"]) == 1:
+            verdicts = []
+            for r in s["or"][0]:
+                verdicts.append(self.relation(i, s, r))
+            if any(v is None for v in verdicts):
+                return self.by_points(i, s) if self.extremal() else unsure("unrelated")
+            return _worst(verdicts)
+        if all(r["o"] for alt in s["or"] for r in alt) and all(not V.free(self.value(e)) - {"max", "min"} for alt in s["or"] for r in alt for e in r["e"]):
+            # f(±1, 0) = 1 : both have to be true
+            return _worst([self.relation(i, {**s, "or": [alt]}, r) or unsure("unrelated") for alt in s["or"] for r in alt])
+        return self.by_points(i, s) if self.extremal() else unsure("unrelated")
+
+    def components(self, rels):
+        """x = 1 + cos t, y = sin t : a parametrisation written one coordinate at a time."""
+        found = {}
+        for r in rels:
+            if not r["o"] or set(r["o"]) != {"="} or r["e"][0]["t"] != "sym" or r["e"][0]["n"] not in COORDS:
+                return None
+            sides = [self.value(e) for e in r["e"][1:]]
+            if any(isinstance(v, list) for v in sides):
+                return None
+            put = {**self.known, **found}
+            sides = [T.substitute(v, put) for v in sides]
+            if r["e"][0]["n"] in self.known:
+                sides = [self.known[r["e"][0]["n"]], *sides]  # said again in another form
+            if len(V.free(sides[-1]) - set(COORDS)) != 1 or V.free(sides[-1]) & set(COORDS):
+                return None
+            found[r["e"][0]["n"]] = sides[-1]
+            for p, q in zip(sides, sides[1:]):
+                if not V.free(p) & set(COORDS):
+                    state, res, _ = self.equal(p, q)
+                    if state != "same":
+                        return wrong("differs", proof=self.proof(res)) if state == "differs" else unsure("unknown")
+        put = {**self.known, **found}
+        names = [c for c in COORDS if c in put]
+        heights = [(T.sym(c), self.funcs[c][1]) for c in COORDS if c in self.funcs]
+        for a, b in self.conds + heights:
+            if V.free(a) | V.free(b) <= set(put):
+                state, res, _ = self.equal(T.substitute(a, put), T.substitute(b, put))
+                if state == "unknown":
+                    return unsure("unknown")
+                if state == "differs":
+                    x, t = next(iter(res.env.items()))
+                    return wrong("off_surface", kind="off_surface", proof={"type": "off_surface", "at": [{"name": x, "value": show(t)}], "vector": [show(ev(put[c], {x: to_mpf(t)})) for c in names], "left": show(res.a), "right": show(res.b), "rel": {"e": [a, b], "o": ["="]}})
+        self.known = put
+        if len(names) == 3 and self.curve is None:
+            self.curve = (next(iter(V.free([put[c] for c in names]))), [put[c] for c in names])
+            self.funcs["r"] = ([self.curve[0]], self.curve[1])
+        return right("on_surface", points=5, notes=[])
+
+    def relation(self, i, s, r):
+        """A verdict, or None when the relation is an equation about the wanted points."""
+        e, o = r["e"], r["o"]
+        if o and is_condition(r):
+            return self.compared(i, s, r)
+        if o and set(o) != {"="}:
+            return self.compared(i, s, r)
+        if self.path and e[0]["t"] == "lim" and s["lead"] != "=":
+            v = self.along_path(e[0], self.plane_limit)
+            self.prev = e[0]
+            return v if v.status != "right" or len(e) == 1 else self.chain(e[0], e[1:])
+        if s["lead"] == "=":
+            if self.prev is None:
+                return unsure("unrelated")
+            if self.plane_limit is not None and e[0]["t"] == "dne":
+                return self.pair(self.plane_limit, e[0])  # after the paths: the double limit itself
+            return self.chain(self.prev, e)
+        if not o:
+            return self.expression(i, e[0])
+        left = e[0]
+        name = left.get("n") if left["t"] in ("sym", "call") else None
+        if name in ("max", "min") and left["t"] == "sym":
+            return self.extreme(name, e)
+        if left["t"] == "vec" and [c.get("n") for c in left["a"]] == list(COORDS[: len(left["a"])]):
+            return None if self.extremal() else self.new_curve(e) or unsure("unrelated")
+        if self.prev is not None and self.prev["t"] == "lim2" or self.path:
+            limit2 = self.plane_limit or self.prev
+            if left["t"] == "sym" and name in limit2["xs"] and len(e) == 2 and len(limit2["xs"]) == 2:
+                other = next(x for x in limit2["xs"] if x != name)
+                body = self.value(e[1])
+                if not isinstance(body, list) and name not in T.free(body) and constant_value(T.substitute(T.sub(body, limit2["to"][limit2["xs"].index(name)]), {other: limit2["to"][limit2["xs"].index(other)], **{q: ONE for q in T.free(body) - {other}}})) == 0:
+                    self.path, self.plane_limit = (other, name, body), limit2
+                    self.fresh |= T.free(body) - {other}
+                    return given("path")
+        if self._is_new(left, name):
+            return self.definition(i, left, name, e)
+        if name in ("v", "a") and self.lookup(name) is None and self.curve and left["t"] == "call":
+            v = self.value(e[1])
+            if not isinstance(v, list):
+                left = T.fn("abs", {**left})
+                return self.chain(left, e[1:]) if name == "v" else unsure("new_symbol", name=name)
+        # a chain f_x = 2x + y = 0 : claims first, then an equation
+        good = None
+        for k, (a, b) in enumerate(zip(e, e[1:])):
+            v = self.claim(a, b)
+            if v is None:
+                if good is not None and k:
+                    tail = {**s, "or": [[{"e": [a, b], "o": ["="]}]]}
+                    return self.by_points(i, tail) if self.extremal() else unsure("equation")
+                return None
+            v.d["segment"] = k
+            if v.status != "right":
+                return v
+            good = v
+        self.prev = e[-1]
+        return good
+
+    def compared(self, i, s, r):
+        """D = 4 > 0: the equalities as usual, the sign by its value."""
+        e, o = r["e"], r["o"]
+        if all(q in ("=", "<", ">", "<=", ">=", "!=") for q in o) and not is_condition(r):
+            cut = next(k for k, q in enumerate(o) if q != "=")
+            if cut:
+                v = self.relation(i, {**s, "or": [[{"e": e[: cut + 1], "o": o[:cut]}]]}, {"e": e[: cut + 1], "o": o[:cut]})
+                if v is None or v.status not in ("right", "given"):
+                    return v or unsure("mixed")
+            r = {"e": e[cut:], "o": o[cut:]}
+        sides = [self.value(c) for c in r["e"]]
+        if any(isinstance(c, list) for c in sides):
+            return unsure("shape_vector")
+        if set().union(*(V.free(c) for c in sides)):
+            return given("assumption") if is_condition(r) and len(e) == len(r["e"]) else unsure("mixed")
+        ok, why = rel_truth({"e": sides, "o": r["o"]}, {})
+        if ok is None:
+            return unsure("unknown")
+        if ok:
+            return right("same", points=1, notes=[])
+        return wrong("differs", proof={"type": "sign", "left": show(why[1]), "right": show(why[2])} if why[0] == "values" else None)
+
+    def claim(self, raw_a, raw_b):
+        """right, wrong or unsure for a = b as a statement, or None when it is an equation to be solved."""
+        a, b = self.value(raw_a), self.value(raw_b)
+        names = V.free(a) | V.free(b)
+        if MULTIPLIER in names and self.lookup(MULTIPLIER) is None:
+            return None
+        v = self.pair(raw_a, raw_b)
+        if v.status != "wrong" or not names:
+            return v
+        known = lambda n: any(m["t"] in ("prime", "partial", "grad", "ddir", "call", "cross", "diff") or m["t"] == "sym" and self.lookup(m["n"]) for m in T.walk(n))  # noqa: E731
+        settled = not V.free(b)
+        if self.extremal() and names <= set(self.funcs[self.main][0]):
+            zero = isinstance(b, dict) and T.rational(b) == 0 or isinstance(b, list) and all(T.rational(c) == 0 for c in b)
+            if not known(raw_a) or settled and (zero or not self.conds) or known(raw_a) and known(raw_b):
+                return None
+            return v
+        if not known(raw_a):
+            return unsure("unrelated")
+        if settled and not isinstance(b, list) and V.free(a) and self._asked_later(names):
+            return unsure("equation")
+        return v
+
+    def _asked_later(self, names):
+        """t = pi/2 further down: the line before was an equation for t."""
+        for s in self.lines:
+            if s:
+                for alt in s["or"]:
+                    for r in alt:
+                        if r["o"] == ["="] and r["e"][0]["t"] == "sym" and r["e"][0]["n"] in names and not T.free(r["e"][1]):
+                            return True
+        return False
+
+    def chain(self, start, segments):
+        a, last = start, None
+        for k, b in enumerate(segments):
+            v = self.pair(a, b)
+            v.d["segment"] = k
+            if v.status != "right":
+                return v
+            a, last = b, v
+        self.prev = segments[-1] if segments else start
+        return last or given("definition")
+
+    def expression(self, i, e):
+        if self.extremal() and e["t"] == "vec":
+            return None
+        if self.goal == "length" or T.has(e, "int") and self.only and self.curve:
+            try:
+                v = self.length(e, False)
+                if v.status == "right" or T.has(e, "int") and v.status == "wrong" and self.goal == "length":
+                    self.prev = e
+                    return v
+            except Unknown:
+                pass
+        old, self.prev = self.prev, e
+        if e["t"] == "lim" and self.path:
+            return self.along_path(e, self.plane_limit)
+        try:
+            if old is not None and self.pair(old, e).status == "right":
+                return right("same", points=1, notes=[])
+        except Unknown:
+            pass
+        return given("expression")
+
+    def _is_new(self, left, name):
+        if name is None or self.lookup(name, own=True) is not None or name in (MULTIPLIER, *COORDS, "t"):
+            return False
+        if left["t"] == "call":
+            if self._params(left) is None:
+                return False
+            return not (self.curve and name in ("v", "a") and self._params(left) == [self.curve[0]])
+        return not (self.extremal() and name in self.funcs[self.main][0])
+
+    def definition(self, i, left, name, e):
+        body = self.value(e[1])
+        params = self._params(left)
+        if name in ("L", "s", "l", "S", "ell") and not isinstance(body, list) and left["t"] == "sym" and self.curve and self.only and (self.goal in ("length", None)):
+            v = self.length(e[1], True)
+            if v.status != "right":
+                return v
+            self.vals[name] = body
+            return self._rest(e, v)
+        if name == "n" and self.goal in PLANES and isinstance(body, list) and not V.free(body):
+            _, _, n = self.aim()
+            if not _parallel(self._numbers(body), self._numbers(n)):
+                kind = self._normal_slip(self._numbers(body), self._numbers(n))
+                return wrong("direction", kind=kind, proof={"type": "normal", "expected": [show(c) for c in self._numbers(n)], "vector": [show(c) for c in self._numbers(body)], "goal": self.goal})
+            self.vals[name] = body
+            return self._rest(e, right("aim", points=1, notes=[]))
+        if isinstance(body, list) and self.curve is None and self.conds and len(V.free(body)) == 1 and not V.free(body) & set(COORDS):
+            return self.new_curve(e)
+        if name in ("L", "F", "Lambda") and params and MULTIPLIER in params and self.extremal():
+            return self.lagrangian(name, params, body)
+        if params:
+            if not V.free(body) <= set(params) | self.fresh:
+                return unsure("new_symbol")
+            self.funcs[name] = (params, body)
+        else:
+            self.vals[name] = body
+        self.fresh.add(name)
+        return self._rest(e, given("definition"))
+
+    def _rest(self, e, v):
+        self.prev = e[-1]
+        if len(e) == 2:
+            return v
+        out = self.chain(e[1], e[2:])
+        out.d["segment"] = out.d.get("segment", 0) + 1
+        return out
+
+    def new_curve(self, e):
+        """A parametrisation of the curve in which the given surfaces meet."""
+        v = self.value(e[-1])
+        if not self.conds or not isinstance(v, list) or len(V.free(v)) != 1 or self.curve:
+            return None
+        x = next(iter(V.free(v)))
+        put = dict(zip(COORDS, v))
+        heights = [(T.sym(c), self.funcs[c][1]) for c in COORDS if c in self.funcs]
+        for a, b in self.conds + heights:
+            if not V.free(a) | V.free(b) <= set(COORDS[: len(v)]):
+                return unsure("unknown")
+            state, res, _ = self.equal(V.swap(a, put), V.swap(b, put))
+            if state == "unknown":
+                return unsure("unknown")
+            if state == "differs":
+                t = res.env.get(x, Fraction(0))
+                at = [show(ev(c, {x: to_mpf(t)})) for c in v]
+                return wrong("off_surface", kind="off_surface", proof={"type": "off_surface", "at": [{"name": x, "value": show(t)}], "vector": at, "left": show(res.a), "right": show(res.b), "rel": {"e": [a, b], "o": ["="]}})
+        self.curve = (x, v)
+        self.funcs["r"] = ([x], v)
+        return right("on_surface", points=5, notes=[])
+
+    def meeting(self):
+        """Some points where the given surfaces meet, found numerically."""
+        names = sorted(set().union(*(V.free(a) | V.free(b) for a, b in self.conds)), key=COORDS.index)
+        names = list(COORDS) if len(self.conds) > 1 or "z" in names else names
+        eqs = [V.sub(a, b) for a, b in self.conds]
+        k, out = len(eqs), []
+        if k >= len(names):
+            return out
+        for free in ([names[0]], [names[1]], [names[-1]]):
+            solve = [n for n in names if n not in free][:k]
+            fixed = [n for n in names if n not in solve]
+            for start in (mpf("0.4"), mpf("-0.7"), mpf("1.1"), mpf("-1.3")):
+                env = {n: start + mpf(j) / 5 for j, n in enumerate(fixed)}
+                for guess in (mpf("0.9"), mpf("-0.9"), mpf("2.3")):
+                    try:
+                        got = mp.findroot(lambda *v: [ev(e, {**env, **dict(zip(solve, v))}) for e in eqs], [guess + mpf(j) / 7 for j in range(k)], tol=mpf(10) ** -30, maxsteps=30)
+                        out.append({**env, **dict(zip(solve, list(got) if isinstance(got, mp.matrix) else [got]))})
+                    except (ValueError, ZeroDivisionError, Undefined, Unknown, TypeError):
+                        continue
+        return out
+
+    def on_both(self, s):
+        """An equation in x, y, z that follows from the given ones, such as x^2 + y^2 = 3 from a sphere and z = 1."""
+        if len(s["or"]) != 1:
+            return None
+        for r in s["or"][0]:
+            if set(r["o"]) != {"="}:
+                return None
+            for e in r["e"]:
+                v = self.value(e)
+                if isinstance(v, list) or not V.free(v) <= set(COORDS):
+                    return None
+            if not any(V.free(self.value(e)) for e in r["e"]):
+                return None
+        if self.curve and len(self.curve[1]) == 3:
+            pts = []
+            for q in ("0.3", "-0.8", "1.7", "2.9", "-2.2", "4.1", "0.9"):
+                try:
+                    pts.append(dict(zip(COORDS, [ev(c, {self.curve[0]: mpf(q)}) for c in self.curve[1]])))
+                except (Undefined, Unknown):
+                    continue
+        else:
+            pts = attempt(4, self.meeting) or []
+        if len(pts) < 5:
+            return unsure("unknown")
+        bad = []
+        for p in pts:
+            for r in s["or"][0]:
+                vals = [ev(self.value(e), p) for e in r["e"]]
+                gap = max(abs(a - b) for a, b in zip(vals, vals[1:]))
+                if gap > mpf(10) ** -12:
+                    bad.append((p, vals))
+                    break
+        if not bad:
+            return right("on_surface", points=len(pts), notes=[])
+        if len(bad) < len(pts):
+            return unsure("case")
+        p, vals = min(bad, key=lambda q: sum(len(show(v)) for v in q[0].values()))
+        return wrong("differs", proof={"type": "point_fails", "at": [{"name": n, "value": show(p[n])} for n in sorted(p)], "left": show(vals[0]), "right": show(vals[-1])})
+
+    def lagrangian(self, name, params, body):
+        """L = f - m(g - c), with either sign"""
+        f = self.funcs[self.main][1]
+        rest = T.sub(body, f)
+        if len(self.conds) != 1:
+            return unsure("unknown")
+        g = V.sub(*self.conds[0])
+        for sign, flip in ((T.neg, 0), (lambda q: q, 1)):
+            if self.equal(rest, sign(T.mul(T.sym(MULTIPLIER), g)))[0] == "same":
+                self.funcs[name] = (params, body)
+                self.flips = [self.flips[flip]] if len(self.flips) == 4 else self.flips
+                return right("lagrangian", points=5, notes=[])
+        return unsure("lagrangian")
+
+    def along_path(self, e, old):
+        x, y, body = self.path
+        want = {"t": "lim", "a": T.substitute(old["a"], {y: body}), "x": x, "to": old["to"][old["xs"].index(x)], "dir": 0}
+        state, res, _ = self.equal(self.value(want), self.value(e))
+        if state == "same":
+            return right("path", points=1, notes=[])
+        return wrong("differs", proof=self.proof(res), kind="path_wrong") if state == "differs" and e["x"] == x else unsure("unknown")
+
+    # ---- largest and smallest values --------------------------------------------------------------------------
+
+    def extreme(self, name, e):
+        if not self.extremal():
+            return unsure("new_symbol", name=name)
+        pts = self.points()
+        got = constant_value(self.value(e[-1]))
+        if got is None or not isinstance(got, mpf):
+            return unsure("unknown")
+        for a, b in zip(e[1:], e[2:]):
+            v = self.pair(a, b)
+            if v.status != "right":
+                return v
+        if not pts or not self.conds:
+            return unsure("no_points")
+        heights = [(ev(self.funcs[self.main][1], p[0]), p) for p in pts]
+        want, where = (max if name == "max" else min)(heights, key=lambda q: q[0])
+        if not (self.hidden or self._closed() or self._bowl(name)):
+            return unsure("open_set")  # does a largest value exist at all? the problem has to say so
+        if same(got, want) is True:
+            return right("extreme", points=len(pts), notes=[])
+        if same(got, want) is None:
+            return unsure("unknown")
+        return wrong("extreme", kind="extreme_swapped" if any(same(got, h) is True for h, _ in heights) else None, proof={"type": "extreme", "at": self._where(where), "value": show(want), "right": show(got), "a": name})
+
+    def _closed(self):
+        """One quadratic constraint that is an ellipse or a sphere: the largest and smallest values exist."""
+        if len(self.conds) != 1:
+            return False
+        g = V.sub(*self.conds[0])
+        params = self.funcs[self.main][0]
+        try:
+            h = [[ev(V.diff(V.diff(g, a), b), {p: mpf("0.7") for p in params}) for b in params] for a in params]
+            h2 = [[ev(V.diff(V.diff(g, a), b), {p: mpf("-1.3") for p in params}) for b in params] for a in params]
+        except (Unknown, Undefined):
+            return False
+        if any(same(p, q) is not True for r, w in zip(h, h2) for p, q in zip(r, w)):
+            return False
+        minors = [mp.det(mp.matrix([row[:k] for row in h[:k]])) for k in range(1, len(h) + 1)]
+        return all(m > 0 for m in minors) or all((m > 0) == (k % 2 == 0) and m != 0 for k, m in enumerate(minors, 1))
+
+    def _bowl(self, name):
+        """A quadratic function that opens upwards, on a line or a plane, has a smallest value."""
+        if len(self.conds) != 1:
+            return False
+        params, f = self.funcs[self.main]
+        try:
+            flat = all(not T.free(V.diff(V.sub(*self.conds[0]), p)) for p in params)
+            h = [[V.diff(V.diff(f, a), b) for b in params] for a in params]
+            if not flat or any(T.free(c) for r in h for c in r):
+                return False
+            m = mp.matrix([[ev(c, {}) for c in r] for r in h]) * (1 if name == "min" else -1)
+            return all(mp.det(m[:k, :k]) > 0 for k in range(1, len(params) + 1))
+        except (Unknown, Undefined):
+            return False
+
+    def nature(self, s):
+        """(0, 0) is a saddle point, by the second derivatives."""
+        if self.main is None or self.conds or len(self.funcs[self.main][0]) != 2:
+            return unsure("unknown")
+        params, f = self.funcs[self.main]
+        for k, alt in enumerate(s["or"]):
+            label = (s.get("labels") or [s["label"]] * len(s["or"]))[k]
+            for r in alt:
+                p = self.value(r["e"][-1])
+                if not isinstance(p, list) or len(p) < 2 or V.free(p):
+                    return unsure("unknown")
+                env = dict(zip(params, self._numbers(p)))
+                at = [{"name": k, "value": show(v)} for k, v in env.items()]
+                g = [ev(V.diff(f, x), env) for x in params]
+                if any(same(c, mpf(0)) is False for c in g):
+                    return wrong("nature", kind="not_critical", proof={"type": "not_critical", "at": at, "vector": [show(c) for c in g], "constrained": False})
+                a, b, c = (ev(V.diff(V.diff(f, x), y), env) for x, y in ((params[0], params[0]), (params[0], params[1]), (params[1], params[1])))
+                d = a * c - b * b
+                if same(d, mpf(0)) is not False:
+                    return unsure("second_test")
+                true = "saddle" if d < 0 else "local_min" if a > 0 else "local_max"
+                if true != label:
+                    return wrong("nature", kind="second_derivative", proof={"type": "nature", "at": at, "value": show(d), "left": show(a), "a": true})
+        return right("nature", points=1, notes=[])
+
+
+def _parallel(a, b, zero=False):
+    """a = k b for a number k that is not zero (or any k)."""
+    if all(same(c, mpf(0)) is True for c in a):
+        return zero
+    if all(same(c, mpf(0)) is True for c in b):
+        return False
+    return all(same(a[i] * b[j], a[j] * b[i]) is True for i in range(len(a)) for j in range(i))
+
+
+def _same_equation(f, g):
+    """f = 0 and g = 0 say the same because f / g is a constant."""
+    names = sorted(T.free(f) | T.free(g))
+    if T.free(f) != T.free(g):
+        return False
+    ratio = None
+    for k in range(6):
+        env = {n: mpf("0.37") + mpf("0.61") * ((k + 1) * (j + 2) % 7) + mpf(k) / 9 for j, n in enumerate(names)}
+        try:
+            p, q = ev(f, env), ev(g, env)
+        except (Unknown, Undefined):
+            return False
+        if same(q, mpf(0)) is not False or same(p, mpf(0)) is not False:
+            return False
+        if ratio is not None and same(p / q, ratio) is not True:
+            return False
+        ratio = p / q
+    return True
+
+
+def _tidy_value(n):
+    """A short exact form, through SymPy, for showing the right answer."""
+    from .symbolic import from_sympy
+    v = to_sympy(n)
+    if v.has(sp.Integral, sp.Limit):
+        return None
+    w = sp.trigsimp(sp.simplify(v))
+    return T.tidy(from_sympy(w if sp.count_ops(w) <= sp.count_ops(v) else v))
+
+
+def _short_root(n):
+    """sqrt(9 sin^2 t + 9 cos^2 t + 16) as 5, for integrals that then come out exactly."""
+    from .symbolic import from_sympy
+    v = sp.expand(to_sympy(n))
+    w = v if v.is_number else sp.factor(sp.expand(v.rewrite(sp.cos).subs({}) if not v.has(sp.sin) else sp.trigsimp(v)))
+    return T.tidy(from_sympy(sp.sqrt(w)))
+
+
+def _worst(verdicts):
+    order = {"wrong": 0, "unsure": 1, "right": 2, "given": 3}
+    return min(verdicts, key=lambda v: order[v.status])
+
+
+def run(lines, hidden=0, model=False, traps=(), also=(), stop=True, seconds=STEP_SECONDS):
+    old = mp.dps
+    mp.dps = DPS
+    clear_cache()
+    try:
+        c = Space(lines, hidden, model, traps, also)
+        out = []
+        for i, s in enumerate(lines):
+            if s is None:
+                out.append(unsure("unread"))
+                continue
+            try:
+                with limit(seconds):
+                    v = c.step(i, s)
+            except TimeUp:
+                v = unsure("time")
+            except V.Shape:
+                v = unsure("shape_vector")
+            except Unknown as u:
+                v = unsure("new_symbol" if "undefined" in str(u) else "unknown")
+            except Undefined:
+                v = unsure("unknown")
+            except (RecursionError, MemoryError, OverflowError):
+                v = unsure("too_big")
+            except Exception as e:  # a bug of ours must never look like a mistake of the student
+                v = unsure("internal", error=type(e).__name__ + ": " + str(e)[:80])
+            if v.status == "unsure":
+                c.prev = None if s["lead"] != "=" else c.prev
+            out.append(v)
+            if v.status == "wrong" and stop:
+                break
+        return out, c
+    finally:
+        mp.dps = old
+
+
+__all__ = ["run", "limit_in_plane", "CONV"]
 `, "symbolic.py": `"""Between our trees and SymPy. Trees are built into SymPy objects node by node; no text is ever parsed."""
 
 from __future__ import annotations
@@ -5757,8 +9151,14 @@ def fn(name, *a):
 
 def children(n):
     t = n["t"]
-    if t in ("add", "mul", "fn", "set"):
+    if t in ("add", "mul", "fn", "set", "vec", "g"):
         return n["a"]
+    if t in ("partial", "grad", "ddir"):
+        return [c for c in (n.get("u"), n["a"], n["at"]) if c]
+    if t == "lim2":
+        return [n["a"], *n["to"]]
+    if t == "cross":
+        return [n["a"], n["b"]]
     if t in ("neg", "diff"):
         return [n["a"]]
     if t in ("div", "pow"):
@@ -5781,8 +9181,14 @@ def children(n):
 def rebuild(n, f):
     """Copy of n with f applied to every child."""
     t = n["t"]
-    if t in ("add", "mul", "fn", "set"):
+    if t in ("add", "mul", "fn", "set", "vec", "g"):
         return {**n, "a": [f(c) for c in n["a"]]}
+    if t in ("partial", "grad", "ddir"):
+        return {**n, **{k: f(n[k]) for k in ("u", "a", "at") if n.get(k)}}
+    if t == "lim2":
+        return {**n, "a": f(n["a"]), "to": [f(c) for c in n["to"]]}
+    if t == "cross":
+        return {**n, "a": f(n["a"]), "b": f(n["b"])}
     if t in ("neg", "diff"):
         return {**n, "a": f(n["a"])}
     if t in ("div", "pow"):
@@ -5821,6 +9227,8 @@ def free(n, bound=frozenset()):
         return free(n["a"], bound) | ({n["x"]} - bound)
     if t == "lim":
         return free(n["a"], bound | {n["x"]}) | free(n["to"], bound)
+    if t == "lim2":
+        return free(n["a"], bound | set(n["xs"])).union(*(free(c, bound) for c in n["to"]))
     if t == "sum":
         return free(n["a"], bound | {n["x"]}) | free(n["lo"], bound) | free(n["hi"], bound)
     if t == "bar":
@@ -5849,6 +9257,9 @@ def substitute(n, table):
     t = n["t"]
     if t == "sym":
         return table.get(n["n"], n)
+    if t == "lim2":
+        inner = {k: v for k, v in table.items() if k not in n["xs"]}
+        return {**n, "a": substitute(n["a"], inner), "to": [substitute(c, table) for c in n["to"]]}
     x = None
     if t in ("lim", "sum") or (t == "int" and n["lo"]):
         x = n["x"]
@@ -5888,13 +9299,24 @@ def validate(n, depth=0, counter=None):
         return
     if t in ("dne", "conv"):
         return
-    if t in ("add", "mul", "fn", "set"):
+    if t in ("add", "mul", "fn", "set", "vec"):
         if not isinstance(n.get("a"), list) or not n["a"]:
             raise BadTree("arguments")
         if t == "fn" and (n.get("n") not in FUNCTIONS or len(n["a"]) > 2):
             raise BadTree("function")
-    elif t in ("neg", "div", "pow"):
+    elif t in ("neg", "div", "pow", "cross"):
         pass
+    elif t in ("partial", "grad", "ddir"):
+        if t == "partial" and (not (n["n"] is None or _name(n["n"])) or not (n["n"] or n["a"]) or not 0 < len(n["xs"]) <= 4 or not all(_name(x) for x in n["xs"])):
+            raise BadTree("partial")
+        if t != "partial" and not isinstance(n["a"], dict):
+            raise BadTree("arguments")
+    elif t == "g":
+        if not isinstance(n.get("k"), str) or not isinstance(n.get("a"), list) or not (n.get("v") is None or isinstance(n["v"], str) and len(n["v"]) <= 24):
+            raise BadTree("group")
+    elif t == "lim2":
+        if len(n["xs"]) != len(n["to"]) or not all(_name(x) for x in n["xs"]) or not isinstance(n["a"], dict):
+            raise BadTree("limit")
     elif t == "diff":
         if not (n["x"] is None or _name(n["x"])) or n["k"] not in (1, 2, 3, 4):
             raise BadTree("diff")
@@ -5979,6 +9401,120 @@ def tidy(n):
             out = div(a, b)
         return neg(out) if sign else out
     return n
+`, "vectors.py": `"""Vectors as Python lists of ordinary trees. Everything is worked out component by component,
+so the comparison and the calculus of the usual checker do the rest."""
+
+from __future__ import annotations
+
+from . import tree as T
+from .calculus import derivative
+from .evaluate import Unknown
+
+TWO = T.num(2)
+
+
+class Shape(Unknown):
+    """A vector where a number belongs, or two vectors of different length."""
+
+
+def clean(n):
+    return T.tidy(n)
+
+
+def add(a, b):
+    if isinstance(a, list) != isinstance(b, list) or isinstance(a, list) and len(a) != len(b):
+        raise Shape("shape")
+    return [T.add(p, q) for p, q in zip(a, b)] if isinstance(a, list) else T.add(a, b)
+
+
+def scale(k, v):
+    return [T.mul(k, c) for c in v] if isinstance(v, list) else T.mul(k, v)
+
+
+def neg(v):
+    return [T.neg(c) for c in v] if isinstance(v, list) else T.neg(v)
+
+
+def sub(a, b):
+    return add(a, neg(b))
+
+
+def dot(a, b):
+    if len(a) != len(b):
+        raise Shape("shape")
+    return T.add(*[T.mul(p, q) for p, q in zip(a, b)])
+
+
+def times(a, b):
+    if isinstance(a, list) and isinstance(b, list):
+        return dot(a, b)
+    return scale(b, a) if isinstance(a, list) else scale(a, b)
+
+
+def pad(v):
+    return v + [T.num(0)] if len(v) == 2 else v
+
+
+def cross(a, b):
+    if not isinstance(a, list) and not isinstance(b, list):
+        return T.mul(a, b)
+    if not isinstance(a, list) or not isinstance(b, list):
+        return times(a, b)
+    a, b = pad(a), pad(b)
+    if len(a) != 3 or len(b) != 3:
+        raise Shape("shape")
+    return [T.sub(T.mul(a[i], b[j]), T.mul(a[j], b[i])) for i, j in ((1, 2), (2, 0), (0, 1))]
+
+
+def square(v):
+    return T.add(*[T.pow_(c, TWO) for c in v])
+
+
+def norm(v):
+    return T.fn("sqrt", square(v))
+
+
+def over(v, k):
+    return [T.div(c, k) for c in v] if isinstance(v, list) else T.div(v, k)
+
+
+def diff(v, x, k=1):
+    if isinstance(v, list):
+        return [clean(derivative(c, x, k)) for c in v]
+    return clean(derivative(v, x, k))
+
+
+def swap(v, table):
+    return [T.substitute(c, table) for c in v] if isinstance(v, list) else T.substitute(v, table)
+
+
+def free(v):
+    return set().union(*(T.free(c) for c in v)) if isinstance(v, list) else T.free(v)
+
+
+def tree(v):
+    return {"t": "vec", "a": v} if isinstance(v, list) else v
+
+
+def frame(comps, x):
+    """r', |r'|, T, N, B, curvature, torsion and the two parts of the acceleration of a curve."""
+    r1, r2 = diff(comps, x), diff(comps, x, 2)
+    out = {"r1": r1, "r2": r2, "speed": norm(r1)}
+    c = [clean(q) for q in cross(r1, r2)] if len(comps) in (2, 3) else None
+    s2 = square(r1)
+    out["T"] = over(r1, out["speed"])
+    # the part of r'' at a right angle to r', whatever the dimension
+    inward = [T.sub(T.mul(b, s2), T.mul(a, dot(r1, r2))) for a, b in zip(r1, r2)]
+    out["N"] = over(inward, norm(inward))
+    out["a_T"] = T.div(dot(r1, r2), out["speed"])
+    if c is not None:
+        out["B"] = over(c, norm(c))
+        out["kappa"] = T.div(norm(c), T.pow_(out["speed"], T.num(3)))
+        out["a_N"] = T.div(norm(c), out["speed"])
+        out["cross"] = c
+        if len(comps) == 3:
+            out["tau"] = T.div(dot(c, diff(comps, x, 3)), square(c))
+    return out
 ` };
 
 // <define:PINNED>
@@ -5991,12 +9527,565 @@ import { homedir, tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
+// lib/math/ast.ts
+var ParseError = class extends Error {
+  code;
+  pos;
+  detail;
+  constructor(code, pos, detail = "") {
+    super(code), this.code = code, this.pos = pos, this.detail = detail;
+  }
+}, LIMITS = {
+  lineLength: 400,
+  lines: 30,
+  tokens: 320,
+  depth: 28,
+  nodes: 420,
+  digits: 15,
+  exponent: 100,
+  degree: 120,
+  matrix: 6
+};
+
+// lib/math/group.ts
+var g = (k, a = [], v) => v === void 0 ? { t: "g", k, a } : { t: "g", k, a, v }, FUNCTIONS = {
+  ord: "ord",
+  o: "ord",
+  mertebe: "ord",
+  order: "ord",
+  phi: "phi",
+  varphi: "phi",
+  ebob: "gcd",
+  obeb: "gcd",
+  gcd: "gcd",
+  ekok: "lcm",
+  okek: "lcm",
+  lcm: "lcm",
+  sgn: "sgn",
+  sign: "sgn",
+  isaret: "sgn",
+  ker: "ker",
+  cek: "ker",
+  im: "im",
+  gör: "im",
+  gor: "im"
+}, LATEX = {
+  langle: "⟨",
+  rangle: "⟩",
+  lbrace: "{",
+  rbrace: "}",
+  "{": "{",
+  "}": "}",
+  cdot: "·",
+  times: "×",
+  circ: "∘",
+  ast: "·",
+  cong: "≅",
+  ncong: "≇",
+  simeq: "≅",
+  equiv: "≡",
+  triangleleft: "⊲",
+  trianglelefteq: "⊲",
+  unlhd: "⊲",
+  lhd: "⊲",
+  le: "≤",
+  leq: "≤",
+  in: "∈",
+  notin: "∉",
+  subset: "⊂",
+  subseteq: "⊂",
+  ne: "≠",
+  neq: "≠",
+  to: "→",
+  rightarrow: "→",
+  longrightarrow: "→",
+  mapsto: "→",
+  mid: "|",
+  vert: "|",
+  lvert: "|",
+  rvert: "|",
+  colon: ":",
+  varepsilon: "ε",
+  epsilon: "ε",
+  Rightarrow: "⇒",
+  implies: "⇒",
+  Leftrightarrow: "⇒",
+  oplus: "×",
+  lbrack: "[",
+  rbrack: "]",
+  lparen: "(",
+  rparen: ")",
+  div: "/",
+  exponentialE: "e",
+  imaginaryI: "i",
+  infty: "∞"
+}, GREEK = ["alpha", "beta", "gamma", "sigma", "tau", "rho", "pi", "theta", "lambda", "mu", "psi"], GREEK_SIGN = { α: "alpha", β: "beta", γ: "gamma", σ: "sigma", τ: "tau", ρ: "rho", π: "pi", θ: "theta", λ: "lambda", μ: "mu", ψ: "psi" }, SUB = "₀₁₂₃₄₅₆₇₈₉", SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+function plain(raw) {
+  let s = raw.replace(/\\[,;:!]/g, " ").replace(/\\(?:left|right|mleft|mright|big|Big|bigl|bigr|displaystyle|limits|quad|qquad|enspace|thinspace)(?![a-zA-Z])/g, " ");
+  for (let k = 0; k < 2; k++) s = s.replace(/\\(?:mathbb|mathbf|mathrm|operatorname|overline|bar|widetilde|mathcal|boldsymbol)\s*\*?\s*\{([^{}]*)\}/g, " $1 ").replace(/\\(?:mathbb|overline|bar)\s*([A-Za-z0-9])/g, " $1 ").replace(/\\text(?:rm|bf|it)?\s*\{([^{}]*)\}/g, " $1 ");
+  s = s.replace(/\\pmod\s*\{([^{}]*)\}/g, " (mod $1)").replace(/\\pmod\s*(\d+)/g, " (mod $1)").replace(/\\bmod|\\mod/g, " mod ");
+  for (let k = 0; k < 4; k++) s = s.replace(/\\[dt]?frac\s*(\{(?:[^{}]|\{[^{}]*\})*\})\s*(\{(?:[^{}]|\{[^{}]*\})*\})/g, "{$1/$2}").replace(/\\[dt]?frac\s*(\d)\s*(\d)/g, "{$1/$2}");
+  return s = s.replace(/\\begin\s*\{[pb]matrix\}([\s\S]*?)\\end\s*\{[pb]matrix\}/g, (_, m) => `⟦${m.replace(/&/g, " ").replace(/\\\\/g, ";")}⟧`), s = s.replace(/\\([{}])/g, (_, c) => c === "{" ? "❴" : "❵"), s = s.replace(/\\([A-Za-z]+)/g, (all, name) => name === "lbrace" ? "❴" : name === "rbrace" ? "❵" : name in LATEX ? ` ${LATEX[name]} ` : ` ${name} `), s = s.replace(/ℤ/g, "Z").replace(/[−–]/g, "-").replace(/[⋅∙*•]/g, "·").replace(/[⊴◁]/g, "⊲").replace(/⊆/g, "⊂").replace(/[〈⟪]/g, "⟨").replace(/[〉⟫]/g, "⟩").replace(/->/g, "→").replace(/=>/g, "⇒").replace(/!=/g, "≠").replace(/<=/g, "≤").replace(/~=/g, "≅").replace(/φ|ϕ|varphi/g, " phi ").replace(/[ₙ]/g, "_n").replace(/\*(?=\s*$)/, "·"), s = s.replace(/[₀-₉]+/g, (r) => "_" + [...r].map((c) => SUB.indexOf(c)).join("")).replace(/(⁻?)([⁰¹²³⁴-⁹]+)/g, (_, m, r) => `^{${m ? "-" : ""}${[...r].map((c) => SUP.indexOf(c)).join("")}}`), s.replace(/[αβγστρπθλμψ]/g, (c) => ` ${GREEK_SIGN[c]} `);
+}
+function tokens(src) {
+  let out = [], i = 0, s = !1, push = (k, v, n) => {
+    out.push({ k, v, p: i, s }), s = !1, i += n;
+  };
+  for (; i < src.length; ) {
+    if (out.length > LIMITS.tokens) throw new ParseError("too_long", i);
+    let c = src[i];
+    if (/[\s$]/.test(c)) {
+      s = !0, i++;
+      continue;
+    }
+    let n = /^\d+/.exec(src.slice(i));
+    if (n) {
+      if (n[0].length > LIMITS.digits) throw new ParseError("bad_number", i, n[0].slice(0, 20));
+      push("num", n[0], n[0].length);
+      continue;
+    }
+    let w = new RegExp("^\\p{L}+", "u").exec(src.slice(i));
+    if (w) {
+      let v = w[0];
+      if (v.toLowerCase() in FUNCTIONS && !(v.length === 1 && !/^\s*[({]/.test(src.slice(i + 1)))) push("word", FUNCTIONS[v.toLowerCase()], v.length);
+      else if (v === "mod" || GREEK.includes(v)) push(v === "mod" ? "word" : "id", v, v.length);
+      else if (/^[A-Za-zε]+$/.test(v) && v.length <= 4)
+        for (let q of v) push("id", q === "ε" ? "e" : q, 1);
+      else throw new ParseError("unknown_word", i, v);
+      continue;
+    }
+    if ("+-·×∘/^_=≠≅≇≡⊲≤∈∉⊂→⇒()[]{}❴❵⟨⟩<>⟦⟧|,;:'".includes(c)) {
+      push("op", c, 1);
+      continue;
+    }
+    throw new ParseError("unknown_symbol", i, c);
+  }
+  return out;
+}
+var Parser = class {
+  toks;
+  i = 0;
+  depth = 0;
+  bars = 0;
+  end;
+  /** typed by hand: { } are the brackets of a set; in LaTeX they only group */
+  typed;
+  constructor(toks, end, typed2) {
+    this.toks = toks, this.end = end, this.typed = typed2;
+  }
+  get tok() {
+    return this.toks[this.i];
+  }
+  is(v, off = 0) {
+    let t = this.toks[this.i + off];
+    return t !== void 0 && t.k !== "num" && t.v === v;
+  }
+  pos() {
+    return this.tok?.p ?? this.end;
+  }
+  take() {
+    return this.toks[this.i++];
+  }
+  expect(v) {
+    if (!this.is(v)) throw new ParseError(this.tok ? "unexpected" : "unclosed", this.pos(), this.tok?.v ?? v);
+    this.i++;
+  }
+  expr() {
+    if (++this.depth > LIMITS.depth) throw new ParseError("too_deep", this.pos());
+    let parts = [], neg = !1;
+    this.is("-") && (this.take(), neg = !0);
+    let first = this.term();
+    for (parts.push(neg ? { t: "neg", a: first } : first); this.is("+") || this.is("-"); ) {
+      let op = this.take().v, t = this.term();
+      parts.push(op === "-" ? { t: "neg", a: t } : t);
+    }
+    this.depth--;
+    let out = parts.length === 1 ? parts[0] : { t: "add", a: parts };
+    return this.is("mod") && (this.take(), out = g("mod", [out, this.factor()])), out;
+  }
+  starts() {
+    let t = this.tok;
+    return t ? t.k === "num" || t.k === "id" ? !0 : t.k === "word" ? t.v !== "mod" : "([❴⟨<⟦".includes(t.v) || t.v === "|" && this.bars === 0 : !1;
+  }
+  term() {
+    let left = this.factor();
+    for (; ; )
+      if (this.is("·") || this.is("∘"))
+        this.take(), left = product(left, this.factor());
+      else if (this.is("×"))
+        this.take(), left = g("times", left.t === "g" && left.k === "times" ? [...left.a, this.factor()] : [left, this.factor()]);
+      else if (this.is("/"))
+        this.take(), left = { t: "div", a: left, b: this.factor() };
+      else if (this.starts() && !(this.tok.k === "num" && this.toks[this.i - 1].k === "num")) left = product(left, this.factor());
+      else break;
+    return left;
+  }
+  factor() {
+    let base = this.atom();
+    for (; this.is("^"); ) {
+      if (this.take(), this.is("·") || this.is("×")) {
+        this.take(), base = g("units", [base]);
+        continue;
+      }
+      if (this.is("{") && (this.is("·", 1) || this.is("×", 1)) && this.is("}", 2)) {
+        this.i += 3, base = g("units", [base]);
+        continue;
+      }
+      let e;
+      if (this.is("{") || this.is("(")) {
+        let close = this.take().v === "{" ? "}" : ")";
+        e = this.expr(), this.expect(close);
+      } else {
+        let neg = this.is("-");
+        neg && this.take(), e = this.atom(), neg && (e = { t: "neg", a: e });
+      }
+      base = { t: "pow", a: base, b: e };
+    }
+    return base;
+  }
+  list(close) {
+    let out = [];
+    for (; !this.is(close); ) {
+      if (out.push(this.expr()), this.is(",") || this.is(";")) this.take();
+      else if (!this.is(close)) throw new ParseError(this.tok ? "unexpected" : "unclosed", this.pos(), this.tok?.v ?? close);
+      if (out.length > 60) throw new ParseError("too_big", this.pos(), "{");
+    }
+    return this.take(), out;
+  }
+  index() {
+    if (!this.is("_")) return null;
+    if (this.take(), this.is("{")) {
+      this.take();
+      let e = this.expr();
+      return this.expect("}"), e;
+    }
+    let t = this.take();
+    if (!t || t.k !== "num" && t.k !== "id") throw new ParseError("unexpected", t?.p ?? this.end, t?.v ?? "_");
+    return t.k === "num" ? { t: "num", v: String(Number(t.v)) } : { t: "sym", n: t.v };
+  }
+  atom() {
+    let t = this.tok;
+    if (!t) throw new ParseError("missing_operand", this.end);
+    if (t.k === "num")
+      return this.take(), { t: "num", v: String(Number(t.v)) };
+    if (t.k === "word") {
+      if (t.v === "mod") throw new ParseError("missing_operand", t.p, "mod");
+      this.take();
+      let k = t.v;
+      if (k === "phi" && !this.is("(") && !this.is("{")) return { t: "sym", n: "phi" };
+      if (k === "ker" || k === "im") {
+        let open = this.is("(");
+        open && this.take();
+        let f = this.atom();
+        return open && this.expect(")"), g(k, [f]);
+      }
+      if (this.is("(") || this.is("{")) {
+        let close = this.take().v === "(" ? ")" : "}";
+        return g(k, this.list(close));
+      }
+      return g(k, [this.factor()]);
+    }
+    if (t.k === "id") {
+      if (this.take(), "ZSADCUQ".includes(t.v)) {
+        let n2 = this.index();
+        if (n2) return g("group", [n2], t.v);
+        if (t.v === "U" && this.is("(")) {
+          this.take();
+          let e = this.expr();
+          return this.expect(")"), g("group", [e], "U");
+        }
+        if (t.v === "Z" && this.is("/")) {
+          let save = this.i;
+          if (this.take(), this.tok?.k === "num") {
+            let m = this.take();
+            if (this.is("Z"))
+              return this.take(), g("group", [{ t: "num", v: m.v }], "Z");
+          }
+          this.i = save;
+        }
+        if (t.v === "Z") return g("group", [], "Z");
+      }
+      let sub = this.index(), n = t.v + (sub ? "_" + (sub.t === "num" ? sub.v : sub.t === "sym" ? sub.n : "0") : "");
+      if (/^(?:[fgh]|phi|psi|theta|pi)$/.test(t.v) && this.is("(")) {
+        this.take();
+        let at2 = this.list(")");
+        return { t: "call", n, at: at2.length === 1 ? at2[0] : g("paren", at2, ",") };
+      }
+      return { t: "sym", n };
+    }
+    if (this.take(), t.v === "{") {
+      let e = this.list("}");
+      return this.typed || e.length !== 1 ? g("set", e) : g("round", e);
+    }
+    if (t.v === "❴") return g("set", this.list("❵"));
+    if (t.v === "⟨") return g("gen", this.list("⟩"));
+    if (t.v === "<") return g("gen", this.list(">"));
+    if (t.v === "|") {
+      this.bars++;
+      let e = this.expr();
+      return this.expect("|"), this.bars--, g("size", [e]);
+    }
+    if (t.v === "[") {
+      let a = this.expr();
+      this.expect(":");
+      let b = this.expr();
+      return this.expect("]"), g("index", [a, b]);
+    }
+    if (t.v === "⟦") {
+      let rows = [], width = 0;
+      for (; !this.is("⟧"); ) {
+        let n = this.take();
+        if (!n) throw new ParseError("unclosed", this.end, "]");
+        if (n.k === "num") rows.push({ t: "num", v: n.v });
+        else if (n.v === ";" && !width) width = rows.length;
+        else throw new ParseError("bad_matrix", n.p, n.v);
+      }
+      if (this.take(), !width || rows.length !== 2 * width) throw new ParseError("bad_matrix", t.p);
+      return g("tworow", rows);
+    }
+    if (t.v === "(") {
+      let j = this.i, nums = [], commas = !1;
+      for (; this.toks[j] && (this.toks[j].k === "num" || this.toks[j].v === ","); )
+        this.toks[j].k === "num" ? nums.push({ t: "num", v: String(Number(this.toks[j].v)) }) : commas = !0, j++;
+      if (nums.length && this.toks[j]?.k === "op" && this.toks[j].v === ")" && (nums.length === 1 || !commas || j - this.i === 2 * nums.length - 1))
+        return this.i = j + 1, g("paren", nums, commas ? "," : " ");
+      let e = this.list(")");
+      return e.length === 1 ? g("round", e) : g("paren", e, ",");
+    }
+    throw new ParseError("missing_operand", t.p, t.v);
+  }
+};
+function product(a, b) {
+  return { t: "mul", a: a.t === "mul" ? [...a.a, b] : [a, b] };
+}
+function strip(n) {
+  let f = strip;
+  switch (n.t) {
+    case "g":
+      return n.k === "round" ? f(n.a[0]) : { ...n, a: n.a.map(f) };
+    case "add":
+    case "mul":
+      return { ...n, a: n.a.map(f) };
+    case "neg":
+      return { ...n, a: f(n.a) };
+    case "div":
+    case "pow":
+      return { ...n, a: f(n.a), b: f(n.b) };
+    case "call":
+      return { ...n, at: f(n.at) };
+    default:
+      return n;
+  }
+}
+var typed = !0, parse = (text) => {
+  let toks = tokens(text);
+  if (!toks.length) throw new ParseError("missing_operand", 0);
+  let p = new Parser(toks, text.length, typed), e = p.expr();
+  if (p.tok) throw new ParseError("unexpected", p.pos(), p.tok.v);
+  return strip(e);
+}, claim = (v, a) => ({ e: [g("claim", a, v)], o: [] });
+function split(s, seps) {
+  let out = [], d = 0, from = 0, bar = 0;
+  for (let i = 0; i < s.length; i++) {
+    let c = s[i];
+    "([{❴⟨⟦".includes(c) || c === "<" && /^<[^=<>]*>/.test(s.slice(i)) ? d++ : ")]}❵⟩⟧".includes(c) || c === ">" && d > 0 ? d-- : c === "|" ? bar ^= 1 : d === 0 && seps.includes(c) && !(c === ":" && bar) && (out.push({ part: s.slice(from, i), sep: c }), from = i + 1);
+  }
+  return out.push({ part: s.slice(from), sep: "" }), out;
+}
+var WORDS = [
+  ["isomorphism", /(?:bir\s+)?izomorfizma(?:dır|dir)?|(?:is\s+)?an?\s+isomorphism/iu],
+  ["hom", /(?:bir\s+)?(?:grup\s+)?homomorfizma(?:sı)?(?:dır|dir)?|(?:is\s+)?a\s+homomorphism/iu],
+  ["injective", /(?:bire\s*bir|1-1)(?:dir)?|(?:is\s+)?injective|(?:is\s+)?one-to-one/iu],
+  ["surjective", /örten(?:dir)?|(?:is\s+)?surjective|(?:is\s+)?onto/iu],
+  ["cyclic", /devirli(?:dir)?(?:\s+(?:grup|bir\s+grup)(?:tur)?)?|devirsel(?:dir)?|(?:is\s+)?cyclic/iu],
+  ["abelian", /değişmeli(?:dir)?(?:\s+grup(?:tur)?)?|abel(?:yen|ian)?(?:dir)?|(?:is\s+)?abelian/iu],
+  ["normal", /normal(?:dir)?(?:\s+alt\s*grup(?:tur|udur)?)?|(?:is\s+)?(?:a\s+)?normal(?:\s+subgroup)?/iu],
+  ["subgroup", /(?:bir\s+)?alt\s*grup(?:tur|udur|u)?|(?:is\s+)?a\s+subgroup/iu],
+  ["even", /çift(?:tir)?(?:\s+permütasyon(?:dur)?)?|(?:is\s+)?(?:an\s+)?even(?:\s+permutation)?/iu],
+  ["odd", /tek(?:tir)?(?:\s+permütasyon(?:dur)?)?|(?:is\s+)?(?:an\s+)?odd(?:\s+permutation)?/iu]
+], LISTS = [
+  ["generators", /(?:üreteçler(?:i)?|üreticiler(?:i)?|generators)/iu],
+  ["subgroups", /(?:alt\s*gruplar(?:ı)?|subgroups)/iu],
+  ["cosets", /(?:(?:sol\s+|sağ\s+)?(?:kosetler(?:i)?|kalan\s+sınıflar(?:ı)?|yan\s+kümeler(?:i)?)|cosets)/iu],
+  ["order_elements", /(?:elemanlar(?:ı)?|elements)/iu]
+], NONE = "(?:\\s+değil(?:dir)?)", FILLER = /^(?:o\s+halde|buradan|yani|demek\s+ki|sonuç(?:\s+olarak)?|dolayısıyla|so|then|hence|thus|therefore)\s*[:,]?\s+/iu, LEFT_TO_RIGHT = /[,;]?\s*\(?\s*(?:(soldan\s+sağa|left\s+to\s+right)|(sağdan\s+sola|right\s+to\s+left))\s*\)?\s*$/iu;
+function relations(text) {
+  let out = [];
+  for (let { part } of split(text, ",;⇒")) {
+    let s = part.trim();
+    if (!s) throw new ParseError("missing_operand", 0);
+    let map = /^([fgh]|phi|psi|theta|pi|\s*(?:phi|psi|theta|pi)\s*)\s*:\s*(.+?)\s*→\s*(.+)$/u.exec(s);
+    if (map) {
+      out.push({ e: [g("map", [parse(map[2]), parse(map[3])], map[1].trim())], o: [] });
+      continue;
+    }
+    /^(?:[fgh]|phi|psi)\s*\(/.test(s) && !s.includes("≡") && (s = s.replace(/\(\s*mod\s*([^()]+)\)/, " mod $1"));
+    let cong = /^(.*[≡=].*?)\s*(?:\(\s*mod\s*([^()]+)\)|(?<=≡.*)mod\s*(\S+))\s*$/u.exec(s);
+    if (cong) {
+      let sides = cong[1].split(/[≡=]/).map((q) => parse(q));
+      out.push(claim("cong", [...sides, parse(cong[2] ?? cong[3])]));
+      continue;
+    }
+    let done = !1;
+    for (let [name, re] of WORDS) {
+      let m = new RegExp(`^(.+?)\\s+(?:${re.source})(${NONE})?$`, "iu").exec(s), no = /\s+(?:is\s+)?not\s+(?:a\s+|an\s+)?/iu.exec(s);
+      if (!m) continue;
+      s = m[1].replace(/\s+(?:is\s+)?not$/iu, "").replace(new RegExp("['’]\\p{L}+$", "u"), "");
+      let twice = /^(.+?),?\s+(?:de|da|in|içinde)\s+/iu.exec(s);
+      out.push(claim((m[2] || no ? "not_" : "") + name, [parse(twice ? s.slice(twice[0].length) : s)])), done = !0;
+      break;
+    }
+    if (done) continue;
+    let negated = new RegExp(`${NONE}$`, "iu").exec(s);
+    negated && (s = s.slice(0, negated.index));
+    for (let [sign, name] of [["≇", "not_iso"], ["≅", "iso"], ["⊲", "normal"], ["≤", "subgroup"], ["∈", "in"], ["∉", "not_in"], ["⊂", "subset"]]) {
+      let sides = split(s, sign);
+      if (sides.length === 2) {
+        out.push(claim(negated ? `not_${name}`.replace("not_not_", "") : name, sides.map((q) => parse(q.part)))), done = !0;
+        break;
+      }
+      if (sides.length > 2) {
+        for (let k = 0; k + 1 < sides.length; k++) out.push(claim(name, [parse(sides[k].part), parse(sides[k + 1].part)]));
+        done = !0;
+        break;
+      }
+    }
+    if (done) continue;
+    let e = [], o = [];
+    for (let q of split(s, "=≠≡"))
+      e.push(parse(q.part)), q.sep && o.push(q.sep === "≠" ? "!=" : "=");
+    if (e.length > 10) throw new ParseError("too_big", 0, "=");
+    out.push({ e, o });
+  }
+  return out;
+}
+var withLetter = (n) => n.t === "sym" ? "xyz".includes(n.n) : n.t === "add" || n.t === "mul" ? n.a.some(withLetter) && !n.a.some((c) => c.t === "g") : n.t === "neg" && withLetter(n.a);
+function groupStatement(raw) {
+  typed = !/\\(?!text|to\b)[a-zA-Z{]/.test(raw);
+  let text = plain(raw.replace(/\/\/.*$/, "")).replace(FILLER, "").replace(/[.;]\s*$/, "").replace(/\s+(?:olsun|dir|dır|bulunur|olur)\s*$/iu, "").trim();
+  if (text.length > LIMITS.lineLength) throw new ParseError("too_long", LIMITS.lineLength);
+  let way = LEFT_TO_RIGHT.exec(text);
+  way && (text = text.slice(0, way.index));
+  let s = { lead: null, or: [], empty: !1, ops: [] };
+  if (/^=/.test(text) && (s.lead = "=", text = text.slice(1).trim()), /^⇒/.test(text) && (text = text.slice(1).trim()), /^(?:çözüm\s+yok(?:tur)?|no\s+solutions?)$/iu.test(text)) return { ...s, empty: !0 };
+  if (!text && !way) throw new ParseError("empty", 0);
+  let some = /^(?:mertebesi\s+(\d+)\s+olan\s+elemanlar(?:ı)?|(\d+)\s*\.?\s*mertebeden\s+elemanlar(?:ı)?|elements\s+of\s+order\s+(\d+))\s*[:=]\s*(.+)$/iu.exec(text);
+  if (some) {
+    let items = split(some[4].replace(/^❴(.*)❵$/u, "$1"), ",;").map((q) => parse(q.part));
+    return s.or = [[claim("order_elements", [{ t: "num", v: some[1] ?? some[2] ?? some[3] }, ...items])]], s;
+  }
+  for (let [name, re] of LISTS) {
+    let m = new RegExp(`^(?:(.+?)(?:['’]?\\p{L}{0,4})?\\s+)??(?:${re.source})\\s*[:=]\\s*(.+)$`, "iu").exec(text);
+    if (m) {
+      let items = split(m[2].replace(/^❴(.*)❵$/u, "$1"), ",;").map((q) => parse(q.part));
+      return s.or = [[claim(name, [m[1] ? parse(m[1]) : g("none"), ...items])]], s;
+    }
+  }
+  let rels = text.split(/\s+(?:veya|or|ya\s+da)\s+/iu).map((q) => relations(q));
+  if (rels.length === 1 && rels[0].length > 1 && rels[0][0].o.length === 1 && rels[0][0].o[0] === "=" && withLetter(rels[0][0].e[0])) {
+    let x = rels[0][0].e[0], value = (r) => r.o.length === 1 && JSON.stringify(r.e[0]) === JSON.stringify(x);
+    rels[0].slice(1).every((r) => r.o.length === 0 && r.e[0].t !== "g" || value(r)) && (rels = rels[0].map((r) => [value(r) ? r : { e: [x, r.e[0]], o: ["="] }]));
+  }
+  return s.or = rels, way && (s.or[0] = [...s.or[0] ?? [], claim(way[1] ? "left_to_right" : "right_to_left", [])]), s;
+}
+var SIGNS = [
+  /(?:\bZ|ℤ|\\mathbb\s*\{?\s*Z\s*\}?|\bS|\bA|\bD|\bU|\bQ|\bC)\s*(?:_\s*\{?\s*\d|[₀-₉])/u,
+  /\bU\s*\(\s*\d+\s*\)/,
+  /\b(?:ord|ebob|obeb|ekok|sgn|ker)\b|\\ker|\bmertebe/iu,
+  /(?:φ|ϕ|\\varphi|\\phi|\bphi)\s*(?:\\left)?\s*\(\s*\d/,
+  /⟨|\\langle/,
+  /\|\s*[GHKN]\s*\|/,
+  /\[\s*[A-Z][^\]]*:\s*(?:[A-Z⟨<]|\\langle)/,
+  /\((?:\d\s+)+\d\)/,
+  /\bmod\s*\d|\\pmod/,
+  /≅|\\cong|⊲|\\triangleleft|\\trianglelefteq/,
+  /homomorfizma|izomorfizma|devirli|alt\s*grup|homomorphism|cyclic|subgroup/iu
+], aboutGroups = (lines) => lines.some((l) => SIGNS.some((re) => re.test(l))), CLAIM = {
+  isomorphism: ["izomorfizma", "is an isomorphism"],
+  hom: ["homomorfizma", "is a homomorphism"],
+  injective: ["birebir", "is injective"],
+  surjective: ["örten", "is surjective"],
+  cyclic: ["devirli", "is cyclic"],
+  abelian: ["değişmeli", "is abelian"],
+  normal: ["normal", "is normal"],
+  subgroup: ["alt grup", "is a subgroup"],
+  even: ["çift", "is even"],
+  odd: ["tek", "is odd"]
+}, LIST = { generators: ["üreteçler", "generators"], subgroups: ["alt gruplar", "subgroups"], cosets: ["kosetler", "cosets"], order_elements: ["elemanlar", "elements"] }, GROUP_WORDS = { en: !1 };
+function groupLatex(n, f, tight2) {
+  let w = GROUP_WORDS.en ? 1 : 0, all = n.a.map(f), list = all.join(",\\; ");
+  switch (n.k) {
+    case "group":
+      return n.v === "U" ? `U(${all[0]})` : n.v === "Z" ? all.length ? `\\mathbb{Z}_{${all[0]}}` : "\\mathbb{Z}" : `${n.v}_{${all[0]}}`;
+    case "units":
+      return `${tight2(n.a[0])}^{\\times}`;
+    case "gen":
+      return `\\langle ${list}\\rangle `;
+    case "set":
+      return `\\{${list}\\}`;
+    case "paren":
+      return `\\left(${n.v === "," ? list : all.join("\\;\\, ")}\\right)`;
+    case "round":
+      return `\\left(${list}\\right)`;
+    case "tworow": {
+      let k = all.length / 2;
+      return `\\begin{pmatrix}${all.slice(0, k).join(" & ")} \\\\ ${all.slice(k).join(" & ")}\\end{pmatrix}`;
+    }
+    case "ord":
+      return `\\operatorname{ord}\\left(${list}\\right)`;
+    case "phi":
+      return `\\varphi\\left(${list}\\right)`;
+    case "gcd":
+      return `\\operatorname{${w ? "gcd" : "ebob"}}\\left(${list}\\right)`;
+    case "lcm":
+      return `\\operatorname{${w ? "lcm" : "ekok"}}\\left(${list}\\right)`;
+    case "sgn":
+      return `\\operatorname{sgn}\\left(${list}\\right)`;
+    case "ker":
+      return `\\ker ${all[0]}`;
+    case "im":
+      return `\\operatorname{im} ${all[0]}`;
+    case "size":
+      return `\\left|${all[0]}\\right|`;
+    case "index":
+      return `[${all[0]}:${all[1]}]`;
+    case "times":
+      return n.a.map(tight2).join(" \\times ");
+    case "mod":
+      return `${all[0]} \\bmod ${tight2(n.a[1])}`;
+    case "map":
+      return `${["f", "g", "h"].includes(n.v) ? n.v : `\\${n.v}`}: ${all[0]} \\to ${all[1]}`;
+    case "none":
+      return "";
+    case "claim": {
+      let no = n.v.startsWith("not_"), v = n.v.replace(/^not_/, "");
+      return v === "left_to_right" || v === "right_to_left" ? `\\text{${{ left_to_right: ["soldan sağa", "left to right"], right_to_left: ["sağdan sola", "right to left"] }[v][w]}}` : v === "cong" ? `${all.slice(0, -1).join(" \\equiv ")} \\pmod{${all[all.length - 1]}}` : v === "order_elements" ? w ? `\\text{elements of order }${all[0]}\\text{: }${all.slice(1).join(",\\; ")}` : `${all[0]}\\text{. mertebeden elemanlar: }${all.slice(1).join(",\\; ")}` : v in LIST ? `${n.a[0].t === "g" && n.a[0].k === "none" ? "" : `${all[0]}\\;`}\\text{${LIST[v][w]}: }${all.slice(1).join(",\\; ")}` : n.a.length === 2 ? `${all[0]} ${{ iso: no ? "\\ncong" : "\\cong", normal: "\\trianglelefteq", subgroup: "\\le", in: no ? "\\notin" : "\\in", subset: "\\subseteq" }[v]} ${all[1]}` : `${all[0]}\\text{ ${w && no ? CLAIM[v][1].replace("is ", "is not ") : CLAIM[v][w]}${!w && no ? " değil" : ""}}`;
+    }
+  }
+}
+
 // lib/math/latex.ts
-var GREEK = /* @__PURE__ */ new Set(["alpha", "beta", "gamma", "theta", "lambda", "omega", "phi", "Delta"]), REL = { "=": "=", "!=": "\\neq", "<": "<", ">": ">", "<=": "\\le", ">=": "\\ge" };
+var GREEK2 = /* @__PURE__ */ new Set(["alpha", "beta", "gamma", "theta", "lambda", "omega", "phi", "Delta", "kappa", "tau", "sigma", "rho"]), REL = { "=": "=", "!=": "\\neq", "<": "<", ">": ">", "<=": "\\le", ">=": "\\ge" };
 function symbol(n) {
-  let [head, ...rest] = n.split("_"), h = GREEK.has(head) ? "\\" + head : head;
+  let [head, ...rest] = n.split("_");
+  if (n === "max" || n === "min") return `\\text{${n}}`;
+  let h = GREEK2.has(head) ? "\\" + head : head;
   return rest.length ? `${h}_{${rest.join(",")}}` : h;
 }
+var LABEL_WORDS = {
+  tangent_line: ["teğet doğru", "tangent line"],
+  normal_line: ["normal doğru", "normal line"],
+  tangent_plane: ["teğet düzlem", "tangent plane"],
+  normal_plane: ["normal düzlem", "normal plane"],
+  osculating_plane: ["oskülatör düzlem", "osculating plane"],
+  extrema: ["en büyük ve en küçük", "max and min"],
+  critical: ["kritik noktalar", "critical points"],
+  length: ["yay uzunluğu", "arc length"],
+  intersection: ["arakesit eğrisi", "curve of intersection"],
+  saddle: ["eyer noktası", "saddle point"],
+  local_min: ["yerel minimum", "local minimum"],
+  local_max: ["yerel maksimum", "local maximum"]
+};
 function level(n) {
   switch (n.t) {
     case "add":
@@ -6009,7 +10098,12 @@ function level(n) {
     case "lim":
     case "sum":
     case "diff":
+    case "lim2":
       return 2;
+    case "cross":
+      return 1.5;
+    case "g":
+      return n.k === "times" ? 2 : n.k === "mod" ? 1 : 5;
     case "div":
       return 4;
     case "pow":
@@ -6042,6 +10136,7 @@ function print(n) {
     case "pm":
       return (n.a ? toLatex(n.a) : "") + (n.s > 0 ? "\\pm " : "\\mp ") + at(n.b, 2);
     case "mul": {
+      if (n.dot) return n.a.map((c) => level(c) < 2 || c.t === "int" || c.t === "lim" ? wrap(toLatex(c)) : toLatex(c)).join(" \\cdot ");
       let out = "";
       return n.a.forEach((c, i) => {
         let last = i === n.a.length - 1, s = level(c) < 2 || !last && (c.t === "int" || c.t === "lim") || i > 0 && c.t === "neg" ? wrap(toLatex(c)) : toLatex(c);
@@ -6068,7 +10163,7 @@ function print(n) {
       return `${symbol(n.n)}${"'".repeat(n.k)}${a}`;
     }
     case "call":
-      return `${symbol(n.n)}${wrap(toLatex(n.at))}`;
+      return `${symbol(n.n)}${n.at.t === "vec" ? toLatex(n.at) : wrap(toLatex(n.at))}`;
     case "dvar":
       return `d${symbol(n.n)}`;
     case "int": {
@@ -6085,6 +10180,22 @@ function print(n) {
       return `\\{${n.a.map(toLatex).join(", ")}\\}`;
     case "sum":
       return `\\sum_{${symbol(n.x)}=${toLatex(n.lo)}}^{${toLatex(n.hi)}} ${at(n.a, 2)}`;
+    case "g":
+      return groupLatex(n, toLatex, (c) => at(c, 3));
+    case "vec":
+      return wrap(n.a.map(toLatex).join(",\\; "));
+    case "cross":
+      return `${at(n.a, 2)} \\times ${at(n.b, 3)}`;
+    case "partial": {
+      let where = n.at ? n.at.t === "vec" ? toLatex(n.at) : wrap(toLatex(n.at)) : "";
+      return n.n ? `${symbol(n.n)}_{${n.xs.map(symbol).join("")}}${where}` : `\\frac{\\partial${n.xs.length > 1 ? `^{${n.xs.length}}` : ""}}{${n.xs.map((x) => `\\partial ${symbol(x)}`).join(" ")}}${wrap(toLatex(n.a))}`;
+    }
+    case "grad":
+      return `\\nabla ${n.a.t === "sym" ? toLatex(n.a) : wrap(toLatex(n.a))}${n.at ? n.at.t === "vec" ? toLatex(n.at) : wrap(toLatex(n.at)) : ""}`;
+    case "ddir":
+      return `D_{${toLatex(n.u)}} ${toLatex(n.a)}${n.at ? toLatex(n.at) : ""}`;
+    case "lim2":
+      return `\\lim_{(${n.xs.map(symbol).join(",")}) \\to (${n.to.map(toLatex).join(",")})} ${at(n.a, 2)}`;
     case "conv":
       return "\\text{yakınsak}";
     case "dne":
@@ -6092,8 +10203,8 @@ function print(n) {
   }
 }
 function tight(a, b) {
-  let plain = (n) => ["num", "sym", "const", "add", "pow", "div"].includes(n.t) && !(n.t === "pow" && n.a.t === "fn");
-  return plain(a) && plain(b);
+  let plain2 = (n) => ["num", "sym", "const", "add", "pow", "div"].includes(n.t) && !(n.t === "pow" && n.a.t === "fn");
+  return plain2(a) && plain2(b);
 }
 function opName(n) {
   return n === "arccot" ? "operatorname{arccot}" : n;
@@ -6113,33 +10224,15 @@ function rowOp(o) {
   return o.k === "swap" ? `R_{${o.i}} \\leftrightarrow R_{${o.j}}` : `R_{${o.i}} \\to ${toLatex(o.e)}`;
 }
 function statementToLatex(_raw, s, words2 = { or: "veya", none: "çözüm yok" }) {
-  if (s.empty) return `\\text{${words2.none}}`;
-  let body = s.or.map((alt) => alt.length > 1 && alt.every((r) => r.o.length) ? `\\left\\{\\begin{aligned}${alt.map((r) => relToLatex(r).replace(" = ", " &= ")).join("\\\\ ")}\\end{aligned}\\right.` : alt.map(relToLatex).join(",\\; ")).join(` \\;\\text{${words2.or}}\\; `);
-  return (s.lead === "=" ? "= " : s.lead === "~" ? s.ops.length ? `\\xrightarrow{${s.ops.map(rowOp).join(",\\, ")}} ` : "\\sim " : "") + body;
+  if (GROUP_WORDS.en = words2.or === "or", s.empty) return `\\text{${words2.none}}`;
+  let body = s.or.map((alt) => alt.length > 1 && alt.every((r) => r.o.length) ? `\\left\\{\\begin{aligned}${alt.map((r) => relToLatex(r).replace(" = ", " &= ")).join("\\\\ ")}\\end{aligned}\\right.` : alt.map(relToLatex).join(",\\; ")).join(` \\;\\text{${words2.or}}\\; `), w = words2.or === "or" ? 1 : 0;
+  if (s.labels) return s.or.map((alt, i) => `${alt.map(relToLatex).join(",\\; ")}\\text{ ${LABEL_WORDS[s.labels[i]][w]}}`).join(",\\;");
+  let label = s.label ? `\\text{${LABEL_WORDS[s.label][w]}: }` : "", ask = (s.asks ?? (s.ask ? [s.ask] : [])).map((q) => `\\quad\\text{${LABEL_WORDS[q][words2.or === "or" ? 1 : 0]}?}`).join(""), lead = s.lead === "=" ? "= " : s.lead === "~" ? s.ops.length ? `\\xrightarrow{${s.ops.map(rowOp).join(",\\, ")}} ` : "\\sim " : "";
+  return label + lead + body + ask;
 }
 
-// lib/math/ast.ts
-var ParseError = class extends Error {
-  code;
-  pos;
-  detail;
-  constructor(code, pos, detail = "") {
-    super(code), this.code = code, this.pos = pos, this.detail = detail;
-  }
-}, LIMITS = {
-  lineLength: 400,
-  lines: 30,
-  tokens: 320,
-  depth: 28,
-  nodes: 420,
-  digits: 15,
-  exponent: 100,
-  degree: 120,
-  matrix: 6
-};
-
 // lib/math/tokenize.ts
-var WORDS = {
+var WORDS2 = {
   arcsin: ["fn", "arcsin"],
   arccos: ["fn", "arccos"],
   arctan: ["fn", "arctan"],
@@ -6176,12 +10269,22 @@ var WORDS = {
   beta: ["id", "beta"],
   gamma: ["id", "gamma"],
   theta: ["id", "theta"],
+  kappa: ["id", "kappa"],
+  tau: ["id", "tau"],
+  sigma: ["id", "sigma"],
+  rho: ["id", "rho"],
   lambda: ["id", "lambda"],
   omega: ["id", "omega"],
   phi: ["id", "phi"],
   delta: ["id", "Delta"],
   Delta: ["id", "Delta"]
-}, WORD_KEYS = Object.keys(WORDS).sort((a, b) => b.length - a.length), WHOLE = {
+}, WORD_KEYS = Object.keys(WORDS2).sort((a, b) => b.length - a.length), WHOLE = {
+  max: ["id", "max"],
+  maks: ["id", "max"],
+  maksimum: ["id", "max"],
+  maximum: ["id", "max"],
+  min: ["id", "min"],
+  minimum: ["id", "min"],
   veya: ["or", "or"],
   or: ["or", "or"],
   ve: ["and", "and"],
@@ -6198,8 +10301,24 @@ var WORDS = {
   dfrac: ["frac", ""],
   tfrac: ["frac", ""],
   cfrac: ["frac", ""],
+  partial: ["partial", "∂"],
+  nabla: ["nabla", "∇"],
+  langle: ["(", "("],
+  rangle: [")", ")"],
+  Vert: ["|", "|"],
+  lVert: ["|", "|"],
+  rVert: ["|", "|"],
+  ell: ["id", "l"],
+  vec: null,
+  overrightarrow: null,
+  hat: null,
+  boldsymbol: null,
+  bm: null,
+  overline: null,
+  max: ["id", "max"],
+  min: ["id", "min"],
   cdot: ["*", "*"],
-  times: ["*", "*"],
+  times: ["*", "×"],
   ast: ["*", "*"],
   div: ["/", "/"],
   to: ["->", "->"],
@@ -6282,7 +10401,6 @@ var WORDS = {
   "−": "-",
   "–": "-",
   "—": "-",
-  "×": "*",
   "·": "*",
   "∙": "*",
   "⋅": "*",
@@ -6309,7 +10427,7 @@ var WORDS = {
   "，": ",",
   "∣": "|",
   ı: "i"
-}, SUPER = "⁰¹²³⁴⁵⁶⁷⁸⁹", SUB = "₀₁₂₃₄₅₆₇₈₉", GREEK2 = {
+}, SUPER = "⁰¹²³⁴⁵⁶⁷⁸⁹", SUB2 = "₀₁₂₃₄₅₆₇₈₉", GREEK3 = {
   π: ["const", "pi"],
   "∞": ["const", "inf"],
   θ: ["id", "theta"],
@@ -6321,6 +10439,21 @@ var WORDS = {
   φ: ["id", "phi"],
   Δ: ["id", "Delta"],
   "∆": ["id", "Delta"],
+  "×": ["*", "×"],
+  "⨯": ["*", "×"],
+  "∂": ["partial", "∂"],
+  "∇": ["nabla", "∇"],
+  κ: ["id", "kappa"],
+  τ: ["id", "tau"],
+  σ: ["id", "sigma"],
+  ρ: ["id", "rho"],
+  "⟨": ["(", "("],
+  "⟩": [")", ")"],
+  "〈": ["(", "("],
+  "〉": [")", ")"],
+  "‖": ["|", "|"],
+  "∥": ["|", "|"],
+  ℓ: ["id", "l"],
   "√": ["fn", "sqrt"],
   "∛": ["fn", "cbrt"],
   "∫": ["int", "int"],
@@ -6346,6 +10479,7 @@ var WORDS = {
 }, DVARS = "xyztuvwrsp";
 function normalise(text) {
   let out = "";
+  text = text.replace(/\^\s*\{\s*((?:\\prime\s*|'\s*|\\doubleprime\s*)+)\}|\^\s*\\prime(?![a-z])/g, (all) => "'".repeat((all.match(/\\prime|'/g) ?? []).length + 2 * (all.match(/\\doubleprime/g) ?? []).length));
   for (let ch of text) {
     if (ch in CHARS) {
       out += CHARS[ch];
@@ -6364,7 +10498,7 @@ function normalise(text) {
       out += "n";
       continue;
     }
-    let sub = SUB.indexOf(ch);
+    let sub = SUB2.indexOf(ch);
     if (sub >= 0) {
       out += "_" + sub;
       continue;
@@ -6386,7 +10520,7 @@ function splitRun(run, p, s, out) {
     for (let w of WORD_KEYS) {
       let piece = run.substr(i, w.length);
       if (piece === w || i === 0 && run.length === w.length && piece.toLowerCase() === w) {
-        push(WORDS[w][0], WORDS[w][1], w.length);
+        push(WORDS2[w][0], WORDS2[w][1], w.length);
         continue outer;
       }
     }
@@ -6399,9 +10533,9 @@ function splitRun(run, p, s, out) {
     c === "e" ? push("const", "e", 1) : c === "i" ? push("const", "i", 1) : push("id", c, 1);
   }
 }
-function tokenize(raw, commaIsList) {
+function tokenize(raw, commaIsList, tuples = !1) {
   if (raw.length > LIMITS.lineLength) throw new ParseError("too_long", LIMITS.lineLength);
-  let src = normalise(raw), out = [], envs = [], i = 0, space = !1, square = 0, curly = 0, push = (k, v, p) => {
+  let src = normalise(raw.replace(/\\operatorname\*?\s*\{\s*\\(?:mathrm|mathit|text)\s*\{([^{}]*)\}\s*\}/g, "\\operatorname{$1}")), out = [], envs = [], i = 0, space = !1, square = 0, curly = 0, push = (k, v, p) => {
     out.push({ k, v, p, s: space }), space = !1;
   };
   for (; i < src.length; ) {
@@ -6419,7 +10553,7 @@ function tokenize(raw, commaIsList) {
       }
       let j = i;
       for (; /[0-9]/.test(src[j] ?? ""); ) j++;
-      if ((src[j] === "." || src[j] === "," && !commaIsList && square === 0 && curly === 0 && envs.length === 0) && /[0-9]/.test(src[j + 1] ?? ""))
+      if ((src[j] === "." || src[j] === "," && !(tuples ? inTuple(src, i, out) : commaIsList) && square === 0 && curly === 0 && envs.length === 0) && /[0-9]/.test(src[j + 1] ?? ""))
         for (j++; /[0-9]/.test(src[j] ?? ""); ) j++;
       let v = src.slice(i, j).replace(",", ".");
       if (v.replace(".", "").length > LIMITS.digits) throw new ParseError("bad_number", i, v.slice(0, 20));
@@ -6507,8 +10641,8 @@ function tokenize(raw, commaIsList) {
         d.k = "dvar", d.v = "theta";
         continue;
       }
-      if (name in WORDS) {
-        push(WORDS[name][0], WORDS[name][1], at2);
+      if (name in WORDS2) {
+        push(WORDS2[name][0], WORDS2[name][1], at2);
         continue;
       }
       throw new ParseError("unknown_symbol", at2, "\\" + name);
@@ -6517,16 +10651,20 @@ function tokenize(raw, commaIsList) {
       push("deg", "°", i), i++;
       continue;
     }
-    if (c in GREEK2) {
+    if (c in GREEK3) {
       let last = out[out.length - 1];
-      GREEK2[c][0] === "id" && !space && last?.k === "id" && last.v === "d" ? (last.k = "dvar", last.v = GREEK2[c][1]) : push(GREEK2[c][0], GREEK2[c][1], i), i++;
+      GREEK3[c][0] === "id" && !space && last?.k === "id" && last.v === "d" ? (last.k = "dvar", last.v = GREEK3[c][1]) : push(GREEK3[c][0], GREEK3[c][1], i), i++;
       continue;
     }
     if (new RegExp("\\p{L}", "u").test(c)) {
       let j = i;
-      for (; j < src.length && new RegExp("\\p{L}", "u").test(src[j]) && !(src[j] in GREEK2); ) j++;
+      for (; j < src.length && new RegExp("\\p{L}", "u").test(src[j]) && !(src[j] in GREEK3); ) j++;
       let n = out.length;
       splitRun(src.slice(i, j), i, space, out), out.length > n && (space = !1), i = j;
+      continue;
+    }
+    if (tuples && src.startsWith("||", i)) {
+      push("|", "|", i), i += 2;
       continue;
     }
     let three = src.substr(i, 3);
@@ -6563,9 +10701,24 @@ function tokenize(raw, commaIsList) {
   }
   return out;
 }
+function inTuple(src, i, out) {
+  let d = 0;
+  for (let k = out.length - 1; k >= 0; k--)
+    if (")]}".includes(out[k].k)) d++;
+    else if ("([{".includes(out[k].k) && d-- === 0) {
+      if (out[k].k !== "(" || out[k - 1]?.k === "fn" || out[k - 1]?.k === "^") return !1;
+      let e = 0;
+      for (let j = i; j < src.length; j++) {
+        if ("([{⟨".includes(src[j]) && e++, ")]}⟩".includes(src[j]) && e-- === 0) return !0;
+        if (src[j] === ";" && e === 0 && src[j - 1] !== "\\") return !1;
+      }
+      return !0;
+    }
+  return !1;
+}
 
 // lib/math/parse.ts
-var RELS = { "=": "=", "!=": "!=", "<": "<", ">": ">", "<=": "<=", ">=": ">=" }, FUNCTION_LETTERS = /* @__PURE__ */ new Set(["f", "g", "h", "F", "G", "H"]), num = (v) => ({ t: "num", v: String(v) }), Parser = class _Parser {
+var RELS = { "=": "=", "!=": "!=", "<": "<", ">": ">", "<=": "<=", ">=": ">=" }, FUNCTION_LETTERS = /* @__PURE__ */ new Set(["f", "g", "h", "F", "G", "H"]), CURVES = /* @__PURE__ */ new Set(["f", "g", "h", "F", "G", "H", "r", "T", "N", "B", "kappa", "tau", "alpha", "beta", "gamma", "c", "l", "L", "M", "phi", "sigma", "V"]), SCALARS_OF_T = /* @__PURE__ */ new Set(["a", "v", "s", "u", "w", "x", "y", "z", "R"]), SURFACE = /* @__PURE__ */ new Set(["f", "g", "h", "F", "G", "H", "z", "w", "u", "L", "V", "A", "T"]), num = (v) => ({ t: "num", v: String(v) }), Parser2 = class _Parser {
   toks;
   i = 0;
   depth = 0;
@@ -6627,15 +10780,23 @@ var RELS = { "=": "=", "!=": "!=", "<": "<", ">": ">", "<=": "<=", ">=": ">=" },
   }
   startsAtom() {
     let t = this.tok;
-    return t ? ["id", "const", "fn", "frac", "int", "lim", "sum", "dvar", "(", "{", "[", "begin", "num"].includes(t.k) ? !0 : t.k === "|" && this.absDepth === 0 && !this.is("_", 1) && !this.is("^", 1) : !1;
+    return t ? ["id", "const", "fn", "frac", "int", "lim", "sum", "dvar", "partial", "nabla", "(", "{", "[", "begin", "num"].includes(t.k) ? !0 : t.k === "|" && this.absDepth === 0 && !this.is("_", 1) && !this.is("^", 1) : !1;
   }
   term() {
     this.enter();
     let left = this.unary(), factors = [left], flush = () => factors.length === 1 ? factors[0] : { t: "mul", a: factors };
     for (; ; )
-      if (this.is("*"))
-        this.take(), factors.push(this.unary());
-      else if (this.is("/")) {
+      if (this.is("*")) {
+        if (this.r.space && this.tok.v !== "×" && this.toks[this.i - 1]?.k !== "num") {
+          this.take(), left = { t: "mul", a: [flush(), this.unary()], dot: !0 }, factors = [left];
+          continue;
+        }
+        if (this.r.space && this.take().v === "×") {
+          left = { t: "cross", a: flush(), b: this.unary() }, factors = [left];
+          continue;
+        }
+        this.r.space || this.take(), factors.push(this.unary());
+      } else if (this.is("/")) {
         this.take();
         let den = this.unary();
         if (this.r.fracTight) {
@@ -6717,6 +10878,10 @@ var RELS = { "=": "=", "!=": "!=", "<": "<", ">": ">", "<=": "<=", ">=": ">=" },
         return this.name();
       case "dvar":
         return this.differential();
+      case "partial":
+        return this.partial();
+      case "nabla":
+        return this.gradient();
       case "fn":
         return this.fn();
       case "frac":
@@ -6739,6 +10904,13 @@ var RELS = { "=": "=", "!=": "!=", "<": "<", ">": ">", "<=": "<=", ">=": ">=" },
         let keep = this.absDepth, arg2 = this.inArgument;
         this.absDepth = 0, this.inArgument = !1;
         let e = this.expr();
+        if (this.r.space && t.k === "(" && (this.is(",") || this.is(";"))) {
+          let cells = [e];
+          for (; this.is(",") || this.is(";"); )
+            this.take(), cells.push(this.expr());
+          if (cells.length > 4) throw new ParseError("too_big", t.p, "(");
+          e = { t: "vec", a: cells };
+        }
         return this.inArgument = arg2, this.expect(t.k === "(" ? ")" : "}"), this.absDepth = keep, this.leave(), t.k === "(" && !this.inArgument && (this.is("_") || this.is("|") && this.is("_", 1)) ? (this.is("|") && this.take(), this.bounds(e)) : e;
       }
       default:
@@ -6768,7 +10940,15 @@ var RELS = { "=": "=", "!=": "!=", "<": "<", ">": ">", "<=": "<=", ">=": ">=" },
       let d = this.operator();
       if (d) return d;
     }
-    let n = t.v + this.subscript(), letter = t.v, k = this.countPrimes();
+    let n = t.v + this.subscript();
+    if (this.r.space && SURFACE.has(t.v) && /_[xyz]$/.test(n))
+      for (; this.is("id") && !this.tok.s && /^[xyz]$/.test(this.tok.v) && this.toks[this.i - 1].k === "id"; ) n += this.take().v;
+    let letter = t.v;
+    if (this.r.space) {
+      let s = this.spaceName(t, n);
+      if (s) return s;
+    }
+    let k = this.countPrimes();
     if (k > 0) return this.afterPrime(n, k, null);
     if (FUNCTION_LETTERS.has(letter) && this.is("(")) {
       this.take(), this.enter();
@@ -6783,12 +10963,70 @@ var RELS = { "=": "=", "!=": "!=", "<": "<", ">": ">", "<=": "<=", ">=": ">=" },
     if (/^[CP]$/.test(letter) && this.is("(") && this.is("num", 1) && (this.is(",", 2) || this.is(")", 2) && /\./.test(this.toks[this.i + 1].v))) throw new ParseError("unsupported", t.p, `${letter}(n, k)`);
     return { t: "sym", n };
   }
+  /** f(x, y), f_xy(1, 2), r(t), D_u f, P(1, 2) */
+  spaceName(t, n) {
+    let [head, sub] = n.split("_");
+    if (head === "D" && sub && this.is("id") && SURFACE.has(this.tok.v)) {
+      let f = this.take().v;
+      return { t: "ddir", u: { t: "sym", n: sub }, a: { t: "sym", n: f }, at: this.place() };
+    }
+    if (sub && SURFACE.has(head) && /^(?:[xyztuvrs]|theta|lambda){1,3}$/.test(sub) && !(head === "T" && sub === "T"))
+      return { t: "partial", n: head, a: null, xs: sub.match(/theta|lambda|[a-z]/g), at: this.place() };
+    if (!this.is("(")) return null;
+    let save = this.i;
+    this.take(), this.enter();
+    let cells = [this.expr()];
+    for (; this.is(",") || this.is(";"); )
+      this.take(), cells.push(this.expr());
+    if (this.leave(), this.is(")")) {
+      this.take();
+      let one = cells.length === 1 ? cells[0] : null, single = one !== null && (one.t === "sym" || one.t === "num" || constant(one) !== null) && !(one.t === "sym" && one.n === head), upper = /^[A-Z]/.test(head) && cells.length > 1;
+      if (CURVES.has(head) || upper || SCALARS_OF_T.has(head) && single && one.t === "sym" && /^[tsu]$/.test(one.n) || SCALARS_OF_T.has(head) && single && one.t === "num" && "vaxyz".includes(head) && !this.startsAtom())
+        return { t: "call", n, at: one ?? { t: "vec", a: cells } };
+    }
+    return this.i = save, null;
+  }
+  /** (1, 2) after f_x or a gradient */
+  place() {
+    if (!this.is("(")) return null;
+    let save = this.i, at2 = this.atom();
+    return at2.t === "vec" || at2.t === "num" || at2.t === "sym" && /^[PQAt]$/.test(at2.n) ? at2 : (this.i = save, null);
+  }
+  gradient() {
+    return this.take(), { t: "grad", a: this.is("id") ? { t: "sym", n: this.tok.v + (this.take(), this.subscript()) } : this.atom(), at: this.place() };
+  }
+  /** ∂f/∂x, ∂²f/∂x∂y, ∂/∂x (...); the same inside \\frac */
+  partial(closed = !1) {
+    let count = () => {
+      if (!this.is("^")) return 1;
+      this.take();
+      let open = this.is("{") || this.is("("), close = this.is("{") ? "}" : ")";
+      open && this.take();
+      let k = Number(this.expect("num").v);
+      return open && this.expect(close), k;
+    }, p = this.pos();
+    this.expect("partial");
+    let total = count(), name = this.is("id") ? this.take().v + this.subscript() : null;
+    closed ? (this.expect("}"), this.expect("{")) : this.expect("/");
+    let xs = [];
+    for (; this.is("partial"); ) {
+      this.take();
+      let x = this.expect("id").v;
+      for (let k = count(); k > 0; k--) xs.push(x);
+    }
+    if (closed && this.expect("}"), xs.length !== total || xs.length > 4) throw new ParseError("unexpected", p, "∂");
+    if (name) return { t: "partial", n: name, a: null, xs, at: this.place() };
+    if (!this.startsAtom()) throw new ParseError("missing_operand", this.pos());
+    let parts = this.is("(") || this.is("[") ? [this.atom()] : [];
+    for (; !parts.length || parts[0].t !== "add" && this.startsAtom() && !this.is("partial"); ) parts.push(this.power());
+    return { t: "partial", n: null, a: parts.length === 1 ? parts[0] : { t: "mul", a: parts }, xs, at: null };
+  }
   afterPrime(n, k, x) {
     if (this.is("(") && this.toks[this.i + 1]) {
       let save = this.i;
       this.take();
       let at2 = this.expr();
-      if (this.is(")") && (this.take(), FUNCTION_LETTERS.has(n[0]) || at2.t === "sym" || at2.t === "num"))
+      if (this.is(")") && (this.take(), this.r.space || FUNCTION_LETTERS.has(n[0]) || at2.t === "sym" || at2.t === "num"))
         return { t: "prime", n, k, x, at: at2 };
       this.i = save;
     }
@@ -6838,7 +11076,8 @@ var RELS = { "=": "=", "!=": "!=", "<": "<", ">": ">", "<=": "<=", ">=": ">=" },
     return this.expect("}"), this.leave(), e;
   }
   frac() {
-    this.take();
+    if (this.take(), this.is("{") && this.is("partial", 1))
+      return this.take(), this.partial(!0);
     let at2 = this.i, text = this.toks.slice(at2, at2 + 14).map((t) => t.k === "dvar" ? "D" : t.k === "id" && t.v === "d" ? "d" : t.k === "id" ? "a" : t.k === "num" ? "1" : t.k).join(""), m = /^\{(?:(D)|d(a)?|d\^(?:1|\{1\})(a)?)\}\{D(?:\^(?:1|\{1\}))?\}/.exec(text);
     if (m) {
       let slice = this.toks.slice(at2, at2 + m[0].length), dvars = slice.filter((t) => t.k === "dvar"), order = slice.find((t) => t.k === "num"), k = order ? Number(order.v) : 1, x = dvars[dvars.length - 1].v;
@@ -6992,7 +11231,8 @@ var RELS = { "=": "=", "!=": "!=", "<": "<", ">": ">", "<=": "<=", ">=": ">=" },
   limit() {
     this.take(), this.enter();
     let close = null;
-    this.is("_") ? (this.take(), (this.is("(") || this.is("{")) && (close = this.take().k === "(" ? ")" : "}")) : this.is("(") && this.is("->", 2) && (this.take(), close = ")"), this.is("(") && close === "}" && this.take();
+    if (this.is("_") ? (this.take(), (this.is("(") || this.is("{")) && (close = this.take().k === "(" ? ")" : "}")) : this.is("(") && this.is("->", 2) && (this.take(), close = ")"), this.r.space && close && this.is("(") && this.is(",", 2)) return this.doubleLimit(close);
+    this.is("(") && close === "}" && this.take();
     let v = this.expect("id"), x = v.v + (this.is("_") ? this.subscript() : "");
     this.expect("->");
     let dir = 0, neg = !1;
@@ -7021,6 +11261,15 @@ var RELS = { "=": "=", "!=": "!=", "<": "<", ">": ">", "<=": "<=", ">=": ">=" },
       parts.push(op.k === "-" ? { t: "neg", a: t } : t);
     }
     return this.leave(), { t: "lim", a: parts.length === 1 ? parts[0] : { t: "add", a: parts }, x, to, dir };
+  }
+  /** lim_((x, y) -> (0, 0)), the opening bracket of the subscript has been read */
+  doubleLimit(close) {
+    let xs = this.atom(), p = this.pos();
+    this.expect("->");
+    let to = this.atom();
+    if (this.expect(close), xs.t !== "vec" || to.t !== "vec" || xs.a.length !== to.a.length || xs.a.some((x) => x.t !== "sym")) throw new ParseError("unexpected", p, "lim");
+    let a = this.term();
+    return this.leave(), { t: "lim2", a, xs: xs.a.map((x) => x.n), to: to.a };
   }
   /** sum_(n=1)^inf 1/n^2 */
   sum() {
@@ -7182,7 +11431,19 @@ function children(n) {
     case "mul":
     case "fn":
     case "set":
+    case "vec":
+    case "g":
       return n.a;
+    case "cross":
+      return [n.a, n.b];
+    case "partial":
+      return [n.a, n.at].filter((c) => !!c);
+    case "grad":
+      return n.at ? [n.a, n.at] : [n.a];
+    case "ddir":
+      return n.at ? [n.u, n.a, n.at] : [n.u, n.a];
+    case "lim2":
+      return [n.a, ...n.to];
     case "neg":
     case "diff":
       return [n.a];
@@ -7266,7 +11527,7 @@ function readRowOps(prefix) {
 }
 function parseTokens(toks, r, end) {
   if (!toks.length) throw new ParseError("missing_operand", end);
-  let p = new Parser(toks, r, end), e = p.expr();
+  let p = new Parser2(toks, r, end), e = p.expr();
   if (p.tok) throw new ParseError("unexpected", p.pos(), p.tok.v);
   return guard(e), e;
 }
@@ -7289,6 +11550,7 @@ function fixPm(n, sign) {
     }
     case "add":
     case "mul":
+    case "vec":
       return { ...n, a: n.a.map(f) };
     case "fn":
       return { ...n, a: n.a.map(f) };
@@ -7296,7 +11558,26 @@ function fixPm(n, sign) {
       return { ...n, a: f(n.a) };
     case "div":
     case "pow":
+    case "cross":
       return { ...n, a: f(n.a), b: f(n.b) };
+    case "call":
+      return { ...n, at: f(n.at) };
+    case "prime":
+      return n.at ? { ...n, at: f(n.at) } : n;
+    case "partial":
+      return { ...n, a: n.a && f(n.a), at: n.at && f(n.at) };
+    case "grad":
+    case "ddir":
+      return { ...n, a: f(n.a), at: n.at && f(n.at) };
+    case "int":
+      return { ...n, a: f(n.a), lo: n.lo && f(n.lo), hi: n.hi && f(n.hi) };
+    case "lim":
+      return { ...n, a: f(n.a), to: f(n.to) };
+    case "sum":
+    case "bar":
+      return { ...n, a: f(n.a), lo: f(n.lo), hi: f(n.hi) };
+    case "diff":
+      return { ...n, a: f(n.a) };
     default:
       return n;
   }
@@ -7307,11 +11588,11 @@ function balanced(s) {
     if (c === "(" && d++, c === ")" && --d < 0) return !1;
   return d === 0;
 }
-var FILLER = /^(?:diyelim\s+ki|buradan(?:\s+da)?|yani|o\s+halde|öyleyse|demek\s+ki|sonuç\s+olarak|sonuç|cevap|çözüm(?!ü?\s*yok)|dolayısıyla|böylece|toplarsak|çıkarırsak|let|so|then|hence|therefore|thus|answer)\s*[:,]?\s+(?=\S)/iu, TAIL = /\s+(?:olsun|dersek|diyelim|alalım|olur|bulunur|olarak\s+bulunur|elde\s+ederiz|elde\s+edilir)$/iu;
+var FILLER2 = /^(?:diyelim\s+ki|buradan(?:\s+da)?|yani|o\s+halde|öyleyse|demek\s+ki|sonuç\s+olarak|sonuç|cevap|çözüm(?!ü?\s*yok)|dolayısıyla|böylece|toplarsak|çıkarırsak|let|so|then|hence|therefore|thus|answer)\s*[:,]?\s+(?=\S)/iu, TAIL = /\s+(?:olsun|dersek|diyelim|alalım|olur|bulunur|olarak\s+bulunur|elde\s+ederiz|elde\s+edilir)$/iu;
 function tidy(line) {
   let s = line.replace(/^\\\[|\\\]$|^\\\(|\\\)$/g, " ").replace(/\\(?:over|under)set\s*\{[^{}]*\}\s*\{\s*=\s*\}/g, "=").replace(/^\s*&\s*/, "").replace(/&\s*=/g, "=").replace(/\\\\\s*$/, "").trim();
   s = s.replace(/^\\xrightarrow\s*(?:\[[^\]]*\])?\{((?:[^{}]|\{[^{}]*\})*)\}\s*/, (_, ops) => `${ops} : `);
-  for (let k = 0; k < 3; k++) s = s.replace(FILLER, "").replace(TAIL, "");
+  for (let k = 0; k < 3; k++) s = s.replace(FILLER2, "").replace(TAIL, "");
   return s = s.replace(/^\s*([a-z])\s*=\s*([^=/|]+?)\s*[/|]\s*\1\s*=\s*([^=/|]+)$/, "$1 = $2 veya $1 = $3").replace(/^(\s*([a-z])\s*=\s*[^=]+?)\s+v\s+(\2\s*=\s*[^=]+)$/, "$1 veya $3"), s.replace(/[.;,]\s*$/, "").trim();
 }
 function intervals(text, r) {
@@ -7329,7 +11610,8 @@ function intervals(text, r) {
 }
 function parseStatement(raw, r) {
   let text = raw.replace(/\/\/.*$/, "").replace(/\\text\s*\{([^{}]*)\}/g, " $1 ").replace(/\bya\s+da\b/giu, " veya ").trim();
-  if (text = tidy(text), !text) throw new ParseError("empty", 0);
+  if (text = tidy(text), r.space) return spaceStatement(text, r);
+  if (!text) throw new ParseError("empty", 0);
   if (text.length > LIMITS.lineLength) throw new ParseError("too_long", LIMITS.lineLength);
   if (new RegExp("^(?:=>|⇒|∴)?\\s*(?:" + NO_SOLUTION.source + ")$", "iu").test(text) || EMPTY_SET.test(text))
     return { lead: null, or: [], empty: !0, ops: [] };
@@ -7346,9 +11628,9 @@ function parseStatement(raw, r) {
     if (new RegExp("^(=?)\\s*(?:" + DIVERGES.source + ")$", "iu").exec(text)) return { lead: "=", or: [[{ e: [{ t: "dne" }], o: [] }]], empty: !1, ops: [] };
     let tail = new RegExp("^(.*)=\\s*(?:" + DIVERGES.source + ")$", "iu").exec(text);
     if (tail) {
-      let s = parseStatement(tail[1], r);
-      if (s.or.length === 1 && s.or[0].length === 1)
-        return s.or[0][0].e.push({ t: "dne" }), s.or[0][0].o.push("="), s;
+      let s2 = parseStatement(tail[1], r);
+      if (s2.or.length === 1 && s2.or[0].length === 1)
+        return s2.or[0][0].e.push({ t: "dne" }), s2.or[0][0].o.push("="), s2;
     }
   }
   text = text.replace(/\|([^|=\[\]]*;[^|=\[\]]*)\|/g, (whole, inner, at2) => {
@@ -7368,10 +11650,15 @@ function parseStatement(raw, r) {
   }
   let condition = null, cond = /^(.+?)[,;]?\s*\(([^()]*(?:≠|!=|<|>|≤|≥|\\neq?\b)[^()]*)\)$/.exec(text);
   cond && (text = cond[1], condition = cond[2]);
-  let toks = tokenize(text, !!r.commaIsList);
+  let s = splitLine(text, r, lead);
+  if (s.ops = ops, condition) for (let alt of s.or) alt.push(parseRelation(tokenize(condition, !0), r, text.length));
+  return spreadPm(s, text.length);
+}
+function splitLine(text, r, start = null) {
+  let lead = start, toks = tokenize(text, !!r.commaIsList, r.space);
   for (; toks.length && ["=>", "->"].includes(toks[0].k); ) toks = toks.slice(1);
   if (toks[0]?.k === "=" ? (lead = "=", toks = toks.slice(1)) : toks[0]?.k === "~" && (lead = "~", toks = toks.slice(1)), !toks.length) throw new ParseError("empty", 0);
-  if (toks[0].k === "empty" && toks.length === 1) return { lead: null, or: [], empty: !0, ops };
+  if (toks[0].k === "empty" && toks.length === 1) return { lead: null, or: [], empty: !0, ops: [] };
   toks[0].k === "begin" && /^(cases|aligned|align|array)/.test(toks[0].v) && toks[toks.length - 1].k === "end" && toks.some((t) => t.k in RELS) && (toks = toks.slice(1, -1).filter((t) => t.k !== "cell").map((t) => t.k === "row" ? { ...t, k: ";" } : t), toks[toks.length - 1]?.k === ";" && toks.pop());
   let end = text.length, or = [];
   for (let alt of splitTop(toks, ["or"])) {
@@ -7383,39 +11670,134 @@ function parseStatement(raw, r) {
     for (let t of alt)
       ("([{".includes(t.k) || t.k === "begin") && d++, (")]}".includes(t.k) || t.k === "end") && d--, d === 0 && [",", ";", "and", "=>", "->", "cell"].includes(t.k) ? flush(t.k) : part.push(t);
     flush("");
-    let isValue = (q) => q.o.length === 1 && q.o[0] === "=" && q.e[0].t === "sym" && !mentions(q.e[1], q.e[0].n), base = (q) => q.e[0].n.replace(/_.*$/, ""), filled = rels.map((q, n) => n > 0 && q.o.length === 0 && isValue(rels[0]) ? { e: [rels[0].e[0], q.e[0]], o: ["="] } : q), settled = filled.every((q) => q.e.slice(1).every((n) => !["x", "y", "z", "t"].some((u) => mentions(n, u))));
+    let isValue = (q) => q.o.length === 1 && q.o[0] === "=" && (q.e[0].t === "vec" ? q.e[1].t === "vec" : q.e[0].t === "sym" && !mentions(q.e[1], q.e[0].n)), base = (q) => q.e[0].t === "vec" ? "(" : q.e[0].n.replace(/_.*$/, ""), filled = rels.map((q, n) => n > 0 && q.o.length === 0 && isValue(rels[0]) ? { e: [rels[0].e[0], q.e[0]], o: ["="] } : q), settled = filled.every((q) => q.e.slice(1).every((n) => !["x", "y", "z", "t"].some((u) => mentions(n, u))));
     if (filled.length > 1 && settled && filled.every((q) => isValue(q)) && new Set(filled.map(base)).size === 1 && !commas.includes("and"))
       for (let q of filled) or.push([q]);
+    else if (filled.length > 1 && filled.every((q) => !q.o.length && q.e[0].t === "vec")) for (let q of filled) or.push([q]);
     else or.push(filled);
   }
-  if (condition) {
-    let c = parseRelation(tokenize(condition, !0), r, end);
-    for (let alt of or) alt.push(c);
-  }
+  return { lead, or, empty: !1, ops: [] };
+}
+function spreadPm({ lead, or, empty, ops }, end, together = !0) {
+  if (empty) return { lead, or, empty, ops };
   let spread = [];
-  for (let alt of or)
-    if (alt.some((q) => q.e.some(hasPm)))
+  for (let alt of or) {
+    let signs = alt.filter((q) => q.e.some(hasPm)).length;
+    if (signs > 1 && !together && signs < 4)
+      for (let m = 0; m < 2 ** signs; m++) {
+        let k = 0;
+        spread.push(alt.map((q) => {
+          if (!q.e.some(hasPm)) return q;
+          let s = m >> k++ & 1 ? -1 : 1;
+          return { e: q.e.map((n) => fixPm(n, s)), o: q.o };
+        }));
+      }
+    else if (alt.some((q) => q.e.some(hasPm)))
       for (let s of [1, -1]) spread.push(alt.map((q) => ({ e: q.e.map((n) => fixPm(n, s)), o: q.o })));
     else spread.push(alt);
+  }
   if (spread.length > 12) throw new ParseError("too_big", end, "veya");
   return { lead, or: spread, empty: !1, ops };
+}
+var LABEL = [
+  ["tangent_plane", /teğet\s+düzlem(?:i|in\s+denklemi)?|tangent\s+plane/iu],
+  ["normal_plane", /normal\s+düzlem(?:i)?|normal\s+plane/iu],
+  ["osculating_plane", /(?:oskülatör|oskulatör|dokunum)\s+düzlem(?:i)?|osculating\s+plane/iu],
+  ["tangent_line", /teğet(?:\s+doğru(?:su)?)?|tangent(?:\s+line)?/iu],
+  ["normal_line", /normal\s+doğru(?:su)?|normal\s+line/iu],
+  ["extrema", /en\s+büyük\s+ve\s+en\s+küçük(?:\s+değer(?:ler|i|leri)?)?|(?:en\s+büyük|en\s+küçük)\s+değer(?:i)?|ekstremum(?:lar(?:ı)?)?|maks(?:imum)?\s*(?:ve|,)?\s*min(?:imum)?|max\s+and\s+min|extrema/iu],
+  ["critical", /kritik\s+nokta(?:lar(?:ı)?)?|critical\s+points?/iu],
+  ["length", /yay\s+uzunluğu|arc\s+length/iu],
+  ["intersection", /ara\s*kesit(?:\s+eğrisi)?|(?:curve\s+of\s+)?intersection/iu],
+  ["saddle", /(?:bir\s+)?eyer\s+noktası(?:dır)?|(?:is\s+)?(?:a\s+)?saddle(?:\s+point)?/iu],
+  ["local_min", /(?:da\s+|de\s+)?yerel\s+min(?:imum)?(?:\s+var(?:dır)?|dur)?|(?:is\s+)?(?:a\s+)?local\s+min(?:imum)?/iu],
+  ["local_max", /(?:da\s+|de\s+)?yerel\s+maks(?:imum)?(?:\s+var(?:dır)?|dur)?|(?:is\s+)?(?:a\s+)?local\s+max(?:imum)?/iu]
+], NATURE = /* @__PURE__ */ new Set(["saddle", "local_min", "local_max"]);
+function spaceStatement(raw, r) {
+  let text = raw.replace(/\\(?:vec|mathbf|boldsymbol|bm|overrightarrow|hat|mathrm|mathit)\s*\{\s*(\\?[A-Za-z]+)\s*\}/g, (all, x) => /^(?:[A-Za-z]|\\[a-z]+)$/.test(x) && x !== "d" ? ` ${x}` : all).replace(/(^|[^\\A-Za-z_^}])\{\s*([A-Za-z])\s*\}(?=')/g, "$1$2"), label, asks = [];
+  for (let [name, re] of LABEL) {
+    let head = new RegExp(`^(?:${re.source})\\s*[:=]\\s*(?=\\S)`, "iu").exec(text);
+    head && !label && (label = name, text = text.slice(head[0].length));
+    let tail = new RegExp(`[,;.]?\\s*(?:${re.source})\\s*\\??$`, "iu").exec(text);
+    tail && tail.index > 0 && NATURE.has(name) && !label && (label = name, text = text.slice(0, tail.index));
+  }
+  for (let more = !0; more; ) {
+    more = !1;
+    for (let [name, re] of LABEL) {
+      let tail = new RegExp(`(?:\\\\[,;]|[,;.?]|\\s+ve|\\s+and)*\\s*(?:${re.source})\\s*\\??$`, "iu").exec(text);
+      if (tail && tail.index > 0 && !NATURE.has(name) && asks.length < 4) {
+        asks.unshift(name), text = text.slice(0, tail.index).replace(/(?:\\[,;:! ]|[,;\s])+$/, ""), more = !0;
+        break;
+      }
+    }
+  }
+  if (label && NATURE.has(label) && /[,;]/.test(text.replace(/\([^()]*\)/g, ""))) {
+    let parts = raw.split(/[,;](?![^(]*\))/).map((q) => q.trim()).filter(Boolean).map((q) => spaceStatement(q, r));
+    if (parts.every((q) => q.label && NATURE.has(q.label) && q.or.length === 1)) return { lead: null, or: parts.map((q) => q.or[0]), empty: !1, ops: [], label: parts[0].label, labels: parts.map((q) => q.label) };
+  }
+  if (text = text.replace(/^(?:\\[,;:! ]|[,;.\s])+|(?:\\[,;:! ]|[,;.?\s]|\\)+$/g, ""), !asks.length) {
+    let alone = LABEL.find(([name, re]) => !NATURE.has(name) && new RegExp(`^(?:${re.source})\\s*\\??$`, "iu").test(text));
+    if (alone) return { lead: null, or: [], empty: !1, ops: [], ask: alone[0] };
+  }
+  if (!text && asks.length) return { lead: null, or: [], empty: !1, ops: [], ask: asks[0], ...asks.length > 1 ? { asks } : {} };
+  if (!text) throw new ParseError("empty", 0);
+  if (text.length > LIMITS.lineLength) throw new ParseError("too_long", LIMITS.lineLength);
+  let condition = null, cond = /^(.+?)[,;]?\s*\(([^(),]*(?:<|>|≤|≥|\\le|\\ge)[^(),]*)\)$/.exec(text);
+  cond && (text = cond[1], condition = cond[2]);
+  let missing = new RegExp("^(?:(.*?)\\s*=|=)?\\s*(?:" + DIVERGES.source + ")$", "iu").exec(text), s;
+  if (missing) {
+    s = missing[1] ? splitLine(missing[1], r) : { lead: "=", or: [[{ e: [], o: [] }]], empty: !1, ops: [] };
+    let rel = s.or[0][0];
+    rel.e.length && rel.o.push("="), rel.e.push({ t: "dne" });
+  } else
+    s = splitLine(text.replace(/(^|[,;]\s*)([PQ](?:_\d)?)\s*(?=(?:[(⟨]|\\left\s*\()[^)a-w]*[-\d][^)xyz]*\))/g, "$1$2 = "), r);
+  if (condition) for (let alt of s.or) alt.push(parseRelation(tokenize(condition, !0, !0), r, text.length));
+  let several = s.or.some((alt) => alt.filter((q) => q.e.some(hasPm)).length > 1);
+  return s = spreadPm(s, text.length, !!r.pmTogether), r.pmTogether && several && (s.pm = !0), label && (s.label = label), asks.length && (s.ask = asks[0]), asks.length > 1 && (s.asks = asks), s;
+}
+var SPACE = [
+  /(?:∂|∇|\\partial|\\nabla|κ|\\kappa|\bkappa\b|⟨|\\langle|\\vec)/,
+  /\b[fghFGHL]\s*(?:\\left)?\(\s*[a-z]\s*,\s*[a-zλ\\]/,
+  /\b[fghFGHzw]_\{?[xyz]{1,3}\b/,
+  /\b(?:r|c|l|α|β|γ|alpha|beta|gamma)\s*(?:\\left)?\(\s*[tsu]\s*(?:\\right)?\)\s*=\s*(?:\\left)?\(.*[,;]/,
+  /lim.{0,12}\(\s*x\s*,\s*y\s*(?:,\s*z\s*)?(?:\\right)?\)\s*(?:->|→|\\to)/,
+  /(?:teğet|normal|oskülatör)\s+(?:düzlem|doğru)|kritik\s+nokta|(?:tangent|normal|osculating)\s+(?:plane|line)|yay\s+uzunluğu|ara\s*kesit/iu,
+  /\bT\s*\(\s*t\s*\)|\br''?\s*\(/,
+  /^\s*[a-zA-Z](?:_\d)?\s*=\s*(?:\\left)?\((?:[^()]|\([^()]*\))*,(?:[^()]|\([^()]*\))*,(?:[^()]|\([^()]*\))*\)\s*(?:$|[,;])/,
+  /lim[^=]*\s(?:\\left)?\((?:[^()]|\([^()]*\))+,(?:[^()]|\([^()]*\))+(?:,(?:[^()]|\([^()]*\))+)?\)\s*$/
+], SURELY_SPACE = /\\vec|\\kappa|κ|∇|\\nabla|\\partial|∂|\\mathbf\s*\{\s*[TNBr]\s*\}|(?:^|[^A-Za-z\\])r\s*(?:\\left)?\(\s*(?:[tsu]|θ|\\theta|theta)\s*(?:\\right)?\)\s*=/;
+function courseOf(lines) {
+  return lines.some((l) => SURELY_SPACE.test(l)) ? "space" : aboutGroups(lines) ? "group" : /^\s*x\s*=[^,;=]*(?<![a-z])t(?![a-z])[^=]*[,;]\s*y\s*=/.test((lines[0] ?? "").replace(/\\(?:cos|sin|cosh|sinh|ln|,|;)/g, " ")) || lines.some((l) => SPACE.some((re) => re.test(l))) ? "space" : void 0;
 }
 function mentions(n, name) {
   return n.t === "sym" && n.n === name || children(n).some((c) => mentions(c, name));
 }
-var READINGS = [{}, { barWide: !0 }, { fracTight: !0 }, { expTight: !0 }, { fnWide: !0 }, { commaIsList: !0 }, { fracTight: !0, fnWide: !0 }];
-function parseLine(raw) {
-  try {
-    let stmt = parseStatement(raw, {}), seen = /* @__PURE__ */ new Set([JSON.stringify(stmt)]), alts = [];
-    for (let r of READINGS.slice(1))
+var READINGS = [{}, { barWide: !0 }, { fracTight: !0 }, { expTight: !0 }, { fnWide: !0 }, { commaIsList: !0 }, { fracTight: !0, fnWide: !0 }], SPACE_READINGS = [{ space: !0 }, { space: !0, pmTogether: !0 }, { space: !0, fracTight: !0 }, { space: !0, expTight: !0 }, { space: !0, fnWide: !0 }];
+function parseLines(lines, course = courseOf(lines)) {
+  return lines.map((l) => parseLine(l, course));
+}
+function parseLine(raw, course) {
+  if (course === "group") return finish(raw, () => ({ stmt: groupStatement(raw), alts: [] }), course);
+  let readings = course === "space" ? SPACE_READINGS : READINGS;
+  return finish(raw, () => {
+    let stmt = parseStatement(raw, readings[0]), seen = /* @__PURE__ */ new Set([JSON.stringify(stmt)]), alts = [];
+    for (let r of readings.slice(1))
       try {
         let other = parseStatement(raw, r), key = JSON.stringify(other);
         seen.has(key) || (seen.add(key), alts.push(other));
       } catch {
       }
-    return { ok: !0, stmt, alts, latex: statementToLatex(raw, stmt) };
+    return { stmt, alts };
+  }, course);
+}
+function finish(raw, read, course) {
+  try {
+    let { stmt, alts } = read();
+    if (course === "group") for (let alt of stmt.or) for (let r of alt) r.e.forEach(guard);
+    return { ok: !0, stmt, alts, latex: statementToLatex(raw, stmt), ...course ? { course } : {} };
   } catch (e) {
     if (e instanceof ParseError) return { ok: !1, code: e.code, pos: e.pos, detail: e.detail.slice(0, 24) };
+    if (e instanceof TypeError) return { ok: !1, code: "unexpected", pos: 0, detail: "" };
     if (e instanceof RangeError) return { ok: !1, code: "too_deep", pos: 0, detail: "" };
     throw e;
   }
@@ -7482,14 +11864,68 @@ var KINDS = {
   inequality_flip: { tr: ["Eşitsizliğin yönü çevrilmemiş", "İki tarafı negatif bir sayıyla çarpınca ya da bölünce işaret yön değiştirir."], en: ["The inequality was not turned around", "Multiplying or dividing both sides by a negative number turns the sign around."] },
   inequality_square: { tr: ["Karekök alırken negatif taraf unutulmuş", "$x^2<a^2$ demek $-a<x<a$ demektir."], en: ["The negative side was forgotten when taking the root", "$x^2<a^2$ means $-a<x<a$."] },
   inequality_times: { tr: ["İşareti bilinmeyen bir ifadeyle çarpılmış", "Payda negatifse eşitsizlik yön değiştirir. Her şeyi bir yana topla ve işaret tablosu yap."], en: ["Multiplied by something whose sign is unknown", "If the denominator is negative the inequality turns around. Bring everything to one side and study the sign."] },
+  norm_component: { tr: ["Boy hesaplanırken bir bileşen unutulmuş", "Boy, bütün bileşenlerin kareleri toplamının köküdür: $|v|=\\sqrt{v_1^2+v_2^2+v_3^2}$. Sabit olan bileşen de sayılır."], en: ["A component was left out of the length", "The length is the root of the sum of the squares of all components: $|v|=\\sqrt{v_1^2+v_2^2+v_3^2}$. A constant component counts too."] },
+  norm_no_root: { tr: ["Boyda karekök unutulmuş", "Karelerin toplamı $|v|^2$ verir. Boy için karekökünü al."], en: ["The square root of the length is missing", "The sum of squares is $|v|^2$. Take the square root to get the length."] },
+  norm_sum: { tr: ["Boy yerine bileşenler toplanmış", "Bileşenleri toplamak boy vermez; karelerini topla, sonra karekök al."], en: ["The components were added instead of taking the length", "Adding components does not give a length: add their squares, then take the root."] },
+  not_unit: { tr: ["Vektör birim yapılmamış", "$T$, $N$ ve $B$ birim vektördür. Bulduğun vektörü kendi boyuna böl."], en: ["The vector was not made a unit vector", "$T$, $N$ and $B$ have length 1. Divide the vector you found by its length."] },
+  normal_from_second: { tr: ["Asıl normal $r''$ yönünde sanılmış", "$r''$ genelde hem teğet hem normal yönde parça taşır. $N=\\frac{T'}{|T'|}$ kullan."], en: ["The principal normal was taken along $r''$", "$r''$ usually has a tangential part as well. Use $N=\\frac{T'}{|T'|}$."] },
+  cross_sign: { tr: ["Vektörel çarpımda ortadaki işaret ters", "Ortadaki bileşen $-(a_1b_3-a_3b_1)$ olarak gelir."], en: ["The middle sign of the cross product is reversed", "The middle component is $-(a_1b_3-a_3b_1)$."] },
+  cross_order: { tr: ["Vektörel çarpımın sırası ters", "$a\\times b=-(b\\times a)$. Sıra önemlidir: $B=T\\times N$."], en: ["The cross product was taken in the wrong order", "$a\\times b=-(b\\times a)$, so the order matters: $B=T\\times N$."] },
+  cross_products: { tr: ["Vektörel çarpım bileşen bileşen yapılmış", "Vektörel çarpım, bileşenleri tek tek çarpmak değildir; determinantla hesapla."], en: ["The cross product was done component by component", "A cross product is not the product of the components. Use the determinant."] },
+  curvature_power: { tr: ["Eğrilikte paydanın kuvveti yanlış", "$\\kappa=\\frac{|r'\\times r''|}{|r'|^3}$. Paydada küp var."], en: ["Wrong power in the curvature formula", "$\\kappa=\\frac{|r'\\times r''|}{|r'|^3}$, with a cube below."] },
+  curvature_second: { tr: ["Eğrilik yerine $|r''|$ yazılmış", "$|r''|$ yalnızca hız 1 iken eğriliktir. Genelde $\\kappa=\\frac{|r'\\times r''|}{|r'|^3}$."], en: ["$|r''|$ was used as the curvature", "$|r''|$ is the curvature only at unit speed. In general $\\kappa=\\frac{|r'\\times r''|}{|r'|^3}$."] },
+  curvature_speed: { tr: ["$|T'|$ hıza bölünmemiş", "Eğrilik yay uzunluğuna göre türevdir: $\\kappa=\\frac{|T'(t)|}{|r'(t)|}$."], en: ["$|T'|$ was not divided by the speed", "Curvature is the derivative with respect to arc length: $\\kappa=\\frac{|T'(t)|}{|r'(t)|}$."] },
+  gradient_order: { tr: ["Gradyanın bileşenleri yer değiştirmiş", "İlk bileşen $f_x$, ikinci bileşen $f_y$."], en: ["The components of the gradient are swapped", "The first component is $f_x$, the second $f_y$."] },
+  partial_constant: { tr: ["Sabit tutulan değişken sabit gibi davranmamış", "$x$’e göre türevde $y$ bir sayıdır: içinde $x$ olmayan terimin türevi $0$ olur."], en: ["The other variable was not kept constant", "When you differentiate by $x$, $y$ is a number: a term without $x$ has derivative $0$."] },
+  partial_other: { tr: ["Öbür değişkene göre türev alınmış", "Alt indise bak: $f_x$’te $x$ değişir, ötekiler sabittir."], en: ["The derivative was taken by the other variable", "Look at the index: in $f_x$ only $x$ moves, the others stay fixed."] },
+  partial_mixed: { tr: ["Karışık türev yerine aynı değişkene iki kez türev alınmış", "$f_{xy}$: önce $x$, sonra $y$’ye göre."], en: ["Differentiated twice by the same variable", "$f_{xy}$ means first by $x$, then by $y$."] },
+  direction_unit: { tr: ["Yön vektörü birim yapılmamış", "Yönlü türevde $u$ birim vektör olmalı: önce $\\frac{u}{|u|}$ al."], en: ["The direction was not made a unit vector", "In a directional derivative $u$ must have length 1: take $\\frac{u}{|u|}$ first."] },
+  line_direction: { tr: ["Doğrunun yönü yanlış", "Teğet doğrunun yönü o noktadaki türevdir: $r'(t_0)$."], en: ["The line has the wrong direction", "The direction of the tangent line is the derivative at that point: $r'(t_0)$."] },
+  tangent_uses_curve: { tr: ["Yön olarak $r'$ yerine $r$ kullanılmış", "Doğru $r(t_0)$ noktasından geçer, yönü $r'(t_0)$’dır."], en: ["$r$ was used as the direction instead of $r'$", "The line goes through $r(t_0)$ and its direction is $r'(t_0)$."] },
+  line_point: { tr: ["Doğru o noktadan geçmiyor", "Doğruda parametreyi sıfır yapınca değme noktası çıkmalı."], en: ["The line misses the point", "With the parameter at zero the line should give the point of contact."] },
+  plane_normal: { tr: ["Düzlemin normali yanlış", "Teğet düzlemin normali gradyandır; normal düzlemin normali $r'(t_0)$’dır."], en: ["The plane has the wrong normal", "The normal of a tangent plane is the gradient; the normal plane of a curve has normal $r'(t_0)$."] },
+  plane_sign: { tr: ["Normalde $z$’nin işareti ters", "$z=f(x,y)$ yüzeyinde normal $(f_x, f_y, -1)$’dir."], en: ["The sign of $z$ in the normal is reversed", "For a surface $z=f(x,y)$ the normal is $(f_x, f_y, -1)$."] },
+  plane_point: { tr: ["Düzlem o noktadan geçmiyor", "Noktayı denkleme koy: iki taraf eşit olmalı."], en: ["The plane misses the point", "Put the point into the equation: the two sides must agree."] },
+  length_position: { tr: ["Yay uzunluğunda $r'$ yerine $r$ kullanılmış", "Yay uzunluğu hızın integralidir: $L=\\int_a^b |r'(t)|\\,dt$."], en: ["$r$ was used instead of $r'$ in the arc length", "Arc length is the integral of the speed: $L=\\int_a^b |r'(t)|\\,dt$."] },
+  length_no_root: { tr: ["Yay uzunluğunda karekök unutulmuş", "İntegralin içi $|r'(t)|$’dir, $|r'(t)|^2$ değil."], en: ["The root is missing in the arc length", "The integrand is $|r'(t)|$, not $|r'(t)|^2$."] },
+  length_bounds: { tr: ["Yay uzunluğunun sınırları yanlış", "Sınırlar parametrenin başlangıç ve bitiş değerleridir."], en: ["Wrong bounds in the arc length", "The bounds are the first and last value of the parameter."] },
+  length_vector: { tr: ["Vektörün integrali alınmış", "Yay uzunluğu bir sayıdır. $r'(t)$’nin değil, boyunun integralini al."], en: ["A vector was integrated", "Arc length is a number. Integrate the length of $r'(t)$, not $r'(t)$ itself."] },
+  off_surface: { tr: ["Eğri yüzeyin üzerinde değil", "Bileşenleri yüzeyin denklemine koy; her $t$ için sağlanmalı."], en: ["The curve does not lie on the surface", "Put the components into the equation of the surface. It has to hold for every $t$."] },
+  off_constraint: { tr: ["Nokta kısıtı sağlamıyor", "Lagrange çarpanında kısıt da bir denklemdir. Her noktayı kısıtta dene."], en: ["The point does not satisfy the constraint", "The constraint is one of the equations. Try every point in it."] },
+  lost_point: { tr: ["Bir çözüm kaybolmuş", "Sıfır olabilen bir ifadeye bölmek ya da $x^2=y^2$’den yalnız $x=y$ yazmak çözüm kaybettirir. Durumlara ayır."], en: ["A solution was lost", "Dividing by something that can be zero, or going from $x^2=y^2$ to $x=y$ only, loses solutions. Split into cases."] },
+  extreme_swapped: { tr: ["Aday noktalar doğru, seçim yanlış", "Fonksiyonun değerini bütün aday noktalarda hesapla ve karşılaştır."], en: ["The right candidates, the wrong choice", "Work out the function at all candidates and compare."] },
+  not_critical: { tr: ["Bu nokta kritik nokta değil", "Kritik noktada bütün kısmi türevler sıfırdır."], en: ["This is not a critical point", "At a critical point all partial derivatives are zero."] },
+  second_derivative: { tr: ["İkinci türev testi yanlış okunmuş", "$D=f_{xx}f_{yy}-f_{xy}^2$. $D<0$ ise eyer; $D>0$ ve $f_{xx}>0$ ise minimum, $f_{xx}<0$ ise maksimum."], en: ["The second derivative test was misread", "$D=f_{xx}f_{yy}-f_{xy}^2$. $D<0$: saddle; $D>0$ with $f_{xx}>0$: minimum, with $f_{xx}<0$: maximum."] },
+  path_wrong: { tr: ["Yol fonksiyona yanlış konmuş", "$y$ yerine yolun denklemini fonksiyonun her yerinde yaz."], en: ["The path was substituted wrongly", "Replace $y$ by the path everywhere in the function."] },
+  order_gcd: { tr: ["Mertebe yerine $\\text{ebob}$ yazılmış", "$\\mathbb{Z}_n$ içinde $\\text{ord}(a)=\\frac{n}{\\text{ebob}(n,a)}$. Bölmeyi unutma."], en: ["The gcd was written instead of the order", "In $\\mathbb{Z}_n$, $\\text{ord}(a)=\\frac{n}{\\gcd(n,a)}$. Don't forget to divide."] },
+  order_itself: { tr: ["Mertebe, elemanın kendisi değildir", "Elemanı kendisiyle kaç kez toplayınca $0$ çıkıyor, onu say."], en: ["The order is not the element itself", "Count how often you add the element to itself until you reach $0$."] },
+  order_least: { tr: ["Birim elemana ulaşan en küçük sayı değil", "Mertebe, $a^k=e$ yapan en küçük pozitif $k$’dir. Bölenlerini de dene."], en: ["Not the smallest number that gives the identity", "The order is the smallest positive $k$ with $a^k=e$. Try its divisors too."] },
+  order_product: { tr: ["Mertebe için çarpma ya da toplama yapılmış", "Ayrık döngülerde ve direkt çarpımda mertebe, parçaların mertebelerinin en küçük ortak katıdır."], en: ["The orders were multiplied or added", "For disjoint cycles and direct products the order is the least common multiple."] },
+  phi_minus_one: { tr: ["$\\varphi(n)=n-1$ yalnız $n$ asalken doğru", "$\\varphi(p^k)=p^k-p^{k-1}$; aralarında asal çarpanlar için $\\varphi$ çarpılır."], en: ["$\\varphi(n)=n-1$ holds for primes only", "$\\varphi(p^k)=p^k-p^{k-1}$, and $\\varphi$ multiplies over coprime factors."] },
+  sign_length: { tr: ["Döngünün işareti ters alınmış", "$k$ uzunluğunda bir döngü $k-1$ tane ikili değiştirmedir: uzunluk tekse permütasyon çifttir."], en: ["The sign of the cycle is the wrong way round", "A cycle of length $k$ is a product of $k-1$ swaps: odd length means an even permutation."] },
+  no_identity: { tr: ["Birim eleman eksik", "Her alt grupta ve her çekirdekte birim eleman vardır."], en: ["The identity is missing", "Every subgroup and every kernel contains the identity."] },
+  kernel_image: { tr: ["Çekirdek ile görüntü karışmış", "Çekirdek, tanım kümesinde birime giden elemanlardır; görüntü ise değer kümesindedir."], en: ["Kernel and image were mixed up", "The kernel is the set of elements that go to the identity; the image lies in the target."] },
+  coset: { tr: ["Koset yanlış hesaplanmış", "Elemanı alt grubun her elemanına tek tek uygula. Koset, alt grupla aynı sayıda eleman taşır."], en: ["The coset was worked out wrongly", "Combine the element with every element of the subgroup. A coset has as many elements as the subgroup."] },
+  wrong_inverse: { tr: ["Tersi alınmış ya da alınmamış", "Döngünün tersi, sayıları ters sırada yazmaktır."], en: ["An inverse too many or too few", "The inverse of a cycle is the cycle written backwards."] },
+  composition: { tr: ["Çarpım soldan sağa yapılmış", "$\\sigma\\tau$’da önce $\\tau$, sonra $\\sigma$ uygulanır. Bir sayıyı sağdaki döngüden başlayarak izle."], en: ["The product was read from left to right", "In $\\sigma\\tau$ first apply $\\tau$, then $\\sigma$. Follow a number starting at the right-hand cycle."] },
+  cancelled_mod: { tr: ["Mod $n$ içinde sadeleştirme çözüm kaybettirmiş", "$ax=b$ denkleminde $d=\\text{ebob}(a,n)$ ise $d$ tane çözüm olabilir. Yalnız $n$ ile aralarında asal sayılarla sadeleştir."], en: ["Cancelling modulo $n$ lost solutions", "With $d=\\gcd(a,n)$, $ax=b$ can have $d$ solutions. Only cancel numbers coprime to $n$."] },
+  iso_order: { tr: ["Bu iki grup izomorf değil", "İzomorfizma mertebeleri korur. Her mertebeden kaç eleman var, karşılaştır."], en: ["These two groups are not isomorphic", "An isomorphism keeps orders. Compare how many elements of each order there are."] },
+  not_cyclic: { tr: ["Bu grup devirli değil", "Devirli olması için mertebesi grubun eleman sayısına eşit bir eleman gerekir."], en: ["This group is not cyclic", "A cyclic group needs an element whose order is the size of the group."] },
+  not_subgroup: { tr: ["Bu küme alt grup değil", "Birim eleman içinde mi, işlem kümenin içinde kalıyor mu, bak."], en: ["This set is not a subgroup", "Check that it has the identity and that the operation stays inside."] },
+  not_normal: { tr: ["Bu alt grup normal değil", "Her $g$ için $gHg^{-1}=H$ olmalı. Değişmeli olmayan grupta bu kendiliğinden gelmez."], en: ["This subgroup is not normal", "$gHg^{-1}=H$ has to hold for every $g$. In a non-abelian group that is not automatic."] },
+  not_hom: { tr: ["Bu dönüşüm homomorfizma değil", "$f(xy)=f(x)f(y)$ bütün $x,y$ için sağlanmalı. Küçük değerlerle dene, birimin nereye gittiğine de bak."], en: ["This map is not a homomorphism", "$f(xy)=f(x)f(y)$ has to hold for all $x,y$. Try small values and see where the identity goes."] },
+  list_generators: { tr: ["Üreteç listesi doğru değil", "$\\mathbb{Z}_n$’in üreteçleri $n$ ile aralarında asal sayılardır; $\\varphi(n)$ tanedir."], en: ["The list of generators is not right", "The generators of $\\mathbb{Z}_n$ are the numbers coprime to $n$; there are $\\varphi(n)$ of them."] },
+  list_subgroups: { tr: ["Alt grup listesi doğru değil", "Devirli bir grupta $n$’nin her böleni için tam bir alt grup vardır."], en: ["The list of subgroups is not right", "A cyclic group has exactly one subgroup for every divisor of $n$."] },
+  list_cosets: { tr: ["Koset listesi doğru değil", "Kosetlerin sayısı $\\frac{|G|}{|H|}$’dir ve birlikte bütün grubu doldururlar."], en: ["The list of cosets is not right", "There are $\\frac{|G|}{|H|}$ cosets, and together they fill the group."] },
+  list_order_elements: { tr: ["Eleman listesi doğru değil", "Devirli grupta mertebesi $d$ olan $\\varphi(d)$ eleman vardır."], en: ["The list of elements is not right", "A cyclic group has $\\varphi(d)$ elements of order $d$."] },
   diverges: { tr: ["Seri yakınsak değil", "Terimlerin sıfıra gitmesi yetmez; gitmiyorsa seri kesin ıraksaktır. $\\sum\\frac{1}{n^p}$ yalnız $p>1$ iken yakınsar."], en: ["The series does not converge", "Terms going to zero is not enough, and if they don't the series surely diverges. $\\sum\\frac{1}{n^p}$ converges only for $p>1$."] },
   sides_differ: { tr: ["Soldan ve sağdan limit farklı", "Soldan ve sağdan ayrı ayrı yaklaş."], en: ["The one-sided limits differ", "Approach from the left and from the right separately."] }
 };
 
 // lib/messages.ts
-var WORDS2 = { tr: { or: "veya", none: "çözüm yok" }, en: { or: "or", none: "no solution" } }, local = (s, lang) => lang === "en" ? s.replaceAll("\\text{yok}", "\\text{does not exist}").replaceAll("\\text{yakınsak}", "\\text{converges}") : s, point = (at2) => at2.map((q) => `$${symbol(q.name)}=${q.value}$`).join(", "), pick = (lang, tr, en) => lang === "tr" ? tr : en;
+var WORDS3 = { tr: { or: "veya", none: "çözüm yok" }, en: { or: "or", none: "no solution" } }, local = (s, lang) => lang === "en" ? s.replaceAll("\\text{yok}", "\\text{does not exist}").replaceAll("\\text{yakınsak}", "\\text{converges}") : s, point = (at2) => at2.map((q) => `$${symbol(q.name)}=${q.value}$`).join(", "), pick = (lang, tr, en) => lang === "tr" ? tr : en;
 function lineLatex(stmt, lang) {
-  return local(statementToLatex("", stmt, WORDS2[lang]), lang);
+  return local(statementToLatex("", stmt, WORDS3[lang]), lang);
 }
 var UNDEFINED = {
   zero: ["payda sıfır olur", "a denominator is zero"],
@@ -7497,6 +11933,33 @@ var UNDEFINED = {
   root: ["kökün içi negatif olur", "the inside of a root is negative"],
   arc: ["ters fonksiyonun tanım kümesinin dışına çıkılır", "the value is outside the domain of the inverse function"]
 }, why = (w, lang) => (UNDEFINED[w ?? ""] ?? ["ifade tanımsız olur", "the expression is undefined"])[lang === "tr" ? 0 : 1];
+function claimProof(p, t) {
+  let f = p.name ?? "f";
+  switch (p.why) {
+    case "cong":
+      return [t(`$${p.value}$ ile bölünce kalanlar $${p.left}$ ve $${p.right}$.`, `Dividing by $${p.value}$ leaves $${p.left}$ and $${p.right}$.`)];
+    case "hom": {
+      let [a, b] = (p.additive ?? [!0, !0]).map((q) => q ? "+" : "\\cdot ");
+      return [t(`$x=${p.a}$, $y=${p.b}$ al: $${f}(x${a}y)=${p.left}$ ama $${f}(x)${b}${f}(y)=${p.right}$.`, `Take $x=${p.a}$, $y=${p.b}$: $${f}(x${a}y)=${p.left}$ but $${f}(x)${b}${f}(y)=${p.right}$.`)];
+    }
+    case "injective":
+      return [t(`$${p.a}$ ve $${p.b}$ aynı yere gidiyor: $${p.left}$.`, `$${p.a}$ and $${p.b}$ go to the same element, $${p.left}$.`)];
+    case "surjective":
+      return [t(`$${p.a}$ elemanına hiçbir şey gitmiyor.`, `Nothing goes to $${p.a}$.`)];
+    case "iso":
+      return p.case === "size" ? [t(`Birinde ${p.left}, öbüründe ${p.right} eleman var.`, `One has ${p.left} elements, the other ${p.right}.`)] : p.case === "orders" ? [t(`Mertebesi ${p.value} olan eleman sayısı: solda ${p.left}, sağda ${p.right}.`, `Elements of order ${p.value}: ${p.left} on the left, ${p.right} on the right.`)] : [t("Yapıları farklı; elemanları eşleyen bir izomorfizma yok.", "Their structure differs; no isomorphism matches the elements.")];
+    case "cyclic":
+      return [t(`Bu grupta ${p.left} eleman var ama en büyük mertebe ${p.value}. Tek bir eleman grubun tamamını üretemez.`, `The group has ${p.left} elements, but the largest order is ${p.value}. No single element generates it.`)];
+    case "abelian":
+      return [t(`$${p.a}$ ile $${p.b}$ yer değiştirince sonuç değişiyor: $${p.left}$ ve $${p.right}$.`, `Swapping $${p.a}$ and $${p.b}$ changes the result: $${p.left}$ and $${p.right}$.`)];
+    case "even":
+    case "odd":
+      return [t(`$${p.a}$, ${p.value} ikili değiştirmeyle yazılır.`, `$${p.a}$ is a product of ${p.value} swaps.`)];
+    case "in":
+      return [t(`$${p.a}$ bu kümede yok: $${p.left}$.`, `$${p.a}$ is not in this set: $${p.left}$.`)];
+  }
+  return p.case === "identity" ? [t("Birim eleman bu kümede yok.", "The identity is not in this set.")] : p.case === "closed" ? [t(`$${p.a}$ ile $${p.b}$ kümede, ama birlikte $${p.left}$ veriyorlar ve o kümede değil.`, `$${p.a}$ and $${p.b}$ are in the set, but together they give $${p.left}$, which is not.`)] : p.case === "conjugate" ? [t(`$g=${p.a}$, $h=${p.b}$ al: $ghg^{-1}=${p.left}$ ve bu alt grupta değil.`, `Take $g=${p.a}$, $h=${p.b}$: $ghg^{-1}=${p.left}$, which is not in the subgroup.`)] : [t(`$${p.a}$ öbür kümede yok.`, `$${p.a}$ is not in the other set.`)];
+}
 function proofSentences(v, prevNumber, lang) {
   let p = v.proof;
   if (!p) return [];
@@ -7508,8 +11971,69 @@ function proofSentences(v, prevNumber, lang) {
       t("Bu satırdaki sınırlar hâlâ eski değişkenin sınırları.", "The bounds in this line still belong to the old variable.")
     ];
   }
-  let kept = (xs) => xs.filter((x) => !!x);
+  let kept = (xs) => xs.filter((x) => !!x), vec = (v2) => `$(${(v2 ?? []).join(",\\;")})$`, goal = () => {
+    let w = LABEL_WORDS[p.goal];
+    return w ? w[lang === "tr" ? 0 : 1] : "";
+  };
   switch (p.type) {
+    case "component":
+      return [t(`${at2 ? `${at2} koy: ` : ""}${p.row}. bileşen $${p.left}$ olmalı, burada $${p.right}$ çıkıyor.`, `${at2 ? `Put ${at2}: ` : ""}component ${p.row} should be $${p.left}$; here it is $${p.right}$.`)];
+    case "direction":
+      return kept([t(`Doğrunun yönü ${vec(p.expected)} ile orantılı olmalı.`, `The direction must be a multiple of ${vec(p.expected)}.`), p.vector ? t(`Buradaki yön ${vec(p.vector)}; bir sayıyla çarpıp ona ulaşamazsın.`, `Here it is ${vec(p.vector)}, and no number turns one into the other.`) : t("Bu yönde ilerleyince bu satırdaki eşitlik bozuluyor.", "Moving in that direction breaks the equation in this line.")]);
+    case "normal":
+      return [t(`Düzlemin normali ${vec(p.expected)} ile orantılı olmalı.`, `The normal must be a multiple of ${vec(p.expected)}.`), t(`Buradaki normal ${vec(p.vector)}.`, `Here it is ${vec(p.vector)}.`)];
+    case "off_line":
+      return [t(`Doğru ${vec(p.expected)} noktasından geçmeli.`, `The line must go through ${vec(p.expected)}.`), t(`Yazdığın doğru ${vec(p.vector)} noktasından bu yönde gidiyor ve oraya hiç uğramıyor.`, `Yours starts at ${vec(p.vector)} and never gets there.`)];
+    case "off_plane":
+      return [t(`${goal()[0]?.toLocaleUpperCase("tr")}${goal().slice(1)} ${at2} noktasından geçmeli.`, `The ${goal()} must go through ${at2}.`), t(`Yerine koyunca sol taraf $${p.left}$, sağ taraf $${p.right}$.`, `There the left side is $${p.left}$ and the right side $${p.right}$.`)];
+    case "sign":
+      return [t(`Buradaki değer $${p.left}$; $${p.right}$ ile karşılaştırınca bu satır doğru değil.`, `The value here is $${p.left}$; compared with $${p.right}$ this line does not hold.`)];
+    case "length":
+      return [t(`Bu eğrinin yay uzunluğu $${p.left}$, bu satır $${p.right}$ veriyor.`, `The arc length of this curve is $${p.left}$; this line gives $${p.right}$.`)];
+    case "length_vector":
+      return [t("Bu satırın sonucu bir vektör, yay uzunluğu ise bir sayı.", "This line gives a vector, but arc length is a number.")];
+    case "off_surface":
+      return [t(`${at2} koy: eğri ${vec(p.vector)} noktasında.`, `Put ${at2}: the curve is at ${vec(p.vector)}.`), t(`O nokta $${relToLatex(p.rel)}$ denklemini sağlamıyor: $${p.left}$ ve $${p.right}$.`, `That point does not satisfy $${relToLatex(p.rel)}$: $${p.left}$ and $${p.right}$.`)];
+    case "point_fails":
+      return kept([t(`${at2} sorunun çözümü.`, `${at2} solves the problem.`), p.left ? t(`Bu satırda ise sol taraf $${p.left}$, sağ taraf $${p.right}$ oluyor.`, `In this line it gives $${p.left}$ on the left and $${p.right}$ on the right.`) : t("Bu satır onu sağlamıyor.", "This line does not hold there.")]);
+    case "lost_point":
+      return [t(`${at2} noktası da bütün koşulları sağlıyor (orada $f=${p.value}$).`, `${at2} also satisfies every condition (there $f=${p.value}$).`), t("Bu satır onu dışarıda bırakıyor ve başka bir satırda da ele alınmıyor.", "This line leaves it out, and no other line deals with it.")];
+    case "off_constraint":
+      return [t(`${at2} noktasını kısıta koy: sol taraf $${p.left}$, sağ taraf $${p.right}$.`, `Put ${at2} into the constraint: $${p.left}$ on the left, $${p.right}$ on the right.`)];
+    case "not_critical":
+      return [p.constrained ? t(`${at2} noktasında gradyan ${vec(p.vector)}; bu, kısıtın gradyanının katı değil.`, `At ${at2} the gradient is ${vec(p.vector)}, which is not a multiple of the gradient of the constraint.`) : t(`${at2} noktasında gradyan ${vec(p.vector)}, sıfır değil.`, `At ${at2} the gradient is ${vec(p.vector)}, not zero.`)];
+    case "extreme":
+      return [t(`${at2} noktasında fonksiyon $${p.value}$ değerini alıyor; ${p.a === "max" ? "en büyük" : "en küçük"} değer bu.`, `At ${at2} the function is $${p.value}$; that is the ${p.a === "max" ? "largest" : "smallest"} value.`), t(`Bu satırda $${p.right}$ yazıyor.`, `This line says $${p.right}$.`)];
+    case "nature": {
+      let w = LABEL_WORDS[p.a][lang === "tr" ? 0 : 1];
+      return [t(`${at2} noktasında $D=f_{xx}f_{yy}-f_{xy}^2=${p.value}$ ve $f_{xx}=${p.left}$.`, `At ${at2}, $D=f_{xx}f_{yy}-f_{xy}^2=${p.value}$ and $f_{xx}=${p.left}$.`), t(`Bu bir ${w} demek.`, `That makes it a ${w}.`)];
+    }
+    case "order": {
+      let k = p.right, how = p.why === "sum" ? t(`$${p.a}$ elemanını kendisiyle $${k}$ kez topla`, `Add $${p.a}$ to itself $${k}$ times`) : t(`$${p.a}$ elemanının $${k}$. kuvvetini al`, `Take the power $${k}$ of $${p.a}$`);
+      return p.same ? [t(`${how}: birim eleman çıkıyor, ama daha önce de çıkmıştı.`, `${how}: you get the identity, but you got it earlier too.`), t(`İlk kez $${p.value}$ adımda çıkıyor.`, `The first time is at $${p.value}$.`)] : [t(`${how}: $${p.left}$ çıkıyor, birim eleman değil.`, `${how}: you get $${p.left}$, not the identity.`), t(`Birim eleman ilk kez $${p.value}$ adımda geliyor.`, `The identity first comes at $${p.value}$.`)];
+    }
+    case "set":
+      return kept([p.missing ? t(`$${p.missing}$ bu kümede olmalı ama yazılmamış.`, `$${p.missing}$ belongs to this set but is not there.`) : null, p.extra ? t(`$${p.extra}$ bu kümeye ait değil.`, `$${p.extra}$ does not belong to this set.`) : null, t(`Doğrusu $${p.left}$.`, `It should be $${p.left}$.`)].slice(0, 2));
+    case "permutation":
+      return [t(`$${p.a}$ sayısını izle: ${p.back ? "soldaki" : "sağdaki"} döngüden başla. $${p.left}$ sayısına gitmeli.`, `Follow $${p.a}$, starting at the ${p.back ? "left" : "right"}-hand cycle. It should go to $${p.left}$.`), t(`Bu satırda $${p.right}$ sayısına gidiyor.`, `In this line it goes to $${p.right}$.`)];
+    case "for_all":
+      return [t(`${at2} için sol taraf $${p.left}$, sağ taraf $${p.right}$.`, `For ${at2} the left side is $${p.left}$ and the right side $${p.right}$.`)];
+    case "solves":
+      return [t(`${at2} de denklemi sağlıyor ama bu satırda yok.`, `${at2} also solves the equation, but it is not in this line.`)];
+    case "solves_not":
+      return [t(`${at2} denklemi sağlamıyor.`, `${at2} does not solve the equation.`)];
+    case "equal":
+      return [t(`İkisi eşit: $${p.left}$.`, `They are equal: $${p.left}$.`)];
+    case "claim_true":
+      return [t("Bütün elemanlara baktım: söylediğinin tersi doğru.", "I went through all elements: the opposite is true.")];
+    case "list":
+      return kept([p.missing ? t(`$${p.missing}$ listede olmalı.`, `$${p.missing}$ should be in the list.`) : null, p.extra ? t(`$${p.extra}$ listede olmamalı.`, `$${p.extra}$ should not be in the list.`) : null, p.value !== p.right ? t(`Toplam ${p.value} tane var, burada ${p.right} tane yazıyor.`, `There are ${p.value} of them; here there are ${p.right}.`) : null]);
+    case "claim":
+      return claimProof(p, t);
+    case "model":
+      return [];
+    case "model_function":
+      return [t(`Denklemi kurarken bir şey kaymış. ${at2} koy: sorudaki büyüklük $${p.left}$, senin kurduğun $${p.right}$.`, `The set-up is off. Put ${at2}: the quantity in the problem is $${p.left}$, yours is $${p.right}$.`)];
     case "values":
       return p.sides ? [t(`${at2} noktasında bu satırın sol tarafı $${p.left}$, sağ tarafı $${p.right}$.`, `At ${at2} the left side of this line is $${p.left}$ and the right side is $${p.right}$.`)] : v.sides ? [t(`Soldan yaklaşınca $${v.sides[0]}$, sağdan yaklaşınca $${v.sides[1]}$. İkisi farklı, limit yok.`, `From the left it is $${v.sides[0]}$, from the right $${v.sides[1]}$. They differ, so the limit does not exist.`)] : at2 ? [t(`${at2} koy: önceki satır $${p.left}$, bu satır $${p.right}$.`, `Put ${at2}: the previous line gives $${p.left}$, this line $${p.right}$.`)] : [t(`Önceki satırın değeri $${p.left}$, bu satırın değeri $${p.right}$.`, `The previous line is worth $${p.left}$, this line $${p.right}$.`)];
     case "series": {
@@ -7576,6 +12100,7 @@ function fixLatex(v, lead, lang) {
   return v.fix_line ? lineLatex(v.fix_line, lang) : v.fix ? (lead === "=" ? "= " : "") + local(toLatex(v.fix), lang) : null;
 }
 var NOTES = {
+  left_to_right: ["Permütasyonları soldan sağa çarpmışsın. Dersin sağdan sola çarpıyorsa sonuç değişir; en üste hangisi olduğunu yaz.", "You multiplied the permutations from left to right. If your course goes from right to left, the result changes; say which one at the top."],
   squared: ["Kare almak kök ekleyebilir. Bulduğun değerleri sonunda ilk denklemde dene.", "Squaring can add roots. Try your values in the first equation at the end."],
   multiplied: ["Bir ifadeyle çarpmak kök ekleyebilir. Sonunda ilk denklemde dene.", "Multiplying by an expression can add roots. Check in the first equation at the end."],
   domain: ["Bu satır, sorunun tanımsız olduğu değerleri de kabul ediyor. Sonunda tanım kümesine bak.", "This line also accepts values where the problem is undefined. Check the domain at the end."],
@@ -7590,6 +12115,19 @@ function noteText(v, lang) {
   return (v.notes ?? []).map((n) => NOTES[n]?.[lang === "tr" ? 0 : 1]).filter((x) => !!x);
 }
 var UNSURE = {
+  direction: ["Bu çarpım öbür yönde okununca doğru, ama önceki satırlarda ters yönü kullanmışsın. En üste “sağdan sola” ya da “soldan sağa” yaz.", "This product is right when read the other way, but earlier lines used the opposite direction. Write “right to left” or “left to right” at the top."],
+  no_group: ["Hangi grupta çalıştığını bilmiyorum. En üste yaz, örneğin $\\mathbb{Z}_{12}$ ya da $S_4$.", "I don't know which group this is about. Write it at the top, for example $\\mathbb{Z}_{12}$ or $S_4$."],
+  sign: ["Bu satır harf pozitifken doğru, negatifken değil. Aralığı en üste yaz, örneğin $t\\ge 0$, ya da mutlak değer kullan.", "This holds for positive values only. Write the range at the top, for example $t\\ge 0$, or use an absolute value."],
+  equation: ["Bunu çözülecek bir denklem saydım, bir sonuç değil. Bulduğun değeri yerine koyduğun satıra bakabilirim.", "I took this as an equation to solve, not a result. I can check the line where you put your value in."],
+  aim: ["Bu doğruyu ya da düzlemi denetlemem için nokta gerekiyor. En üste yaz, örneğin $t=1$ ya da $P(1,2,3)$.", "I need the point to check this line or plane. Write it at the top, for example $t=1$ or $P(1,2,3)$."],
+  half_line: ["Bu eşitlik doğru, ama tek başına bir düzlem verir. Doğru için bir eşitlik daha gerekir.", "This holds, but on its own it is a plane. A line needs one more equation."],
+  open_set: ["Bu değerin gerçekten alındığını kısıttan göremiyorum; küme sınırsız olabilir.", "I can't see from the constraint that this value is reached; the set may be unbounded."],
+  other_point: ["Bu satır bir çözüm noktasını dışarıda bırakıyor ama orada fonksiyon aynı değeri alıyor. Onu da yazarsan tamam olur.", "This line leaves out one of the points, though the function has the same value there. Add it to be complete."],
+  lagrangian: ["Lagrange fonksiyonunu $f-\\lambda(g-c)$ ya da $f+\\lambda(g-c)$ biçiminde bekliyordum.", "I expected the Lagrange function as $f-\\lambda(g-c)$ or $f+\\lambda(g-c)$."],
+  second_test: ["Burada $D=0$: ikinci türev testi karar vermiyor, ben de veremiyorum.", "Here $D=0$: the second derivative test does not decide, and neither can I."],
+  shape_vector: ["Bu satırda bir vektörle bir sayı karışmış ya da vektörlerin boyları farklı.", "This line mixes a vector with a number, or vectors of different length."],
+  model: ["Bu denklemi sorudaki kurulumla eşleştiremedim. Harfleri sorudaki gibi kullan.", "I couldn't match this equation with the problem. Use the letters the problem uses."],
+  no_points: ["Bu sorunun noktalarını kendim bulamadım, o yüzden karar veremiyorum.", "I couldn't find the points of this problem myself, so I can't decide."],
   ambiguous: ["Bu satır iki türlü okunabiliyor ve birinde doğru. Parantez ekle, örneğin $1/(2x)$.", "This line can be read in two ways and is right in one of them. Add brackets, for example $1/(2x)$."],
   system_lines: ["Bunu sistemin ikinci denklemi saydım. Denklemleri tek satırda noktalı virgülle yazarsan her adıma bakabilirim.", "I took this as another equation of the system. Write the equations on one line with semicolons and I can check every step."],
   log_split: ["Bu açılım yalnız iki parça da pozitifken geçerli. Soruda böyle bir koşul varsa en üste yaz, örneğin $x>1$.", "This split only holds while both parts are positive. If the problem says so, write it at the top, for example $x>1$."],
@@ -7704,7 +12242,7 @@ function fail(message) {
 `), process.exit(3);
 }
 async function engine() {
-  let base = process.env.NEREDE_YANILDIM_CACHE ?? path.join(process.env.XDG_CACHE_HOME ?? (process.platform === "win32" ? process.env.LOCALAPPDATA ?? tmpdir() : path.join(homedir(), ".cache")), "nerede-yanildim"), dir = path.join(base, `${define_PINNED_default.version}-9fa6c1729b77`), files = path.join(base, define_PINNED_default.version);
+  let base = process.env.NEREDE_YANILDIM_CACHE ?? path.join(process.env.XDG_CACHE_HOME ?? (process.platform === "win32" ? process.env.LOCALAPPDATA ?? tmpdir() : path.join(homedir(), ".cache")), "nerede-yanildim"), dir = path.join(base, `${define_PINNED_default.version}-3a0d006d44f9`), files = path.join(base, define_PINNED_default.version);
   mkdirSync(files, { recursive: !0 });
   let good = (f) => {
     let p = path.join(files, f.name);
@@ -7742,7 +12280,7 @@ function answer(check, steps, lang) {
   let lines = steps.map((s) => String(s).trim()).filter(Boolean);
   if (lines.length < 2) return { verdict: "invalid", message: "At least two lines are needed: the problem and one step." };
   if (lines.length > 30) return { verdict: "invalid", message: "At most 30 lines. Split the solution." };
-  let parsed = lines.map(parseLine), out = JSON.parse(check(JSON.stringify(parsed)));
+  let parsed = parseLines(lines), out = JSON.parse(check(JSON.stringify(parsed)));
   if (!Array.isArray(out)) return { verdict: "invalid", message: out.error };
   let bad = out.findIndex((v) => v.status === "wrong"), doubt = out.map((v, i) => ({ v, i })).filter(({ v }) => v.status === "unsure"), text = (i) => {
     let p2 = parsed[i], v = out[i];

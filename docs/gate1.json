@@ -11,28 +11,28 @@
    "found": 192,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 35,
-   "p95_ms": 415,
+   "median_ms": 145,
+   "p95_ms": 1697,
    "slowest": [
     [
-     3615,
-     "definite_integral-289"
-    ],
-    [
-     1481,
+     5638,
      "definite_integral-294"
     ],
     [
-     1162,
-     "equation-114"
+     5528,
+     "definite_integral-289"
     ],
     [
-     1128,
+     4133,
+     "definite_integral-308"
+    ],
+    [
+     3840,
      "equation-115"
     ],
     [
-     1093,
-     "definite_integral-308"
+     3828,
+     "equation-114"
     ]
    ],
    "topics": {
@@ -140,35 +140,35 @@
   },
   "own-cases-2.txt": {
    "right_steps": 332,
-   "right_ok": 331,
-   "right_unsure": 1,
+   "right_ok": 330,
+   "right_unsure": 2,
    "FALSE_ALARM": 0,
    "wrong_steps": 84,
    "found": 84,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 42,
-   "p95_ms": 470,
+   "median_ms": 156,
+   "p95_ms": 1983,
    "slowest": [
     [
-     1929,
+     7348,
      "equation-97"
     ],
     [
-     1535,
+     6236,
      "derivative-134"
     ],
     [
-     1187,
+     4197,
      "derivative-132"
     ],
     [
-     1053,
+     4104,
      "equation-98"
     ],
     [
-     1016,
-     "equation-100"
+     3675,
+     "equation-73"
     ]
    ],
    "topics": {
@@ -214,8 +214,8 @@
     },
     "integral": {
      "right_steps": 49,
-     "right_ok": 49,
-     "right_unsure": 0,
+     "right_ok": 48,
+     "right_unsure": 1,
      "FALSE_ALARM": 0,
      "wrong_steps": 11,
      "found": 11,
@@ -283,28 +283,28 @@
    "found": 0,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 29,
-   "p95_ms": 797,
+   "median_ms": 156,
+   "p95_ms": 3319,
    "slowest": [
     [
-     7865,
-     "definite_integral-16"
-    ],
-    [
-     2388,
-     "equation-121"
-    ],
-    [
-     1659,
+     8002,
      "definite_integral-15"
     ],
     [
-     1492,
-     "definite_integral-13"
+     8001,
+     "definite_integral-16"
     ],
     [
-     1031,
-     "definite_integral-9"
+     7759,
+     "definite_integral-10"
+    ],
+    [
+     6143,
+     "definite_integral-12"
+    ],
+    [
+     5640,
+     "equation-121"
     ]
    ],
    "topics": {
@@ -389,27 +389,27 @@
    "found": 40,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 40,
-   "p95_ms": 479,
+   "median_ms": 172,
+   "p95_ms": 2056,
    "slowest": [
     [
-     1261,
+     5176,
      "a-011"
     ],
     [
-     747,
-     "a-042"
-    ],
-    [
-     717,
+     3561,
      "a-005"
     ],
     [
-     609,
+     3216,
+     "a-042"
+    ],
+    [
+     2568,
      "a-032"
     ],
     [
-     479,
+     2056,
      "a-031"
     ]
    ],
@@ -525,28 +525,28 @@
    "found": 40,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 48,
-   "p95_ms": 500,
+   "median_ms": 191,
+   "p95_ms": 2962,
    "slowest": [
     [
-     1255,
+     5137,
      "b-015"
     ],
     [
-     1003,
+     4365,
      "b-048"
     ],
     [
-     877,
+     4347,
      "b-032"
     ],
     [
-     620,
+     3088,
      "b-030"
     ],
     [
-     500,
-     "b-014"
+     2962,
+     "b-039"
     ]
    ],
    "topics": {
@@ -654,35 +654,35 @@
   },
   "review-right.txt": {
    "right_steps": 970,
-   "right_ok": 931,
-   "right_unsure": 39,
+   "right_ok": 928,
+   "right_unsure": 42,
    "FALSE_ALARM": 0,
    "wrong_steps": 0,
    "found": 0,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 33,
-   "p95_ms": 367,
+   "median_ms": 126,
+   "p95_ms": 1453,
    "slowest": [
     [
-     7142,
-     "extra-256"
-    ],
-    [
-     1841,
-     "extra-274"
-    ],
-    [
-     1786,
-     "eq-382"
-    ],
-    [
-     1738,
+     8477,
      "equation-32"
     ],
     [
-     1387,
-     "extra-273"
+     6943,
+     "extra-274"
+    ],
+    [
+     6849,
+     "eq-382"
+    ],
+    [
+     4586,
+     "extra-276"
+    ],
+    [
+     4219,
+     "definite-129"
     ]
    ],
    "topics": {
@@ -828,8 +828,8 @@
     },
     "extra": {
      "right_steps": 157,
-     "right_ok": 147,
-     "right_unsure": 10,
+     "right_ok": 144,
+     "right_unsure": 13,
      "FALSE_ALARM": 0,
      "wrong_steps": 0,
      "found": 0,
@@ -917,28 +917,28 @@
    "found": 171,
    "wrong_unsure": 6,
    "MISSED": 0,
-   "median_ms": 73,
-   "p95_ms": 552,
+   "median_ms": 391,
+   "p95_ms": 2277,
    "slowest": [
     [
-     4082,
+     4325,
      "s-186"
     ],
     [
-     4058,
-     "s-185"
-    ],
-    [
-     4054,
+     4274,
      "diff-104"
     ],
     [
-     786,
-     "diff-116"
+     4210,
+     "s-185"
     ],
     [
-     775,
+     3579,
      "diff-99"
+    ],
+    [
+     3245,
+     "diff-116"
     ]
    ],
    "topics": {
@@ -1070,6 +1070,904 @@
      "wrong_steps": 11,
      "found": 8,
      "wrong_unsure": 3,
+     "MISSED": 0
+    }
+   }
+  },
+  "blind-c.json": {
+   "right_steps": 216,
+   "right_ok": 215,
+   "right_unsure": 1,
+   "FALSE_ALARM": 0,
+   "wrong_steps": 40,
+   "found": 40,
+   "wrong_unsure": 0,
+   "MISSED": 0,
+   "median_ms": 81,
+   "p95_ms": 1351,
+   "slowest": [
+    [
+     5099,
+     "c-064"
+    ],
+    [
+     3830,
+     "c-061"
+    ],
+    [
+     2481,
+     "c-071"
+    ],
+    [
+     1898,
+     "c-057"
+    ],
+    [
+     1584,
+     "c-062"
+    ]
+   ],
+   "topics": {
+    "inequality": {
+     "right_steps": 69,
+     "right_ok": 69,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 14,
+     "found": 14,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "series": {
+     "right_steps": 44,
+     "right_ok": 44,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 9,
+     "found": 9,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "improper_integral": {
+     "right_steps": 37,
+     "right_ok": 36,
+     "right_unsure": 1,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 7,
+     "found": 7,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "eigenvalue": {
+     "right_steps": 42,
+     "right_ok": 42,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 6,
+     "found": 6,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "homework": {
+     "right_steps": 24,
+     "right_ok": 24,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    }
+   }
+  },
+  "blind-an3.json": {
+   "right_steps": 403,
+   "right_ok": 403,
+   "right_unsure": 0,
+   "FALSE_ALARM": 0,
+   "wrong_steps": 52,
+   "found": 52,
+   "wrong_unsure": 0,
+   "MISSED": 0,
+   "median_ms": 148,
+   "p95_ms": 1119,
+   "slowest": [
+    [
+     3897,
+     "an3-057"
+    ],
+    [
+     3112,
+     "an3-027"
+    ],
+    [
+     1886,
+     "an3-055"
+    ],
+    [
+     1807,
+     "an3-018"
+    ],
+    [
+     1216,
+     "an3-024"
+    ]
+   ],
+   "topics": {
+    "vector_calculus": {
+     "right_steps": 35,
+     "right_ok": 35,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 6,
+     "found": 6,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "frame": {
+     "right_steps": 61,
+     "right_ok": 61,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 7,
+     "found": 7,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "lines_planes": {
+     "right_steps": 57,
+     "right_ok": 57,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 8,
+     "found": 8,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "arc_length": {
+     "right_steps": 34,
+     "right_ok": 34,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "intersection": {
+     "right_steps": 14,
+     "right_ok": 14,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 2,
+     "found": 2,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "partial": {
+     "right_steps": 43,
+     "right_ok": 43,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 6,
+     "found": 6,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "limit2": {
+     "right_steps": 21,
+     "right_ok": 21,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 3,
+     "found": 3,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "lagrange": {
+     "right_steps": 60,
+     "right_ok": 60,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 6,
+     "found": 6,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "critical": {
+     "right_steps": 38,
+     "right_ok": 38,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 5,
+     "found": 5,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "eigenvalue": {
+     "right_steps": 40,
+     "right_ok": 40,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 5,
+     "found": 5,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    }
+   }
+  },
+  "blind-an3b.json": {
+   "right_steps": 375,
+   "right_ok": 374,
+   "right_unsure": 1,
+   "FALSE_ALARM": 0,
+   "wrong_steps": 34,
+   "found": 34,
+   "wrong_unsure": 0,
+   "MISSED": 0,
+   "median_ms": 142,
+   "p95_ms": 1015,
+   "slowest": [
+    [
+     4056,
+     "an3b-039"
+    ],
+    [
+     2707,
+     "an3b-012"
+    ],
+    [
+     1846,
+     "an3b-037"
+    ],
+    [
+     1538,
+     "an3b-004"
+    ],
+    [
+     1015,
+     "an3b-036"
+    ]
+   ],
+   "topics": {
+    "curves": {
+     "right_steps": 70,
+     "right_ok": 70,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 5,
+     "found": 5,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "lines_planes": {
+     "right_steps": 54,
+     "right_ok": 54,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 5,
+     "found": 5,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "arc_length": {
+     "right_steps": 29,
+     "right_ok": 29,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 3,
+     "found": 3,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "intersection": {
+     "right_steps": 18,
+     "right_ok": 17,
+     "right_unsure": 1,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 2,
+     "found": 2,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "partial": {
+     "right_steps": 39,
+     "right_ok": 39,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "limit2": {
+     "right_steps": 18,
+     "right_ok": 18,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 2,
+     "found": 2,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "lagrange": {
+     "right_steps": 57,
+     "right_ok": 57,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "critical": {
+     "right_steps": 39,
+     "right_ok": 39,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 3,
+     "found": 3,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "eigenvalue": {
+     "right_steps": 51,
+     "right_ok": 51,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 6,
+     "found": 6,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    }
+   }
+  },
+  "blind-an3c.json": {
+   "right_steps": 219,
+   "right_ok": 219,
+   "right_unsure": 0,
+   "FALSE_ALARM": 0,
+   "wrong_steps": 21,
+   "found": 21,
+   "wrong_unsure": 0,
+   "MISSED": 0,
+   "median_ms": 128,
+   "p95_ms": 826,
+   "slowest": [
+    [
+     1580,
+     "an3c-023"
+    ],
+    [
+     952,
+     "an3c-001"
+    ],
+    [
+     826,
+     "an3c-007"
+    ],
+    [
+     683,
+     "an3c-045"
+    ],
+    [
+     614,
+     "an3c-032"
+    ]
+   ],
+   "topics": {
+    "curves": {
+     "right_steps": 39,
+     "right_ok": 39,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "lines_planes": {
+     "right_steps": 33,
+     "right_ok": 33,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 3,
+     "found": 3,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "arc_length": {
+     "right_steps": 17,
+     "right_ok": 17,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 2,
+     "found": 2,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "intersection": {
+     "right_steps": 14,
+     "right_ok": 14,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 2,
+     "found": 2,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "partial": {
+     "right_steps": 26,
+     "right_ok": 26,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 2,
+     "found": 2,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "limit2": {
+     "right_steps": 8,
+     "right_ok": 8,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 1,
+     "found": 1,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "lagrange": {
+     "right_steps": 32,
+     "right_ok": 32,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 2,
+     "found": 2,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "critical": {
+     "right_steps": 18,
+     "right_ok": 18,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 2,
+     "found": 2,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "eigenvalue": {
+     "right_steps": 32,
+     "right_ok": 32,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 3,
+     "found": 3,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    }
+   }
+  },
+  "blind-alg.json": {
+   "right_steps": 295,
+   "right_ok": 295,
+   "right_unsure": 0,
+   "FALSE_ALARM": 0,
+   "wrong_steps": 44,
+   "found": 44,
+   "wrong_unsure": 0,
+   "MISSED": 0,
+   "median_ms": 2,
+   "p95_ms": 5,
+   "slowest": [
+    [
+     48,
+     "alg-068"
+    ],
+    [
+     38,
+     "alg-066"
+    ],
+    [
+     21,
+     "alg-071"
+    ],
+    [
+     8,
+     "alg-028"
+    ],
+    [
+     6,
+     "alg-104"
+    ]
+   ],
+   "topics": {
+    "order": {
+     "right_steps": 47,
+     "right_ok": 47,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 7,
+     "found": 7,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "cyclic": {
+     "right_steps": 45,
+     "right_ok": 45,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 7,
+     "found": 7,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "cosets": {
+     "right_steps": 36,
+     "right_ok": 36,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 5,
+     "found": 5,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "permutations": {
+     "right_steps": 52,
+     "right_ok": 52,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 8,
+     "found": 8,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "homomorphisms": {
+     "right_steps": 52,
+     "right_ok": 52,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 6,
+     "found": 6,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "quotients": {
+     "right_steps": 39,
+     "right_ok": 39,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 7,
+     "found": 7,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "congruences": {
+     "right_steps": 24,
+     "right_ok": 24,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    }
+   }
+  },
+  "blind-algb.json": {
+   "right_steps": 283,
+   "right_ok": 282,
+   "right_unsure": 1,
+   "FALSE_ALARM": 0,
+   "wrong_steps": 29,
+   "found": 29,
+   "wrong_unsure": 0,
+   "MISSED": 0,
+   "median_ms": 3,
+   "p95_ms": 28,
+   "slowest": [
+    [
+     40,
+     "algb-048"
+    ],
+    [
+     39,
+     "algb-052"
+    ],
+    [
+     38,
+     "algb-046"
+    ],
+    [
+     28,
+     "algb-074"
+    ],
+    [
+     23,
+     "algb-051"
+    ]
+   ],
+   "topics": {
+    "order": {
+     "right_steps": 35,
+     "right_ok": 35,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "cyclic": {
+     "right_steps": 44,
+     "right_ok": 44,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "cosets": {
+     "right_steps": 33,
+     "right_ok": 33,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "permutations": {
+     "right_steps": 52,
+     "right_ok": 51,
+     "right_unsure": 1,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 5,
+     "found": 5,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "homomorphisms": {
+     "right_steps": 57,
+     "right_ok": 57,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 5,
+     "found": 5,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "quotients": {
+     "right_steps": 41,
+     "right_ok": 41,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "congruences": {
+     "right_steps": 21,
+     "right_ok": 21,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 3,
+     "found": 3,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    }
+   }
+  },
+  "blind-algc.json": {
+   "right_steps": 195,
+   "right_ok": 192,
+   "right_unsure": 3,
+   "FALSE_ALARM": 0,
+   "wrong_steps": 20,
+   "found": 20,
+   "wrong_unsure": 0,
+   "MISSED": 0,
+   "median_ms": 3,
+   "p95_ms": 7,
+   "slowest": [
+    [
+     40,
+     "algc-029"
+    ],
+    [
+     26,
+     "algc-031"
+    ],
+    [
+     7,
+     "algc-008"
+    ],
+    [
+     7,
+     "algc-034"
+    ],
+    [
+     7,
+     "algc-035"
+    ]
+   ],
+   "topics": {
+    "order": {
+     "right_steps": 25,
+     "right_ok": 25,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 2,
+     "found": 2,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "cyclic": {
+     "right_steps": 30,
+     "right_ok": 30,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "cosets": {
+     "right_steps": 28,
+     "right_ok": 28,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 2,
+     "found": 2,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "permutations": {
+     "right_steps": 32,
+     "right_ok": 29,
+     "right_unsure": 3,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "homomorphisms": {
+     "right_steps": 37,
+     "right_ok": 37,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "quotients": {
+     "right_steps": 27,
+     "right_ok": 27,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 2,
+     "found": 2,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "congruences": {
+     "right_steps": 16,
+     "right_ok": 16,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 2,
+     "found": 2,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    }
+   }
+  },
+  "blind-algd.json": {
+   "right_steps": 242,
+   "right_ok": 241,
+   "right_unsure": 1,
+   "FALSE_ALARM": 0,
+   "wrong_steps": 18,
+   "found": 18,
+   "wrong_unsure": 0,
+   "MISSED": 0,
+   "median_ms": 2,
+   "p95_ms": 39,
+   "slowest": [
+    [
+     62,
+     "algd-033"
+    ],
+    [
+     40,
+     "algd-032"
+    ],
+    [
+     39,
+     "algd-035"
+    ],
+    [
+     39,
+     "algd-039"
+    ],
+    [
+     18,
+     "algd-036"
+    ]
+   ],
+   "topics": {
+    "order": {
+     "right_steps": 29,
+     "right_ok": 29,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 2,
+     "found": 2,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "cyclic": {
+     "right_steps": 38,
+     "right_ok": 38,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 3,
+     "found": 3,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "cosets": {
+     "right_steps": 32,
+     "right_ok": 32,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 3,
+     "found": 3,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "permutations": {
+     "right_steps": 47,
+     "right_ok": 47,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "homomorphisms": {
+     "right_steps": 51,
+     "right_ok": 50,
+     "right_unsure": 1,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 3,
+     "found": 3,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "quotients": {
+     "right_steps": 31,
+     "right_ok": 31,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 2,
+     "found": 2,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "congruences": {
+     "right_steps": 14,
+     "right_ok": 14,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 1,
+     "found": 1,
+     "wrong_unsure": 0,
      "MISSED": 0
     }
    }

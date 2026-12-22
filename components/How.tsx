@@ -16,6 +16,7 @@ export function How({ lang }: { lang: Lang }) {
       <section className="page"><h2>{h.decide}</h2>{h.decideText.map((p) => <p key={p}>{p}</p>)}</section>
       <section className="page"><h2>{h.trust}</h2><p>{h.numbers(n)}</p><p>{h.origin}</p></section>
       <section className="page"><h2>{h.limits}</h2><ul>{h.limitsText.map((p) => <li key={p}>{p}</li>)}</ul></section>
+      <section className="page"><h2>{h.install}</h2>{h.installText.map((p) => <p key={p}>{p}</p>)}</section>
       <section className="page"><h2>{h.agents}</h2><p>{h.agentsText}</p></section>
       <section className="page"><h2>{h.privacy}</h2><p>{h.privacyText}</p>
         <p>{h.built} <a href="/engine-licences.txt">{h.licences}</a>. {h.contact} <a href="mailto:cemyildizcy@hotmail.com">cemyildizcy@hotmail.com</a></p></section>
