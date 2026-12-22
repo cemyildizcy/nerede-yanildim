@@ -11,27 +11,27 @@
    "found": 192,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 145,
-   "p95_ms": 1697,
+   "median_ms": 37,
+   "p95_ms": 417,
    "slowest": [
     [
-     5638,
-     "definite_integral-294"
-    ],
-    [
-     5528,
+     3685,
      "definite_integral-289"
     ],
     [
-     4133,
+     1426,
      "definite_integral-308"
     ],
     [
-     3840,
+     1377,
+     "definite_integral-294"
+    ],
+    [
+     1175,
      "equation-115"
     ],
     [
-     3828,
+     1140,
      "equation-114"
     ]
    ],
@@ -147,27 +147,27 @@
    "found": 84,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 156,
-   "p95_ms": 1983,
+   "median_ms": 38,
+   "p95_ms": 482,
    "slowest": [
     [
-     7348,
+     1831,
      "equation-97"
     ],
     [
-     6236,
+     1588,
      "derivative-134"
     ],
     [
-     4197,
+     1140,
      "derivative-132"
     ],
     [
-     4104,
+     1102,
      "equation-98"
     ],
     [
-     3675,
+     956,
      "equation-73"
     ]
    ],
@@ -283,28 +283,28 @@
    "found": 0,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 156,
-   "p95_ms": 3319,
+   "median_ms": 30,
+   "p95_ms": 830,
    "slowest": [
     [
-     8002,
-     "definite_integral-15"
-    ],
-    [
-     8001,
+     7987,
      "definite_integral-16"
     ],
     [
-     7759,
+     2454,
+     "equation-121"
+    ],
+    [
+     1655,
+     "definite_integral-15"
+    ],
+    [
+     1496,
      "definite_integral-10"
     ],
     [
-     6143,
-     "definite_integral-12"
-    ],
-    [
-     5640,
-     "equation-121"
+     1474,
+     "definite_integral-13"
     ]
    ],
    "topics": {
@@ -389,27 +389,27 @@
    "found": 40,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 172,
-   "p95_ms": 2056,
+   "median_ms": 42,
+   "p95_ms": 546,
    "slowest": [
     [
-     5176,
+     1353,
      "a-011"
     ],
     [
-     3561,
-     "a-005"
-    ],
-    [
-     3216,
+     808,
      "a-042"
     ],
     [
-     2568,
+     704,
+     "a-005"
+    ],
+    [
+     639,
      "a-032"
     ],
     [
-     2056,
+     546,
      "a-031"
     ]
    ],
@@ -525,28 +525,28 @@
    "found": 40,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 191,
-   "p95_ms": 2962,
+   "median_ms": 45,
+   "p95_ms": 484,
    "slowest": [
     [
-     5137,
+     1205,
      "b-015"
     ],
     [
-     4365,
+     977,
      "b-048"
     ],
     [
-     4347,
+     861,
      "b-032"
     ],
     [
-     3088,
+     564,
      "b-030"
     ],
     [
-     2962,
-     "b-039"
+     484,
+     "b-014"
     ]
    ],
    "topics": {
@@ -661,28 +661,28 @@
    "found": 0,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 126,
-   "p95_ms": 1453,
+   "median_ms": 31,
+   "p95_ms": 343,
    "slowest": [
     [
-     8477,
+     1840,
      "equation-32"
     ],
     [
-     6943,
+     1782,
      "extra-274"
     ],
     [
-     6849,
+     1555,
      "eq-382"
     ],
     [
-     4586,
-     "extra-276"
+     1364,
+     "extra-273"
     ],
     [
-     4219,
-     "definite-129"
+     1171,
+     "extra-276"
     ]
    ],
    "topics": {
@@ -917,28 +917,28 @@
    "found": 171,
    "wrong_unsure": 6,
    "MISSED": 0,
-   "median_ms": 391,
-   "p95_ms": 2277,
+   "median_ms": 85,
+   "p95_ms": 561,
    "slowest": [
     [
-     4325,
+     4080,
      "s-186"
     ],
     [
-     4274,
-     "diff-104"
-    ],
-    [
-     4210,
+     4053,
      "s-185"
     ],
     [
-     3579,
+     4051,
+     "diff-104"
+    ],
+    [
+     812,
      "diff-99"
     ],
     [
-     3245,
-     "diff-116"
+     757,
+     "eq-153"
     ]
    ],
    "topics": {
@@ -1083,28 +1083,28 @@
    "found": 40,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 81,
-   "p95_ms": 1351,
+   "median_ms": 54,
+   "p95_ms": 1128,
    "slowest": [
     [
-     5099,
+     3994,
      "c-064"
     ],
     [
-     3830,
+     2846,
      "c-061"
     ],
     [
-     2481,
+     1958,
      "c-071"
     ],
     [
-     1898,
+     1333,
      "c-057"
     ],
     [
-     1584,
-     "c-062"
+     1170,
+     "c-093"
     ]
    ],
    "topics": {
@@ -1169,27 +1169,27 @@
    "found": 52,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 148,
-   "p95_ms": 1119,
+   "median_ms": 133,
+   "p95_ms": 910,
    "slowest": [
     [
-     3897,
+     3660,
      "an3-057"
     ],
     [
-     3112,
+     2508,
      "an3-027"
     ],
     [
-     1886,
+     1556,
      "an3-055"
     ],
     [
-     1807,
+     1454,
      "an3-018"
     ],
     [
-     1216,
+     1093,
      "an3-024"
     ]
    ],
@@ -1305,27 +1305,27 @@
    "found": 34,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 142,
-   "p95_ms": 1015,
+   "median_ms": 129,
+   "p95_ms": 988,
    "slowest": [
     [
-     4056,
+     4049,
      "an3b-039"
     ],
     [
-     2707,
+     2453,
      "an3b-012"
     ],
     [
-     1846,
+     1703,
      "an3b-037"
     ],
     [
-     1538,
+     1430,
      "an3b-004"
     ],
     [
-     1015,
+     988,
      "an3b-036"
     ]
    ],
@@ -1431,28 +1431,28 @@
    "found": 21,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 128,
-   "p95_ms": 826,
+   "median_ms": 124,
+   "p95_ms": 828,
    "slowest": [
     [
-     1580,
+     1549,
      "an3c-023"
     ],
     [
-     952,
+     843,
      "an3c-001"
     ],
     [
-     826,
+     828,
      "an3c-007"
     ],
     [
-     683,
+     640,
      "an3c-045"
     ],
     [
-     614,
-     "an3c-032"
+     573,
+     "an3c-019"
     ]
    ],
    "topics": {
@@ -1558,27 +1558,27 @@
    "wrong_unsure": 0,
    "MISSED": 0,
    "median_ms": 2,
-   "p95_ms": 5,
+   "p95_ms": 7,
    "slowest": [
     [
-     48,
+     44,
      "alg-068"
     ],
     [
-     38,
+     40,
      "alg-066"
     ],
     [
-     21,
+     20,
      "alg-071"
     ],
     [
-     8,
+     7,
      "alg-028"
     ],
     [
-     6,
-     "alg-104"
+     7,
+     "alg-074"
     ]
    ],
    "topics": {
@@ -1664,27 +1664,27 @@
    "wrong_unsure": 0,
    "MISSED": 0,
    "median_ms": 3,
-   "p95_ms": 28,
+   "p95_ms": 30,
    "slowest": [
     [
-     40,
-     "algb-048"
-    ],
-    [
-     39,
+     50,
      "algb-052"
     ],
     [
-     38,
+     39,
      "algb-046"
+    ],
+    [
+     39,
+     "algb-048"
+    ],
+    [
+     30,
+     "algb-051"
     ],
     [
      28,
      "algb-074"
-    ],
-    [
-     23,
-     "algb-051"
     ]
    ],
    "topics": {
@@ -1769,20 +1769,16 @@
    "found": 20,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 3,
+   "median_ms": 2,
    "p95_ms": 7,
    "slowest": [
     [
-     40,
+     47,
      "algc-029"
     ],
     [
-     26,
+     16,
      "algc-031"
-    ],
-    [
-     7,
-     "algc-008"
     ],
     [
      7,
@@ -1790,7 +1786,11 @@
     ],
     [
      7,
-     "algc-035"
+     "algc-047"
+    ],
+    [
+     6,
+     "algc-008"
     ]
    ],
    "topics": {
@@ -1875,27 +1875,27 @@
    "found": 18,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 2,
-   "p95_ms": 39,
+   "median_ms": 3,
+   "p95_ms": 40,
    "slowest": [
     [
-     62,
+     65,
      "algd-033"
     ],
     [
-     40,
-     "algd-032"
-    ],
-    [
-     39,
+     41,
      "algd-035"
     ],
     [
-     39,
+     40,
      "algd-039"
     ],
     [
-     18,
+     39,
+     "algd-032"
+    ],
+    [
+     17,
      "algd-036"
     ]
    ],

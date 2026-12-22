@@ -102,8 +102,10 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .stage { max-width: 1040px; margin: 0 auto; padding: 6px 34px 40px 16px; }
 .stage .page { min-height: 46vh; }
 .dock { position: sticky; bottom: 0; z-index: 5; margin: 44px -18px 0 0; background: var(--navy); color: #fff; border-radius: 14px 14px 0 0; padding: 10px 14px calc(12px + env(safe-area-inset-bottom)); }
+.dock { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; } .keyboard { grid-column: 1 / -1; width: 100%; }
+.with-keys .status { grid-column: 1 / -1; } .with-keys .status:not(:empty) { padding: 0 4px 8px; } .with-keys .bar { grid-column: 1 / -1; justify-content: flex-end; }
 .bar { display: flex; align-items: center; gap: 12px; }
-.status { flex: 1; min-width: 0; font-size: 1.05rem; line-height: 1.3; }
+.status { min-width: 0; font-size: 1.05rem; line-height: 1.3; }
 .bar .main { min-height: 52px; min-width: 148px; font-size: 1.15rem; }
 .toggle { background: transparent; color: #fff; border-color: #7785b4; }
 .toggle:hover { background: #26356e; }
@@ -113,15 +115,16 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .panes button { flex: 1; min-height: 40px; padding: 2px 6px; background: transparent; border-color: transparent; border-radius: 6px; color: #fff; font-size: 1rem; }
 .panes button:hover { background: #26356e; }
 .panes button[aria-pressed="true"] { border-color: var(--desk); }
-.keys { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
-.keys button { min-height: 46px; padding: 0 2px; border: 0; border-radius: 6px; background: #e6ebf8; font-size: 1.12rem; }
+.keys { --key: 46px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-rows: var(--key); align-content: end; gap: 5px; min-height: calc(var(--rows) * (var(--key) + 5px) - 5px); }
+.keys .katex { white-space: nowrap; }
+.keys button { min-height: 0; overflow: hidden; padding: 0 2px; border: 0; border-radius: 6px; background: #e6ebf8; font-size: 1.12rem; }
 .keys button:hover { background: #fff; }
 .keys .long { font-size: .92rem; letter-spacing: -.02em; }
 .keys .digit { background: #fff; font-weight: 700; }
 .keys .act, .bottom .act { background: #3a4a86; color: #fff; }
 .keys .act:hover, .bottom .act:hover { background: #4b5da3; }
 .keys .katex { font-size: 1.08em; }
-.bottom { display: grid; grid-template-columns: 2fr 1fr 2fr; gap: 5px; margin-top: 5px; }
+.bottom { display: grid; grid-template-columns: 2fr 1fr 1fr 2fr; gap: 5px; margin-top: 5px; }
 .bottom button { border: 0; border-radius: 6px; padding: 4px 8px; }
 .bottom svg { width: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
 .bottom .enter { background: var(--desk); font-weight: 700; }
@@ -197,7 +200,7 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
   .ink { padding: 0 8px 0 6px; } .is-open .ink::before { inset: 0 4px 0 3px; } .drop { right: 4px; }
   .stage { padding: 2px 20px 0 8px; } .stage .page { min-height: 40vh; }
   .dock { margin: 30px -20px 0 -8px; padding: 6px 6px calc(8px + env(safe-area-inset-bottom)); border-radius: 12px 12px 0 0; }
-  .keys button { min-height: 43px; } .panes { margin-bottom: 4px; } .panes button { min-height: 36px; font-size: .95rem; } .keyboard { margin-bottom: 6px; }
+  .keys { --key: 43px; } .panes { margin-bottom: 4px; } .panes button { min-height: 36px; font-size: .95rem; } .keyboard { margin-bottom: 6px; }
   .bar .main { min-height: 48px; min-width: 124px; } .toggle { padding: 4px 10px; font-size: .95rem; } .status { font-size: .98rem; }
   .graph svg text { font-size: 19px; } .graph svg .note-text { font-size: 27px; }
   .answer { padding-left: 14px; } .correction { padding: 10px 12px 12px 2px; } .says { font-size: 1.3rem; } .says h2 { font-size: 1.75rem; }
@@ -265,3 +268,9 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .page .katex { white-space: normal; } .ask .katex, .worded .katex, .cards .katex, .reasons .katex, .written-steps .katex { font-size: 1.06em; }
 @media (max-width: 599px) { .ask { font-size: 1.14rem; } .book h1.ask { font-size: 1.3rem; } .page-title { padding: 0 12px 8px 60px; } .written-steps li { grid-template-columns: 30px minmax(0, 1fr); } .book .page.proof { padding-left: 60px; } }
 .offline { font-weight: 650; }
+.long-line .katex { font-size: 1.12em !important; }
+@media (max-width: 599px) {
+  /* always in the same place, whatever is written above it */
+  .dock { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; } .stage { padding-bottom: 110px; } .stage.with-keys { padding-bottom: 470px; }
+  .line { scroll-margin: 12px 0 110px; } .with-keys .line { scroll-margin-bottom: 470px; }
+}

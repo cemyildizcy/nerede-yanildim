@@ -228,11 +228,33 @@ def show(v):
     q = near_fraction(v)
     if q is not None:
         return show(q)
+    nice = _closed_form(v)
+    if nice:
+        return nice
     s = mp.nstr(v, 6)
     if "e" in s:
         m, e = s.split("e")
         return f"{m} \\cdot 10^{{{int(e)}}}"
     return s
+
+
+def _closed_form(v):
+    """sqrt(2), 3 sqrt(5)/2 or 10 pi instead of six digits, when the number is one of them."""
+    sign, w = ("-", -v) if v < 0 else ("", v)
+    q = near_fraction(w / mp.pi)
+    if q is not None and q and q.denominator <= 12 and q.numerator <= 400:
+        top = ("" if q.numerator == 1 else str(q.numerator)) + "\\pi"
+        return sign + (top if q.denominator == 1 else f"\\frac{{{top}}}{{{q.denominator}}}")
+    q = near_fraction(w * w)
+    if q is None or not q or q.denominator > 60 or q.numerator > 4000:
+        return None
+    n, out = q.numerator * q.denominator, 1  # sqrt(a/b) = sqrt(ab)/b
+    for k in range(60, 1, -1):
+        if n % (k * k) == 0:
+            n, out = n // (k * k), out * k
+    r = Fraction(out, q.denominator)
+    top = ("" if r.numerator == 1 else str(r.numerator)) + f"\\sqrt{{{n}}}"
+    return sign + (top if r.denominator == 1 else f"\\frac{{{top}}}{{{r.denominator}}}")
 
 
 def near_fraction(v):

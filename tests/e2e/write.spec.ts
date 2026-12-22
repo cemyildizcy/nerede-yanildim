@@ -56,7 +56,7 @@ test("hints open one at a time, the correction goes into the line, and the work 
   await page.getByRole("button", { name: "İpucu" }).click();
   await expect(page.locator(".hints li")).toHaveCount(1);
   await expect(page.locator(".hints li").last()).toBeFocused();
-  await page.getByRole("button", { name: "Bir ipucu daha" }).click();
+  // the circle has shown where to look, so the first hint is already the rule
   await expect(page.locator(".hints")).toContainText("sınırlar eski kalmış");
   await page.getByRole("button", { name: "Bir ipucu daha" }).click();
   await page.getByRole("button", { name: "Bunu satıra yaz" }).click();
@@ -132,4 +132,35 @@ test("the graph follows the slider", async ({ page }) => {
   await expect(page.locator(".readout")).toContainText("25");
   await expect(page.locator(".readout")).toContainText("13");
   await expect(page.locator(".stroke-gap")).toHaveCount(1);
+});
+
+// Both come from the first student who tried the page on a phone.
+test("the helix with the screen keys only: keys stay where they are, erasing gets through empty boxes", async ({ page }, info) => {
+  await openPage(page, "/yaz?soru=analiz3-egri-1");
+  await page.locator("math-field").click();
+  let taps = 0;
+  const key = async (name: string): Promise<void> => { taps++; await page.locator(".keyboard").getByRole("button", { name, exact: true }).click(); };
+  const value = (): Promise<string> => page.locator("math-field").evaluate((m) => (m as unknown as { value: string }).value);
+  await key("karekök");
+  await key("üç bileşenli vektör");
+  for (let k = 0; k < 6 && (await value()); k++) await key("Sil");
+  expect(await value()).toBe("");
+  taps = 0;
+  for (const k of ["r nin türevi".replace(" nin", "’nin"), "eşittir", "üç bileşenli vektör", "eksi", "sinüs", "t", "sağa git", "sağa git", "kosinüs", "t", "sağa git", "sağa git", "1"]) await key(k);
+  await key("Yeni satır");
+  const place = async (): Promise<number> => (await page.locator(".keyboard").getByRole("button", { name: "eşittir", exact: true }).boundingBox())!.y;
+  for (const k of ["boy", "r’nin türevi", "sağa git", "eşittir", "1"]) await key(k);
+  await check(page);
+  await expect(page.locator(".answer.shown")).toContainText("doğru değer");
+  await page.getByRole("button", { name: "Düzelt ve devam et" }).click();
+  await page.waitForTimeout(300);
+  const before = await place();
+  await key("Sil");
+  await key("karekök");
+  if (info.project.name === "phone") expect(Math.abs((await place()) - before)).toBeLessThan(2);
+  await key("2");
+  await check(page);
+  await expect(page.locator(".praise")).toBeVisible({ timeout: READY });
+  console.log(`${info.project.name}: ${taps} taps for the helix, mistake and correction included`);
+  expect(taps).toBeLessThan(32);
 });

@@ -180,7 +180,7 @@ test("no accessibility violations on any page", async ({ page }) => {
   await page.locator("math-field").click();
   await paste(page, "x^3 = 4x\nx^2 = 4\nx = ±2");
   await check(page);
-  for (const b of ["İpucu", "Bir ipucu daha", "Bir ipucu daha"]) await page.getByRole("button", { name: b }).click();
+  for (const b of ["İpucu", "Bir ipucu daha"]) await page.getByRole("button", { name: b }).click();
   expect(await scan(page), "with a correction").toEqual([]);
 });
 

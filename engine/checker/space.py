@@ -607,7 +607,7 @@ class Space:
 
     def proof(self, res, k=None):
         at = [{"name": n, "value": show(q)} for n, q in sorted(res.env.items())]
-        p = {"type": "component" if k is not None else "values", "at": at, "left": show(res.a), "right": show(res.b)}
+        p = {"type": "component" if k is not None else "values", "at": at, "left": show(res.a), "right": show(res.b), "truth": True}
         if k is not None:
             p["row"] = k + 1
         return p

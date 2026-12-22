@@ -50,7 +50,7 @@ export function Write({ lang }: { lang: Lang }) {
   if (!work) return <div className="stage"><div className="page" /></div>;
   const { task } = work;
   const title = task
-    ? <><p className="where">{COURSES[task.course].name[lang]}, {COURSES[task.course].topics[task.topic][lang].toLocaleLowerCase(lang)}</p><h2 className="ask"><Rich text={task.text[lang]} /></h2></>
+    ? <><p className="where">{COURSES[task.course].name[lang]}: {COURSES[task.course].topics[task.topic][lang]}</p><h2 className="ask"><Rich text={task.text[lang]} /></h2></>
     : work.title ?? (work.key.startsWith("blank") ? t.ownNote : undefined);
   const course: Course | undefined = task && COURSES[task.course].engine;
   return (

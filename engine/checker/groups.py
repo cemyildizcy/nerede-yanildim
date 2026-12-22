@@ -717,7 +717,7 @@ class Groups:
         if isinstance(u, El) and u.g.kind in ("S", "A") and isinstance(v, El) and len(u.x) == len(v.x):
             i = next(i for i in range(len(u.x)) if u.x[i] != v.x[i])
             return {"type": "permutation", "at": [], "a": str(i + 1), "left": str(u.x[i] + 1), "right": str(v.x[i] + 1), "back": self.back}
-        return {"type": "values", "at": [], "left": self.show(u), "right": self.show(v)}
+        return {"type": "values", "at": [], "left": self.show(u), "right": self.show(v), "truth": True}
 
     def diagnose(self, raw, u, v):
         k = raw.get("k") if raw["t"] == "g" else None

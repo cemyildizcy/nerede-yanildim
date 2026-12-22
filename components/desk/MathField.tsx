@@ -78,7 +78,7 @@ export function MathField(p: Props) {
         e.preventDefault();
         e.stopPropagation();
         if (lines.length > 1) now.current.onPasteLines(lines);
-        else { mf.insert(toEditor(lines[0], now.current.lang)); now.current.onChange(mf.getValue("latex")); }
+        else { mf.insert(toEditor(lines[0], now.current.lang, now.current.course)); now.current.onChange(mf.getValue("latex")); }
       }, { capture: true });
       field.current = mf;
       setState("visual");
@@ -89,8 +89,8 @@ export function MathField(p: Props) {
   useEffect(() => {
     const mf = field.current;
     // changed from outside, for example by "write this line"
-    if (mf && mf.getValue("latex") !== p.value && toEditor(p.value, p.lang) !== mf.getValue("latex")) mf.value = toEditor(p.value, p.lang);
-  }, [p.value, p.lang]);
+    if (mf && mf.getValue("latex") !== p.value && toEditor(p.value, p.lang, p.course) !== mf.getValue("latex")) mf.value = toEditor(p.value, p.lang, p.course);
+  }, [p.value, p.lang, p.course]);
   // on a phone our keyboard replaces the system one; when ours is closed the system one may come
   useEffect(() => {
     const sink = field.current?.shadowRoot?.querySelector("[part=keyboard-sink]");
@@ -110,7 +110,20 @@ export function MathField(p: Props) {
       if (mf) { mf.focus(); mf.insert(tex, { selectionMode: "placeholder", focus: true }); now.current.onChange(mf.getValue("latex")); }
       else now.current.onChange(now.current.value + tex.replace(/#[@?0]/g, ""));
     },
-    command(name) { const mf = field.current; if (mf) { mf.focus(); mf.executeCommand(name as "deleteBackward"); now.current.onChange(mf.getValue("latex")); } },
+    command(name) {
+      const mf = field.current;
+      if (!mf) { if (name === "deleteBackward") now.current.onChange(now.current.value.slice(0, -1)); return; }
+      mf.focus();
+      const before = mf.getValue("latex");
+      mf.executeCommand(name as "deleteBackward");
+      if (name === "deleteBackward") {
+        // stepping into an empty box is not deleting: go on until something is gone, and take a frame of empty boxes as a whole
+        for (let k = 0; k < 8 && before && mf.getValue("latex") === before; k++) mf.executeCommand("deleteBackward");
+        const left = mf.getValue("latex").replace(/\\placeholder(?:\[[^\]]*\])?\{[^{}]*\}/g, "").replace(/\\(?:left|right|sqrt|frac|sin|cos|langle|rangle|lbrace|rbrace|vert)(?![a-z])|[\\{}()[\],|\s]/g, "");
+        if (!left && mf.getValue("latex")) mf.value = "";
+      }
+      now.current.onChange(mf.getValue("latex"));
+    },
     focus() { (field.current ?? text.current)?.focus(); },
   }), []);
 

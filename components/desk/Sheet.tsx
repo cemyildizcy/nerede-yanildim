@@ -172,6 +172,13 @@ export function Sheet({ lang, start, task, title, onFinish, children }: { lang: 
     onFinish?.(f);
   }
 
+  // the keyboard lies over the page on a phone: keep the open line above it
+  useEffect(() => {
+    if (active === null) return;
+    const id = window.setTimeout(() => page.current?.querySelector(".line.is-open")?.scrollIntoView({ block: "nearest" }), 80);
+    return () => window.clearTimeout(id);
+  }, [active, keys]);
+
   const verify = useCallback<Verify>((texts) => engine.current!.check(parseLines(texts)), []);
   const press = (k: Key): void => { if (k.run) field.current?.command(k.run); else if (k.put) field.current?.insert(k.put); };
   const word = (v: Verdict): string => (v.status === "given" ? (v.code === "definition" ? t.definition : v.code === "assumption" ? t.assumption : ["expression", "path"].includes(v.code) ? t.sideNote : t.given) : t[v.status]);
@@ -202,7 +209,7 @@ export function Sheet({ lang, start, task, title, onFinish, children }: { lang: 
                       {lines.length > 1 && <button type="button" className="drop" aria-label={`${t.removeLine}: ${t.line(i + 1)}`} onClick={() => remove(l.id)}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" /></svg></button>}
                     </>
                   ) : (
-                    <button type="button" className="written" onClick={() => { setActive(l.id); setKeys(true); }}>
+                    <button type="button" className={l.text.length > 70 ? "written long-line" : "written"} onClick={() => { setActive(l.id); setKeys(true); }}>
                       <span className="away">{label(i + 1)}, {t.openLine}: </span>
                       {p?.ok ? <Maths block tex={m ? markedLatex(p.stmt, m, WORDS[lang]) : lineLatex(p.stmt, lang)} /> : l.text.trim() ? <span className="raw">{l.text}</span> : <span className="empty">{empty(i)}</span>}
                     </button>
@@ -228,9 +235,9 @@ export function Sheet({ lang, start, task, title, onFinish, children }: { lang: 
       </div>
 
       <div className="dock">
-        {keys && active !== null && <Keyboard key={course ?? "usual"} course={course} lang={lang} onKey={press} onDelete={() => field.current?.command("deleteBackward")} onEnter={() => enter(active)} onCopy={copyAbove} canCopy={at > 0 && !!parsed.get(lines[at - 1]?.id)?.ok} />}
+        <p className="status" role="status" aria-live="polite">{busy ? (state === "loading" ? `${t.preparing}…` : slow ? t.slow : `${t.checking}…`) : message}</p>
+        {keys && active !== null && <Keyboard key={course ?? "usual"} course={course} lang={lang} onKey={press} onDelete={() => field.current?.command("deleteBackward")} onUndo={() => field.current?.command("undo")} onEnter={() => enter(active)} onCopy={copyAbove} canCopy={at > 0 && !!parsed.get(lines[at - 1]?.id)?.ok} />}
         <div className="bar">
-          <p className="status" role="status" aria-live="polite">{busy ? (state === "loading" ? `${t.preparing}…` : slow ? t.slow : `${t.checking}…`) : message}</p>
           {!busy && active !== null && <button type="button" className="toggle" aria-expanded={keys} onClick={() => setKeys(!keys)}>{keys ? t.hideKeys : t.showKeys}</button>}
           {busy ? <button type="button" onClick={() => engine.current?.stop()}>{t.stop}</button>
             : state === "failed" ? <button type="button" className="main" onClick={() => { setMessage(""); void check(); }}>{t.retry}</button>

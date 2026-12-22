@@ -21,6 +21,8 @@ export function Correction({ v, marks, n, lead, lang, trap, onFix, onWrite }: { 
   const kind = kindText(v, lang);
   const fix = fixLatex(v, lead, lang);
   const file = filmOf(v.kind);
+  const seen = marks.parts.size > 0 || !!marks.gap; // the circle already says where to look
+  const last = seen ? 2 : 3;
   const look = marks.gap ? t.missing : v.fix || v.fix_line || v.proof?.row || v.proof?.part ? t.lookAt : t.lookLine;
   return (
     <div className="correction">
@@ -29,22 +31,22 @@ export function Correction({ v, marks, n, lead, lang, trap, onFix, onWrite }: { 
         {trap && <p><Rich text={trap} /></p>}
         {proofSentences(v, n, lang).map((s) => <p key={s}><Rich text={s} /></p>)}
         <ol className="hints" ref={list}>
-          {step > 0 && <li tabIndex={-1}><h3>{t.hintTitles[0]}</h3><p>{look}</p></li>}
-          {step > 1 && (
+          {!seen && step > 0 && <li tabIndex={-1}><h3>{t.hintTitles[0]}</h3><p>{look}</p></li>}
+          {step > last - 2 && (
             <li tabIndex={-1}>
               <h3>{t.hintTitles[1]}</h3>
               {kind ? <p><strong><Rich text={kind.name} />.</strong> <Rich text={kind.hint} /></p> : <p>{t.noKind}</p>}
             </li>
           )}
-          {step > 2 && (
+          {step > last - 1 && (
             <li tabIndex={-1}>
               <h3>{t.hintTitles[2]}</h3>
-              {fix ? <><div className="fixed-line"><Maths block tex={fix} /></div><button type="button" onClick={() => onWrite(fix)}>{t.writeIt}</button></> : <p>{t.noFix}</p>}
+              {fix ? <><div className="fixed-line"><Maths block tex={fix} /></div><button type="button" onClick={() => onWrite(fix)}>{t.writeIt}</button></> : v.truth ? <div className="fixed-line"><Maths block tex={v.truth} /></div> : <p>{t.noFix}</p>}
             </li>
           )}
         </ol>
         <div className="choices">
-          {step < 3 && v.code !== "model" && <button type="button" className="hint" onClick={() => setStep(step + 1)}>{step ? t.hintNext : t.hintAsk}</button>}
+          {step < last && v.code !== "model" && <button type="button" className="hint" onClick={() => setStep(step + 1)}>{step ? t.hintNext : t.hintAsk}</button>}
           {file && !film && <button type="button" className="film-open" onClick={() => setFilm(true)}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l12 7-12 7z" /></svg>{t.watch}</button>}
           <button type="button" className="go" onClick={onFix}>{t.fixGo}</button>
         </div>

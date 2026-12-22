@@ -2834,11 +2834,33 @@ def show(v):
     q = near_fraction(v)
     if q is not None:
         return show(q)
+    nice = _closed_form(v)
+    if nice:
+        return nice
     s = mp.nstr(v, 6)
     if "e" in s:
         m, e = s.split("e")
         return f"{m} \\\\cdot 10^{{{int(e)}}}"
     return s
+
+
+def _closed_form(v):
+    """sqrt(2), 3 sqrt(5)/2 or 10 pi instead of six digits, when the number is one of them."""
+    sign, w = ("-", -v) if v < 0 else ("", v)
+    q = near_fraction(w / mp.pi)
+    if q is not None and q and q.denominator <= 12 and q.numerator <= 400:
+        top = ("" if q.numerator == 1 else str(q.numerator)) + "\\\\pi"
+        return sign + (top if q.denominator == 1 else f"\\\\frac{{{top}}}{{{q.denominator}}}")
+    q = near_fraction(w * w)
+    if q is None or not q or q.denominator > 60 or q.numerator > 4000:
+        return None
+    n, out = q.numerator * q.denominator, 1  # sqrt(a/b) = sqrt(ab)/b
+    for k in range(60, 1, -1):
+        if n % (k * k) == 0:
+            n, out = n // (k * k), out * k
+    r = Fraction(out, q.denominator)
+    top = ("" if r.numerator == 1 else str(r.numerator)) + f"\\\\sqrt{{{n}}}"
+    return sign + (top if r.denominator == 1 else f"\\\\frac{{{top}}}{{{r.denominator}}}")
 
 
 def near_fraction(v):
@@ -5619,7 +5641,7 @@ class Groups:
         if isinstance(u, El) and u.g.kind in ("S", "A") and isinstance(v, El) and len(u.x) == len(v.x):
             i = next(i for i in range(len(u.x)) if u.x[i] != v.x[i])
             return {"type": "permutation", "at": [], "a": str(i + 1), "left": str(u.x[i] + 1), "right": str(v.x[i] + 1), "back": self.back}
-        return {"type": "values", "at": [], "left": self.show(u), "right": self.show(v)}
+        return {"type": "values", "at": [], "left": self.show(u), "right": self.show(v), "truth": True}
 
     def diagnose(self, raw, u, v):
         k = raw.get("k") if raw["t"] == "g" else None
@@ -7631,7 +7653,7 @@ class Space:
 
     def proof(self, res, k=None):
         at = [{"name": n, "value": show(q)} for n, q in sorted(res.env.items())]
-        p = {"type": "component" if k is not None else "values", "at": at, "left": show(res.a), "right": show(res.b)}
+        p = {"type": "component" if k is not None else "values", "at": at, "left": show(res.a), "right": show(res.b), "truth": True}
         if k is not None:
             p["row"] = k + 1
         return p
@@ -12010,10 +12032,10 @@ function proofSentences(v, prevNumber, lang) {
     }
     case "order": {
       let k = p.right, how = p.why === "sum" ? t(`$${p.a}$ elemanını kendisiyle $${k}$ kez topla`, `Add $${p.a}$ to itself $${k}$ times`) : t(`$${p.a}$ elemanının $${k}$. kuvvetini al`, `Take the power $${k}$ of $${p.a}$`);
-      return p.same ? [t(`${how}: birim eleman çıkıyor, ama daha önce de çıkmıştı.`, `${how}: you get the identity, but you got it earlier too.`), t(`İlk kez $${p.value}$ adımda çıkıyor.`, `The first time is at $${p.value}$.`)] : [t(`${how}: $${p.left}$ çıkıyor, birim eleman değil.`, `${how}: you get $${p.left}$, not the identity.`), t(`Birim eleman ilk kez $${p.value}$ adımda geliyor.`, `The identity first comes at $${p.value}$.`)];
+      return [p.same ? t(`${how}: birim eleman çıkıyor, ama daha erken de çıkmıştı.`, `${how}: you get the identity, but you got it earlier too.`) : t(`${how}: $${p.left}$ çıkıyor, birim eleman değil.`, `${how}: you get $${p.left}$, not the identity.`)];
     }
     case "set":
-      return kept([p.missing ? t(`$${p.missing}$ bu kümede olmalı ama yazılmamış.`, `$${p.missing}$ belongs to this set but is not there.`) : null, p.extra ? t(`$${p.extra}$ bu kümeye ait değil.`, `$${p.extra}$ does not belong to this set.`) : null, t(`Doğrusu $${p.left}$.`, `It should be $${p.left}$.`)].slice(0, 2));
+      return kept([p.missing ? t(`$${p.missing}$ bu kümede olmalı ama yazılmamış.`, `$${p.missing}$ belongs to this set but is not there.`) : null, p.extra ? t(`$${p.extra}$ bu kümeye ait değil.`, `$${p.extra}$ does not belong to this set.`) : null]);
     case "permutation":
       return [t(`$${p.a}$ sayısını izle: ${p.back ? "soldaki" : "sağdaki"} döngüden başla. $${p.left}$ sayısına gitmeli.`, `Follow $${p.a}$, starting at the ${p.back ? "left" : "right"}-hand cycle. It should go to $${p.left}$.`), t(`Bu satırda $${p.right}$ sayısına gidiyor.`, `In this line it goes to $${p.right}$.`)];
     case "for_all":
@@ -12035,7 +12057,7 @@ function proofSentences(v, prevNumber, lang) {
     case "model_function":
       return [t(`Denklemi kurarken bir şey kaymış. ${at2} koy: sorudaki büyüklük $${p.left}$, senin kurduğun $${p.right}$.`, `The set-up is off. Put ${at2}: the quantity in the problem is $${p.left}$, yours is $${p.right}$.`)];
     case "values":
-      return p.sides ? [t(`${at2} noktasında bu satırın sol tarafı $${p.left}$, sağ tarafı $${p.right}$.`, `At ${at2} the left side of this line is $${p.left}$ and the right side is $${p.right}$.`)] : v.sides ? [t(`Soldan yaklaşınca $${v.sides[0]}$, sağdan yaklaşınca $${v.sides[1]}$. İkisi farklı, limit yok.`, `From the left it is $${v.sides[0]}$, from the right $${v.sides[1]}$. They differ, so the limit does not exist.`)] : at2 ? [t(`${at2} koy: önceki satır $${p.left}$, bu satır $${p.right}$.`, `Put ${at2}: the previous line gives $${p.left}$, this line $${p.right}$.`)] : [t(`Önceki satırın değeri $${p.left}$, bu satırın değeri $${p.right}$.`, `The previous line is worth $${p.left}$, this line $${p.right}$.`)];
+      return p.sides ? [t(`${at2} noktasında bu satırın sol tarafı $${p.left}$, sağ tarafı $${p.right}$.`, `At ${at2} the left side of this line is $${p.left}$ and the right side is $${p.right}$.`)] : v.sides ? [t(`Soldan yaklaşınca $${v.sides[0]}$, sağdan yaklaşınca $${v.sides[1]}$. İkisi farklı, limit yok.`, `From the left it is $${v.sides[0]}$, from the right $${v.sides[1]}$. They differ, so the limit does not exist.`)] : p.truth ? [t(`${at2 ? `${at2} koy: d` : "D"}oğru değer $${p.left}$, bu satırda $${p.right}$ çıkıyor.`, `${at2 ? `Put ${at2}: the` : "The"} true value is $${p.left}$, this line gives $${p.right}$.`)] : at2 ? [t(`${at2} koy: önceki satır $${p.left}$, bu satır $${p.right}$.`, `Put ${at2}: the previous line gives $${p.left}$, this line $${p.right}$.`)] : [t(`Önceki satırın değeri $${p.left}$, bu satırın değeri $${p.right}$.`, `The previous line is worth $${p.left}$, this line $${p.right}$.`)];
     case "series": {
       let sums = (p.sums ?? []).map(([m, s]) => t(`ilk ${m} terim: $${s}$`, `first ${m} terms: $${s}$`)).join(", ");
       return [t(`Terimleri topla: ${sums}.`, `Add up the terms: ${sums}.`), t("Toplam bir sayıya yerleşmiyor.", "The sum never settles on a number.")];
@@ -12242,7 +12264,7 @@ function fail(message) {
 `), process.exit(3);
 }
 async function engine() {
-  let base = process.env.NEREDE_YANILDIM_CACHE ?? path.join(process.env.XDG_CACHE_HOME ?? (process.platform === "win32" ? process.env.LOCALAPPDATA ?? tmpdir() : path.join(homedir(), ".cache")), "nerede-yanildim"), dir = path.join(base, `${define_PINNED_default.version}-3a0d006d44f9`), files = path.join(base, define_PINNED_default.version);
+  let base = process.env.NEREDE_YANILDIM_CACHE ?? path.join(process.env.XDG_CACHE_HOME ?? (process.platform === "win32" ? process.env.LOCALAPPDATA ?? tmpdir() : path.join(homedir(), ".cache")), "nerede-yanildim"), dir = path.join(base, `${define_PINNED_default.version}-f970567daf80`), files = path.join(base, define_PINNED_default.version);
   mkdirSync(files, { recursive: !0 });
   let good = (f) => {
     let p = path.join(files, f.name);

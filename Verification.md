@@ -44,7 +44,19 @@ The older topics (algebra, limits, derivatives, integrals, matrices, equations) 
 
 **Home screen and offline: done** (`npm run offline`, 12 of 12). The connection was really cut: cold start, a question of each course, proofs and an opened film work, and a new release arrives and replaces the old one. Not tried on a real phone.
 
-**Gate 4: see the phone test below.**
+**Gate 4: passed with fixes; not repeated by a second student.** A fresh subagent played a second-year student at 390 px with no instructions, first a question about orders in Z_12, then the speed of a helix. Both planted mistakes were marked, and it could say why each line was wrong in the site's own terms (for the helix only after the first hint). The order question took about 24 taps, the helix about 110, most of them for erasing wrong input. Where it got stuck, and what was done:
+
+| Stuck on | Fixed |
+|---|---|
+| Keys moved up by 50 px when the status text went away, so wrong keys were hit | The keyboard is fixed to the bottom of the screen and the text stands above it; tested |
+| Erasing a root full of empty boxes seemed to do nothing | Erase goes on until something is gone; new undo key; tested |
+| Minus sign only on another pane | Vector pane has minus, plus, fraction, power, 1 and 2 |
+| "Look where I drew in red" says nothing new | The first hint is now the rule when the circle is there |
+| The proof gave the right order away | The true value comes with the last hint |
+| "1.41421" instead of the root of 2 | Roots and multiples of pi are written as such |
+| Status text squeezed beside a button, cut-off keys, "t, n, b" in small letters | Fixed |
+
+The same path now takes 22 taps on the screen keys, mistake and correction included (browser test). Its reports of wrong questions opening in the list came from the simulator, which took pictures while the page was still scrolling. The film button was not tried by the student; the browser test plays a film. The two-minute limit was not timed: the subagent's own thinking time says nothing about a person's.
 - Writing with the on-screen keyboard only: tested in the browser.
 - 65 course questions, 17 of them told in words, 23 wrong set-ups, 64 older questions: all accepted or recognised by the engine in unit tests.
 - Six guided proofs: every order their graphs allow is tested.

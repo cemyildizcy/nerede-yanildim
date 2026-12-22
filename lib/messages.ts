@@ -10,7 +10,7 @@ type Side = { values?: (string | null)[]; undefined?: string; part?: Node; rel?:
 export type Proof = {
   type: string; at?: At; left?: string; right?: string; part?: Node | null; why?: string; derivative?: Node; sides?: boolean;
   before?: Side | string[] | number | null; after?: Side | number; row?: number; col?: number; expected?: string[]; got?: string[] | string;
-  same?: boolean; missing?: string | null; extra?: string | null; back?: boolean; case?: string; additive?: boolean[]; name?: string;
+  truth?: boolean; same?: boolean; missing?: string | null; extra?: string | null; back?: boolean; case?: string; additive?: boolean[]; name?: string;
   goal?: string; constrained?: boolean; rel?: { e: Node[]; o: "="[] };
   sums?: [number, string][]; u?: string; x?: string; body?: Node; slope?: Node; vector?: string[]; value?: string; augmented?: boolean; a?: string; b?: string; c?: string;
 };
@@ -23,7 +23,7 @@ export type Graph = {
 };
 export type Verdict = {
   status: "given" | "right" | "wrong" | "unsure" | "skipped"; code: string; notes?: string[]; points?: number;
-  proof?: Proof; kind?: string; trap?: number; component?: number; fix?: Node; fix_line?: Statement; factor_tree?: Node; factor?: string; sides?: string[]; name?: string; graph?: Graph; segment?: number;
+  proof?: Proof; kind?: string; trap?: number; truth?: string; component?: number; fix?: Node; fix_line?: Statement; factor_tree?: Node; factor?: string; sides?: string[]; name?: string; graph?: Graph; segment?: number;
   bounds?: { u: string; x: string; body: Node; lo: [Node, Node]; hi: [Node, Node] };
 };
 
@@ -110,10 +110,10 @@ export function proofSentences(v: Verdict, prevNumber: number, lang: Lang): stri
     case "order": {
       const k = p.right, sum = p.why === "sum";
       const how = sum ? t(`$${p.a}$ elemanını kendisiyle $${k}$ kez topla`, `Add $${p.a}$ to itself $${k}$ times`) : t(`$${p.a}$ elemanının $${k}$. kuvvetini al`, `Take the power $${k}$ of $${p.a}$`);
-      return p.same ? [t(`${how}: birim eleman çıkıyor, ama daha önce de çıkmıştı.`, `${how}: you get the identity, but you got it earlier too.`), t(`İlk kez $${p.value}$ adımda çıkıyor.`, `The first time is at $${p.value}$.`)]
-        : [t(`${how}: $${p.left}$ çıkıyor, birim eleman değil.`, `${how}: you get $${p.left}$, not the identity.`), t(`Birim eleman ilk kez $${p.value}$ adımda geliyor.`, `The identity first comes at $${p.value}$.`)];
+      return [p.same ? t(`${how}: birim eleman çıkıyor, ama daha erken de çıkmıştı.`, `${how}: you get the identity, but you got it earlier too.`)
+        : t(`${how}: $${p.left}$ çıkıyor, birim eleman değil.`, `${how}: you get $${p.left}$, not the identity.`)];
     }
-    case "set": return kept([p.missing ? t(`$${p.missing}$ bu kümede olmalı ama yazılmamış.`, `$${p.missing}$ belongs to this set but is not there.`) : null, p.extra ? t(`$${p.extra}$ bu kümeye ait değil.`, `$${p.extra}$ does not belong to this set.`) : null, t(`Doğrusu $${p.left}$.`, `It should be $${p.left}$.`)].slice(0, 2));
+    case "set": return kept([p.missing ? t(`$${p.missing}$ bu kümede olmalı ama yazılmamış.`, `$${p.missing}$ belongs to this set but is not there.`) : null, p.extra ? t(`$${p.extra}$ bu kümeye ait değil.`, `$${p.extra}$ does not belong to this set.`) : null]);
     case "permutation": return [t(`$${p.a}$ sayısını izle: ${p.back ? "soldaki" : "sağdaki"} döngüden başla. $${p.left}$ sayısına gitmeli.`, `Follow $${p.a}$, starting at the ${p.back ? "left" : "right"}-hand cycle. It should go to $${p.left}$.`), t(`Bu satırda $${p.right}$ sayısına gidiyor.`, `In this line it goes to $${p.right}$.`)];
     case "for_all": return [t(`${at} için sol taraf $${p.left}$, sağ taraf $${p.right}$.`, `For ${at} the left side is $${p.left}$ and the right side $${p.right}$.`)];
     case "solves": return [t(`${at} de denklemi sağlıyor ama bu satırda yok.`, `${at} also solves the equation, but it is not in this line.`)];
@@ -127,6 +127,7 @@ export function proofSentences(v: Verdict, prevNumber: number, lang: Lang): stri
     case "values":
       if (p.sides) return [t(`${at} noktasında bu satırın sol tarafı $${p.left}$, sağ tarafı $${p.right}$.`, `At ${at} the left side of this line is $${p.left}$ and the right side is $${p.right}$.`)];
       if (v.sides) return [t(`Soldan yaklaşınca $${v.sides[0]}$, sağdan yaklaşınca $${v.sides[1]}$. İkisi farklı, limit yok.`, `From the left it is $${v.sides[0]}$, from the right $${v.sides[1]}$. They differ, so the limit does not exist.`)];
+      if (p.truth) return [t(`${at ? `${at} koy: d` : "D"}oğru değer $${p.left}$, bu satırda $${p.right}$ çıkıyor.`, `${at ? `Put ${at}: the` : "The"} true value is $${p.left}$, this line gives $${p.right}$.`)];
       return at
         ? [t(`${at} koy: önceki satır $${p.left}$, bu satır $${p.right}$.`, `Put ${at}: the previous line gives $${p.left}$, this line $${p.right}$.`)]
         : [t(`Önceki satırın değeri $${p.left}$, bu satırın değeri $${p.right}$.`, `The previous line is worth $${p.left}$, this line $${p.right}$.`)];
