@@ -158,12 +158,16 @@ A permutation problem may also start with the product itself: `(1 2 3)(2 4)`.
 | Statements | `H alt grup`, `H ⊲ G` or `H normal`, `Z_6 devirli`, `S_3 değişmeli değil`, `Z_6 ≅ Z_2 × Z_3`, `Z_12/H ≅ Z_4`, `ord(1+H) = 4`, `7·5 ≡ 11 (mod 12)`, `3 ∈ H` |
 
 `değil` (`is not`) turns a statement round.
+English words that are read: `cyclic`, `abelian`, `a subgroup`, `normal`, `a homomorphism`, `an isomorphism`, `injective`, `surjective`, `even`, `odd`.
+Elements of D_4 are written `r^2`, `s`, `r^3 s`, those of Q_8 `1`, `-1`, `i`, `-i`, those of a product `(1, 2)`. A list of subgroups may contain the whole group and `{0}` or `{e}`.
+A direction goes to the end of the problem line: `(1 2 3)(2 4), sağdan sola`.
 
 ## Right and wrong
 
 G1. A line is right when it is true in the given group, wrong when it is not. In Z_n and U(n), `5·7 = 35 = 11` is right modulo n. Numbers that count something (orders, sizes, φ, ebob, ekok, index) are ordinary numbers.
+G1a. With a map f from G to H, values f(x) are elements of H and are computed there: with H = Z_4, `f(3) + f(3) = 6 = 2` is right.
 G2. A line with free letters such as `f(x+y) = f(x) + f(y)` has to hold for all elements.
 G3. A set or a list has to be complete: a missing or an extra element is wrong. The order doesn't matter.
 G4. Products of permutations are read from right to left. When the problem doesn't say so, a solution that consistently reads from left to right is accepted with a note; when the problem says `sağdan sola` or `soldan sağa` (`right to left`, `left to right`), only that counts.
-G5. Equations in Z_n: a line that loses a solution is wrong; the last line must not have extra ones. `x = 2, 5, 8, 11` lists all solutions.
+G5. Equations in Z_n: a line that loses a solution is wrong; a line in the middle may have extra ones, the last line must not. `x = 2, 5, 8, 11` lists all solutions.
 G6. `=` between two groups means the same group; use `≅` for isomorphic ones.

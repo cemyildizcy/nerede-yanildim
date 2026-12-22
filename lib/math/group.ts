@@ -13,7 +13,7 @@ const FUNCTIONS: Record<string, G["k"]> = {
   sgn: "sgn", sign: "sgn", isaret: "sgn", ker: "ker", cek: "ker", im: "im", "gör": "im", gor: "im",
 };
 const LATEX: Record<string, string> = {
-  langle: "⟨", rangle: "⟩", lbrace: "{", rbrace: "}", "{": "{", "}": "}", cdot: "·", times: "×", circ: "∘", ast: "·", cong: "≅", simeq: "≅", equiv: "≡", triangleleft: "⊲", trianglelefteq: "⊲", unlhd: "⊲", lhd: "⊲",
+  langle: "⟨", rangle: "⟩", lbrace: "{", rbrace: "}", "{": "{", "}": "}", cdot: "·", times: "×", circ: "∘", ast: "·", cong: "≅", ncong: "≇", simeq: "≅", equiv: "≡", triangleleft: "⊲", trianglelefteq: "⊲", unlhd: "⊲", lhd: "⊲",
   le: "≤", leq: "≤", in: "∈", notin: "∉", subset: "⊂", subseteq: "⊂", ne: "≠", neq: "≠", to: "→", rightarrow: "→", longrightarrow: "→", mapsto: "→", mid: "|", vert: "|", lvert: "|", rvert: "|", colon: ":",
   varepsilon: "ε", epsilon: "ε", Rightarrow: "⇒", implies: "⇒", Leftrightarrow: "⇒", oplus: "×", lbrack: "[", rbrack: "]", lparen: "(", rparen: ")", div: "/", exponentialE: "e", imaginaryI: "i", infty: "∞",
 };
@@ -58,7 +58,7 @@ function tokens(src: string): Tok[] {
       else throw new ParseError("unknown_word", i, v);
       continue;
     }
-    if ("+-·×∘/^_=≠≅≡⊲≤∈∉⊂→⇒()[]{}❴❵⟨⟩<>⟦⟧|,;:'".includes(c)) { push("op", c, 1); continue; }
+    if ("+-·×∘/^_=≠≅≇≡⊲≤∈∉⊂→⇒()[]{}❴❵⟨⟩<>⟦⟧|,;:'".includes(c)) { push("op", c, 1); continue; }
     throw new ParseError("unknown_symbol", i, c);
   }
   return out;
@@ -305,7 +305,7 @@ function relations(text: string): Rel[] {
     if (map) { out.push({ e: [g("map", [parse(map[2]), parse(map[3])], map[1].trim())], o: [] }); continue; }
     const cong = /^(.*≡.*?)\s*(?:\(\s*mod\s*([^()]+)\)|mod\s*(\S+))\s*$/u.exec(s);
     if (cong) {
-      const sides = cong[1].split("≡").map((q) => parse(q));
+      const sides = cong[1].split(/[≡=]/).map((q) => parse(q));
       out.push(claim("cong", [...sides, parse(cong[2] ?? cong[3])]));
       continue;
     }
@@ -321,9 +321,11 @@ function relations(text: string): Rel[] {
       break;
     }
     if (done) continue;
-    for (const [sign, name] of [["≅", "iso"], ["⊲", "normal"], ["≤", "subgroup"], ["∈", "in"], ["∉", "not_in"], ["⊂", "subset"]] as const) {
+    const negated = new RegExp(`${NONE}$`, "iu").exec(s);
+    if (negated) s = s.slice(0, negated.index);
+    for (const [sign, name] of [["≇", "not_iso"], ["≅", "iso"], ["⊲", "normal"], ["≤", "subgroup"], ["∈", "in"], ["∉", "not_in"], ["⊂", "subset"]] as const) {
       const sides = split(s, sign);
-      if (sides.length === 2) { out.push(claim(name, sides.map((q) => parse(q.part)))); done = true; break; }
+      if (sides.length === 2) { out.push(claim(negated ? `not_${name}`.replace("not_not_", "") : name, sides.map((q) => parse(q.part)))); done = true; break; }
       if (sides.length > 2) { for (let k = 0; k + 1 < sides.length; k++) out.push(claim(name, [parse(sides[k].part), parse(sides[k + 1].part)])); done = true; break; }
     }
     if (done) continue;
@@ -418,7 +420,7 @@ export function groupLatex(n: G, f: (n: Node) => string, tight: (n: Node) => str
       if (v === "cong") return `${all.slice(0, -1).join(" \\equiv ")} \\pmod{${all[all.length - 1]}}`;
       if (v === "order_elements") return w ? `\\text{elements of order }${all[0]}\\text{: }${all.slice(1).join(",\\; ")}` : `${all[0]}\\text{. mertebeden elemanlar: }${all.slice(1).join(",\\; ")}`;
       if (v in LIST) return `${n.a[0].t === "g" && n.a[0].k === "none" ? "" : `${all[0]}\\;`}\\text{${LIST[v][w]}: }${all.slice(1).join(",\\; ")}`;
-      if (n.a.length === 2) return `${all[0]} ${{ iso: "\\cong", normal: "\\trianglelefteq", subgroup: "\\le", in: no ? "\\notin" : "\\in", subset: "\\subseteq" }[v]} ${all[1]}`;
+      if (n.a.length === 2) return `${all[0]} ${{ iso: no ? "\\ncong" : "\\cong", normal: "\\trianglelefteq", subgroup: "\\le", in: no ? "\\notin" : "\\in", subset: "\\subseteq" }[v]} ${all[1]}`;
       return `${all[0]}\\text{ ${w && no ? CLAIM[v][1].replace("is ", "is not ") : CLAIM[v][w]}${!w && no ? " değil" : ""}}`;
     }
   }

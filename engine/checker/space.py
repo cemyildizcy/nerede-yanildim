@@ -103,11 +103,12 @@ def constant_value(v):
 
 
 class Space:
-    def __init__(self, lines, hidden=0, model=False, traps=()):
+    def __init__(self, lines, hidden=0, model=False, traps=(), also=()):
         self.lines = lines
         self.hidden = hidden      # lines at the top the student has not written
         self.model = model        # the hidden lines are the model the student has to find
         self.traps = list(traps)
+        self.also = list(also)    # other functions with the same extrema, such as the distance and its square
         self.funcs = {}           # name -> (parameters, tree or list)
         self.vals = {}            # name -> tree or list
         self.curve = None         # (variable, components)
@@ -389,6 +390,8 @@ class Space:
         if s.get("ask"):
             self.goal = s["ask"]
             self.goals = s.get("asks") or [s["ask"]]
+        if not s["or"] and s.get("ask"):
+            return given("problem")
         if s["empty"] or len(s["or"]) != 1:
             return None
         rels = s["or"][0]
@@ -1131,13 +1134,19 @@ class Space:
             left, sides = r["e"][0], r["e"]
             name = left.get("n") if left["t"] in ("call", "sym") else None
             body = None
-            if self.main and (name == self.main or left["t"] == "call" and name not in self.funcs and self._params(left) == self.funcs[self.main][0]):
+            if self.main and len(sides) == 2 and (left["t"] == "sym" and name == self.main or left["t"] == "call" and (name not in self.funcs or name == self.main) and self._params(left) == self.funcs[self.main][0]):
                 body, want = sides[1], self.funcs[self.main][1]
                 got = self.value(body)
                 if isinstance(got, list):
                     return None
                 state, res, _ = self.equal(want, got)
                 key = "main"
+                for q in self.also if state != "same" else ():
+                    other = self.value(q["or"][0][0]["e"][-1])
+                    if self.equal(other, got)[0] == "same":
+                        state = "same"
+                        self.funcs[self.main] = (self.funcs[self.main][0], other)
+                        self._points = "new"
             elif len(sides) == 2 and self.conds:
                 a, b = self.value(sides[0]), self.value(sides[1])
                 if isinstance(a, list) or isinstance(b, list) or not (V.free(a) | V.free(b)) <= set(COORDS) | {"r", "h"} or not V.free(a) | V.free(b):
@@ -1146,14 +1155,13 @@ class Space:
                 for p, q in self.conds:
                     if _same_equation(T.sub(a, b), T.sub(p, q)):
                         state = "same"
-                if state != "same" and not self._names_match(V.free(a) | V.free(b)):
-                    return None
             else:
                 return None
             if state == "same":
                 self.modelled.add(key)
                 if key == "main" and name:
                     self.fresh.add(name)
+                    self.funcs[name] = self.funcs[self.main]
                 verdicts.append(right("model", points=1, notes=[]))
                 continue
             trap = self.trapped(r)
@@ -1161,24 +1169,30 @@ class Space:
                 verdicts.append(wrong("model", trap=trap, proof={"type": "model"}))
             elif key == "main" and state == "differs":
                 verdicts.append(wrong("model", proof={"type": "model_function", **{k: v for k, v in self.proof(res).items() if k != "type"}}))
+            elif key == "conds":
+                return None  # not a set-up but a step; judged like any other
             else:
                 verdicts.append(unsure("model"))
         return _worst(verdicts)
 
-    def _names_match(self, names):
-        return any(names == V.free(p) | V.free(q) for p, q in self.conds)
+    def _known_sides(self, r):
+        """V(x, y) = xy counts as xy when V is only a name for it."""
+        e = r["e"]
+        if len(e) > 1 and (e[0]["t"] == "call" and self._params(e[0]) or e[0]["t"] == "sym" and self.lookup(e[0]["n"]) is None and e[0]["n"] not in COORDS):
+            e = e[1:]
+        return [self.value(c) for c in e]
 
     def trapped(self, r):
         """Which of the known wrong set-ups this line is, or None."""
         try:
-            mine = [self.value(e) for e in r["e"]]
+            mine = self._known_sides(r)
         except Unknown:
             return None
         for k, s in enumerate(self.traps):
             for alt in s["or"]:
                 for q in alt:
                     try:
-                        theirs = [self.value(e) for e in q["e"]]
+                        theirs = self._known_sides(q)
                         if len(theirs) == 1:
                             if any(type(m) is type(theirs[0]) and self.equal(theirs[0], m)[0] == "same" for m in mine[-2:]):
                                 return k
@@ -1197,7 +1211,8 @@ class Space:
             v = self.problem(s)
             if v is None:
                 raise Unknown("problem")
-            self.prev = None
+            if self.funcs or self.curve or self.conds:
+                self.prev = None
             return v
         if not self.started and not self.hidden:
             keep = i > 0 and not self._adds(s) or self._claims_known(s)
@@ -1211,6 +1226,11 @@ class Space:
                     self.prev = r["e"][0]
                     return self.chain(r["e"][0], r["e"][1:])
         self.started = True
+        if self.model and i == self.hidden:
+            for r in (r for alt in s["or"] for r in alt):
+                k = self.trapped(r)
+                if k is not None:
+                    return wrong("model", trap=k, proof={"type": "model"})
         v = self.judge(i, s)
         if v.status == "wrong" and self.traps and "trap" not in v.d and s["or"]:
             for alt in s["or"]:
@@ -1727,12 +1747,12 @@ def _worst(verdicts):
     return min(verdicts, key=lambda v: order[v.status])
 
 
-def run(lines, hidden=0, model=False, traps=(), stop=True, seconds=STEP_SECONDS):
+def run(lines, hidden=0, model=False, traps=(), also=(), stop=True, seconds=STEP_SECONDS):
     old = mp.dps
     mp.dps = DPS
     clear_cache()
     try:
-        c = Space(lines, hidden, model, traps)
+        c = Space(lines, hidden, model, traps, also)
         out = []
         for i, s in enumerate(lines):
             if s is None:

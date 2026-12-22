@@ -26,6 +26,9 @@ class Group:
                 raise Unknown("large group")
         return self._list
 
+    def __bool__(self):
+        return True  # never list a large group only to ask whether there is one
+
     def __len__(self):
         return len(self.elems)
 

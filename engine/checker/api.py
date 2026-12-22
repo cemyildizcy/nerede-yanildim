@@ -43,11 +43,11 @@ def _runner(lines, options):
     course = next((q.get("course") for q in lines if q.get("course")), None)
     if course == "space":
         from .space import run as course_run
-        extra = {"hidden": int(options.get("hidden", 0)), "model": bool(options.get("model")), "traps": [_valid(q["stmt"]) for q in options.get("traps", []) if q.get("ok")]}
+        extra = {"hidden": int(options.get("hidden", 0)), "model": bool(options.get("model")), "traps": [_valid(q["stmt"]) for q in options.get("traps", []) if q.get("ok")], "also": [_valid(q["stmt"]) for q in options.get("also", []) if q.get("ok")]}
         return course, lambda s: course_run(s, **extra)
     if course == "group":
         from .groups import run as course_run
-        extra = {"hidden": int(options.get("hidden", 0)), "traps": [_valid(q["stmt"]) for q in options.get("traps", []) if q.get("ok")]}
+        extra = {"hidden": int(options.get("hidden", 0)), "model": bool(options.get("model")), "traps": [_valid(q["stmt"]) for q in options.get("traps", []) if q.get("ok")]}
         return course, lambda s: course_run(s, **extra)
     return None, usual_run
 

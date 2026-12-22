@@ -1259,6 +1259,11 @@ function spaceStatement(raw: string, r: Reading): Statement {
       if (tail && tail.index > 0 && !NATURE.has(name) && asks.length < 4) { asks.unshift(name); text = text.slice(0, tail.index); more = true; break; }
     }
   }
+  if (!asks.length) {
+    // the question on a line of its own
+    const alone = LABEL.find(([name, re]) => !NATURE.has(name) && new RegExp(`^(?:${re.source})\\s*\\??$`, "iu").test(text));
+    if (alone) return { lead: null, or: [], empty: false, ops: [], ask: alone[0] };
+  }
   text = text.replace(/[,;.?]\s*$/, "").trim();
   if (!text) throw new ParseError("empty", 0);
   if (text.length > LIMITS.lineLength) throw new ParseError("too_long", LIMITS.lineLength);
@@ -1274,7 +1279,7 @@ function spaceStatement(raw: string, r: Reading): Statement {
     rel.e.push({ t: "dne" });
   } else {
     // P(1, 2, 3) alone names a point
-    s = splitLine(text.replace(/(^|[,;]\s*)([PQ](?:_\d)?)\s*(?=[(⟨]|\\left\s*\()/g, "$1$2 = "), r);
+    s = splitLine(text.replace(/(^|[,;]\s*)([PQ](?:_\d)?)\s*(?=(?:[(⟨]|\\left\s*\()[^)a-w]*[-\d][^)xyz]*\))/g, "$1$2 = "), r);
   }
   if (condition) for (const alt of s.or) alt.push(parseRelation(tokenize(condition, true, true), r, text.length));
   const several = s.or.some((alt) => alt.filter((q) => q.e.some(hasPm)).length > 1);

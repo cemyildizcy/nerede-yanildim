@@ -52,8 +52,8 @@ def same_kind(g, h):
 
 
 class Groups:
-    def __init__(self, lines, hidden=0, traps=()):
-        self.lines, self.hidden, self.traps = lines, hidden, list(traps)
+    def __init__(self, lines, hidden=0, model=False, traps=()):
+        self.lines, self.hidden, self.model, self.traps = lines, hidden, model, list(traps)
         self.G = None
         self.defs = {}
         self.homs = {}
@@ -65,6 +65,7 @@ class Groups:
         self.declared = hidden > 0
         self.turned = False
         self.used_order = False
+        self.last_group = None
         biggest = 0
         for s in lines:
             for n in nodes(s):
@@ -614,8 +615,19 @@ class Groups:
             return self.for_all(a, b, free, count)
 
         def test():
-            u, v = self.value(a), self.value(b)
-            return self.match(u, v, count), u, v, None
+            home = self.G
+            try:
+                u = self.value(a)
+                if self.homs and isinstance(u, (El, Set)):
+                    self.G = u.g  # {0, 3} next to im f means elements of the target
+                v = self.value(b)
+                if self.homs and isinstance(v, (El, Set)) and isinstance(u, (Fraction, Set)):
+                    self.G = v.g
+                    u = self.value(a)
+                self.last_group = self.G
+                return self.match(u, v, count), u, v, None
+            finally:
+                self.G = home
         ok, u, v, way = self.both_ways(test)
         if ok:
             note = ["left_to_right"] if self.turned and self.back and self.used_order else []
@@ -760,6 +772,10 @@ class Groups:
                 if s["or"][0][0]["e"][0].get("k") == "claim":
                     return given("problem")
         self.started = True
+        if self.model and i == self.hidden:
+            k = self.trapped(s)
+            if k is not None:
+                return wrong("model", trap=k, proof={"type": "model"})
         v = self.judge(s, final)
         if v.status == "wrong" and self.traps:
             k = self.trapped(s)
@@ -854,9 +870,17 @@ class Groups:
 
     def chain(self, a, segments, start):
         count = self.counting(a, *segments)
-        last = None
+        last, home = None, self.G
+        try:
+            return self._chain(a, segments, start, count, last)
+        finally:
+            self.G = home
+
+    def _chain(self, a, segments, start, count, last):
         for k, b in enumerate(segments):
             v = self.pair(a, b, count)
+            if self.homs and v.status == "right" and self.last_group is not None:
+                self.G = self.last_group  # f(3) + f(3) = 6 = 2 goes on in the target group
             v.d["segment"] = k + start
             if v.status != "right":
                 return v
@@ -900,8 +924,9 @@ class Groups:
         at = lambda v: [{"name": x, "value": g.show(v)}]  # noqa: E731
         if lost:
             v = min(lost)
-            covered = any(q is not s and q and q["or"] and v in self._try(q, x) and self._try(q, x) != good and self._try(q, x) != set(g.elems) for q in self.lines[max(1, self.hidden):])
-            if covered:
+            others = [self._try(q, x) for q in self.lines[max(1, self.hidden):] if q and q is not s and q["or"]]
+            cases = set().union(*(t for t in others if t < good))
+            if got & good and lost <= cases:
                 return right("case", points=len(g), notes=["case"])
             return wrong("lost", kind="cancelled_mod" if good & got else None, proof={"type": "solves", "at": at(v)})
         if more and final:
@@ -1056,11 +1081,23 @@ class Groups:
         return wrong("list", kind="list_" + v, proof={"type": "list", "why": v, "missing": first(want - got), "extra": first(got - want), "value": str(len(want)), "right": str(len(got))})
 
     def trapped(self, s):
+        """Which known wrong set-up this line is: the same list, the same equation, or the same value for the same thing."""
         for k, t in enumerate(self.traps):
+            if t["or"] == s["or"]:
+                return k
             for alt in t["or"]:
                 for q in alt:
                     for mine in (r for m in s["or"] for r in m):
                         try:
+                            if self.letters(q["e"]) or self.letters(mine["e"]):
+                                if self.eqn and self.solutions(t, self.eqn[0]) == self.solutions(s, self.eqn[0]) != self.eqn[1]:
+                                    return k
+                                continue
+                            a, b = q["e"][0], mine["e"][0]
+                            if len(q["e"]) > 1 and a["t"] == "g" and a["k"] in COUNTING and (b.get("k") != a["k"] or len(mine["e"]) < 2):
+                                continue
+                            if a["t"] == b["t"] == "g" and a["k"] == b["k"] == "claim":
+                                continue
                             if self.match(self.value(q["e"][-1]), self.value(mine["e"][-1]), True):
                                 return k
                         except Unknown:
@@ -1094,8 +1131,8 @@ def worst(verdicts):
     return min(verdicts, key=lambda v: order[v.status])
 
 
-def run(lines, hidden=0, traps=(), stop=True, seconds=STEP_SECONDS):
-    c = Groups(lines, hidden, traps)
+def run(lines, hidden=0, model=False, traps=(), stop=True, seconds=STEP_SECONDS):
+    c = Groups(lines, hidden, model, traps)
     out = []
     for i, s in enumerate(lines):
         if s is None:

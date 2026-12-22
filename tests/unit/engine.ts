@@ -1,6 +1,8 @@
 // The engine as it ships, inside Node. Shared by the unit tests.
 import { existsSync, readFileSync } from "node:fs";
 import { loadPyodide } from "pyodide";
+import { courseCall } from "../../lib/courses.ts";
+import type { CourseQuestion } from "../../lib/courses.ts";
 import { parseLines } from "../../lib/math/parse.ts";
 
 export type Verdict = { status: string; code: string; kind?: string; proof?: Record<string, unknown>; [k: string]: unknown };
@@ -21,4 +23,13 @@ export function engine(): Promise<(s: string) => string> {
 export async function solve(...lines: string[]): Promise<Verdict[]> {
   const check = await engine();
   return JSON.parse(check(JSON.stringify(parseLines(lines))));
+}
+
+/** The solution of a course question, without the hidden lines of the problem. */
+export async function solveCourse(q: CourseQuestion, solution: string[]): Promise<Verdict[]> {
+  const check = await engine();
+  const out = JSON.parse(check(JSON.stringify(courseCall(q, solution)))) as Verdict[];
+  if (!Array.isArray(out)) throw new Error(`${q.id}: ${JSON.stringify(out)}`);
+  out.slice(0, q.given.length).forEach((v, i) => { if (v.status !== "given") throw new Error(`${q.id}: the problem was not understood: ${q.given[i]} ${JSON.stringify(v)}`); });
+  return out.slice(q.given.length);
 }
