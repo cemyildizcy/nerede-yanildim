@@ -1,0 +1,1284 @@
+[
+ {
+  "id": "c-001",
+  "topic": "inequality",
+  "lines": [
+   "5 - 3x >= 11",
+   "-3x >= 6",
+   "x \\le -2",
+   "x ∈ (-∞, -2]"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Negative coefficient; sign flipped correctly, then written as an interval."
+ },
+ {
+  "id": "c-002",
+  "topic": "inequality",
+  "lines": [
+   "\\frac{x-1}{2} - \\frac{x}{3} < 1",
+   "3(x-1) - 2x < 6",
+   "x - 3 < 6",
+   "9 > x"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Fractions cleared with a positive number."
+ },
+ {
+  "id": "c-003",
+  "topic": "inequality",
+  "lines": [
+   "-3 < 1 - 2x <= 5",
+   "-4 < -2x <= 4",
+   "2 > x >= -2",
+   "x ∈ [-2, 2)"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Chain: three parts shifted, divided by -2, then turned around."
+ },
+ {
+  "id": "c-004",
+  "topic": "inequality",
+  "lines": [
+   "x^2 - x - 6 > 0",
+   "(x - 3)(x + 2) > 0",
+   "x < -2 veya x > 3",
+   "x ∈ (-∞, -2) ∪ (3, ∞)"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Quadratic factored; outside the roots."
+ },
+ {
+  "id": "c-005",
+  "topic": "inequality",
+  "lines": [
+   "x^2 + 4x < 5",
+   "(x+2)^2 < 9",
+   "|x+2| < 3",
+   "-5 < x < 1"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Completing the square and then absolute value form; unusual but equivalent."
+ },
+ {
+  "id": "c-006",
+  "topic": "inequality",
+  "lines": [
+   "-x^2 + 4x - 3 \\ge 0",
+   "x^2 - 4x + 3 \\le 0",
+   "(x-1)(x-3) <= 0",
+   "x ∈ [1, 3]"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Multiplying by -1 with the sign flipped; end points included."
+ },
+ {
+  "id": "c-007",
+  "topic": "inequality",
+  "lines": [
+   "x^2 - 6x + 9 <= 0",
+   "(x-3)^2 <= 0",
+   "x = 3"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "A perfect square is <= 0 only at one point."
+ },
+ {
+  "id": "c-008",
+  "topic": "inequality",
+  "lines": [
+   "x^2 + 2x + 5 < 0",
+   "(x+1)^2 + 4 < 0",
+   "(x+1)^2 < -4",
+   "çözüm yok"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "A positive quadratic is never negative."
+ },
+ {
+  "id": "c-009",
+  "topic": "inequality",
+  "lines": [
+   "x^2 + 4 > 4x",
+   "(x - 2)^2 > 0",
+   "x < 2 veya x > 2",
+   "x \\in (-\\infty, 2) \\cup (2, \\infty)"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Strict inequality against a square: every real except one, written as a union."
+ },
+ {
+  "id": "c-010",
+  "topic": "inequality",
+  "lines": [
+   "\\frac{2x+1}{x-3} < 1",
+   "(2x+1)/(x-3) - 1 < 0",
+   "(x+4)/(x-3) < 0",
+   "-4 < x < 3"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Rational: subtract to one side, keep the pole excluded and the zero too."
+ },
+ {
+  "id": "c-011",
+  "topic": "inequality",
+  "lines": [
+   "(x+2)/(x-5) > 0",
+   "(x+2)(x-5) > 0",
+   "x ∈ (-∞, -2) ∪ (5, ∞)"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Quotient turned into a product with the pole kept out (strict sign)."
+ },
+ {
+  "id": "c-012",
+  "topic": "inequality",
+  "lines": [
+   "(x-1)/(x+4) <= 0",
+   "x ∈ (-4, 1]",
+   "-4 < x <= 1"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Non-strict quotient: numerator root included, denominator root excluded."
+ },
+ {
+  "id": "c-013",
+  "topic": "inequality",
+  "lines": [
+   "1/(x-2) > 1",
+   "(x-2) > (x-2)^2",
+   "(x-2)(x-3) < 0",
+   "x ∈ (2, 3)"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Multiplying by the square of the denominator, excluding the pole by a strict sign."
+ },
+ {
+  "id": "c-014",
+  "topic": "inequality",
+  "lines": [
+   "1/x < x",
+   "(x^2 - 1)/x > 0",
+   "x(x-1)(x+1) > 0",
+   "-1 < x < 0 veya x > 1"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "1/x < x handled through x^2-1 over x."
+ },
+ {
+  "id": "c-015",
+  "topic": "inequality",
+  "lines": [
+   "|2x - 3| >= 5",
+   "2x - 3 >= 5 veya 2x - 3 <= -5",
+   "x >= 4 or x <= -1",
+   "x ∈ (-∞, -1] ∪ [4, ∞)"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Absolute value greater than a number splits into two branches."
+ },
+ {
+  "id": "c-016",
+  "topic": "inequality",
+  "lines": [
+   "|x-1| < |x+3|",
+   "(x-1)^2 < (x+3)^2",
+   "-2x + 1 < 6x + 9",
+   "-8 < 8x",
+   "x > -1"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Two absolute values compared by squaring both nonnegative sides."
+ },
+ {
+  "id": "c-017",
+  "topic": "inequality",
+  "lines": [
+   "\\left| |x| - 3 \\right| < 2",
+   "-2 < |x| - 3 < 2",
+   "1 < |x| < 5",
+   "x ∈ (-5, -1) ∪ (1, 5)"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Nested absolute value: the lower bound is automatically true."
+ },
+ {
+  "id": "c-018",
+  "topic": "inequality",
+  "lines": [
+   "\\sqrt{x-1} < 3",
+   "0 <= x - 1 < 9",
+   "x ∈ [1, 10)"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Square root: domain kept on every line."
+ },
+ {
+  "id": "c-019",
+  "topic": "inequality",
+  "lines": [
+   "sqrt(2x+6) > -1",
+   "2x + 6 >= 0",
+   "x >= -3",
+   "x ∈ [-3, ∞)"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Root greater than a negative number: holds on the whole domain."
+ },
+ {
+  "id": "c-020",
+  "topic": "inequality",
+  "lines": [
+   "x^4 - 16 <= 0",
+   "(x^2-4)(x^2+4) <= 0",
+   "x^2 <= 4",
+   "|x| <= 2",
+   "-2 <= x <= 2"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "x^4 inequality reduced using x^2+4 > 0."
+ },
+ {
+  "id": "c-021",
+  "topic": "inequality",
+  "lines": [
+   "3 - 4x > 11",
+   "-4x > 8",
+   "x > -2",
+   "x ∈ (-2, ∞)"
+  ],
+  "wrong_at": 2,
+  "mistake": "Did not flip the sign when dividing by a negative number.",
+  "note": "-4x > 8 gives x < -2."
+ },
+ {
+  "id": "c-022",
+  "topic": "inequality",
+  "lines": [
+   "x^2 < 25",
+   "x < 5",
+   "x ∈ (-∞, 5)"
+  ],
+  "wrong_at": 1,
+  "mistake": "Took only one square root: x^2 < 25 written as x < 5.",
+  "note": "x = -10 satisfies x < 5 but not the problem."
+ },
+ {
+  "id": "c-023",
+  "topic": "inequality",
+  "lines": [
+   "x^2 - 3x - 4 <= 0",
+   "(x-4)(x+1) <= 0",
+   "-1 <= x < 4"
+  ],
+  "wrong_at": 2,
+  "mistake": "Lost an end point: <= became < in the interval.",
+  "note": "x = 4 satisfies the problem."
+ },
+ {
+  "id": "c-024",
+  "topic": "inequality",
+  "lines": [
+   "(x+2)/(x-1) > 3",
+   "x + 2 > 3x - 3",
+   "x < 5/2"
+  ],
+  "wrong_at": 1,
+  "mistake": "Cross-multiplied by x - 1 without considering its sign.",
+  "note": "x = 0 satisfies x+2 > 3x-3 but the quotient is -2, not > 3."
+ },
+ {
+  "id": "c-025",
+  "topic": "inequality",
+  "lines": [
+   "(x+3)/(x-2) <= 0",
+   "(x+3)(x-2) < 0 veya x = -3",
+   "x ∈ [-3, 2]"
+  ],
+  "wrong_at": 2,
+  "mistake": "Included the zero of the denominator.",
+  "note": "At x = 2 the problem is undefined."
+ },
+ {
+  "id": "c-026",
+  "topic": "inequality",
+  "lines": [
+   "sqrt(x) < 2",
+   "x < 4",
+   "x ∈ (-∞, 4)"
+  ],
+  "wrong_at": 2,
+  "mistake": "Squared away the root and lost the domain; the last line accepts negative x.",
+  "note": "x < 4 is allowed with a warning on line 1, but the last line accepts x = -1, where sqrt is undefined (rule 18)."
+ },
+ {
+  "id": "c-027",
+  "topic": "inequality",
+  "lines": [
+   "|x - 4| > 1",
+   "-1 > x - 4 > 1",
+   "çözüm yok"
+  ],
+  "wrong_at": 1,
+  "mistake": "|x-4| > 1 written as a single chain.",
+  "note": "The chain -1 > x - 4 > 1 has no solutions; x = 10 solves the problem."
+ },
+ {
+  "id": "c-028",
+  "topic": "inequality",
+  "lines": [
+   "x^2 + x > 12",
+   "x^2 + x - 12 > 0",
+   "(x+4)(x-3) > 0",
+   "-4 < x < 3"
+  ],
+  "wrong_at": 3,
+  "mistake": "Chose the inside of the roots for a > inequality.",
+  "note": "The product is positive outside the roots."
+ },
+ {
+  "id": "c-029",
+  "topic": "inequality",
+  "lines": [
+   "x^2 > 3x",
+   "x > 3",
+   "x ∈ (3, ∞)"
+  ],
+  "wrong_at": 1,
+  "mistake": "Divided by x, losing the sign information.",
+  "note": "x = -1 solves x > 3 false but x^2 > 3x true."
+ },
+ {
+  "id": "c-030",
+  "topic": "inequality",
+  "lines": [
+   "-1 < 2 - x <= 4",
+   "-3 < -x <= 2",
+   "-3 < x <= 2"
+  ],
+  "wrong_at": 2,
+  "mistake": "Forgot to flip the lower and upper bound after multiplying by -1.",
+  "note": "-3 < -x <= 2 means -2 <= x < 3, not -3 < x <= 2."
+ },
+ {
+  "id": "c-031",
+  "topic": "inequality",
+  "lines": [
+   "(x-4)/(x+1) >= 0",
+   "(x-4)(x+1) > 0 veya x = 4",
+   "x < -1 veya x >= 4",
+   "x ∈ (-∞, -1] ∪ [4, ∞)"
+  ],
+  "wrong_at": 3,
+  "mistake": "Wrong bracket at the pole in interval notation.",
+  "note": "x = -1 makes the denominator zero."
+ },
+ {
+  "id": "c-032",
+  "topic": "inequality",
+  "lines": [
+   "x > sqrt(x+2)",
+   "x^2 > x + 2",
+   "x < -1 veya x > 2"
+  ],
+  "wrong_at": 1,
+  "mistake": "Squared x > sqrt(x+2) and dropped x > 0.",
+  "note": "x = -1.5 satisfies x^2 > x+2 but not the problem."
+ },
+ {
+  "id": "c-033",
+  "topic": "inequality",
+  "lines": [
+   "4 - 2(x - 3) < 8",
+   "4 - 2x + 6 < 8",
+   "-2x - 2 < 8",
+   "x > -5"
+  ],
+  "wrong_at": 2,
+  "mistake": "Sign error when combining the constants after expanding.",
+  "note": "4 - 2x + 6 = 10 - 2x, not -2x - 2."
+ },
+ {
+  "id": "c-034",
+  "topic": "inequality",
+  "lines": [
+   "(x-1)^2 (x-3) <= 0",
+   "x <= 3",
+   "x < 1 veya 1 < x <= 3"
+  ],
+  "wrong_at": 2,
+  "mistake": "Forgot the isolated point where the squared factor is zero.",
+  "note": "x = 1 gives 0 <= 0, so it must be included."
+ },
+ {
+  "id": "c-035",
+  "topic": "series",
+  "lines": [
+   "\\sum_{n=0}^{\\infty} \\left(\\frac{1}{3}\\right)^n",
+   "= \\frac{1}{1 - 1/3}",
+   "= 3/2",
+   "yakınsak"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Geometric series with first term 1."
+ },
+ {
+  "id": "c-036",
+  "topic": "series",
+  "lines": [
+   "sum_(n=2)^inf (2/5)^n",
+   "= (4/25)/(1 - 2/5)",
+   "= (4/25) * (5/3)",
+   "= 4/15"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Geometric series starting at n = 2: first term 4/25."
+ },
+ {
+  "id": "c-037",
+  "topic": "series",
+  "lines": [
+   "sum_(n=1)^inf (2^n + 1)/4^n",
+   "= sum_(n=1)^inf (1/2)^n + sum_(n=1)^inf (1/4)^n",
+   "= 1 + 1/3",
+   "= 4/3"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Split into two geometric series."
+ },
+ {
+  "id": "c-038",
+  "topic": "series",
+  "lines": [
+   "sum_(n=1)^inf (-1/2)^(n-1)",
+   "= sum_(k=0)^inf (-1/2)^k",
+   "= 1/(1 + 1/2)",
+   "= 2/3"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Index shift in an alternating geometric series."
+ },
+ {
+  "id": "c-039",
+  "topic": "series",
+  "lines": [
+   "sum_(n=1)^inf 1/(n(n+1))",
+   "= sum_(n=1)^inf (1/n - 1/(n+1))",
+   "= lim_(N->inf) (1 - 1/(N+1))",
+   "= 1",
+   "yakınsak"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Telescoping sum through a partial sum and its limit."
+ },
+ {
+  "id": "c-040",
+  "topic": "series",
+  "lines": [
+   "sum_(n=1)^inf 2/(n(n+2))",
+   "= sum_(n=1)^inf (1/n - 1/(n+2))",
+   "= 1 + 1/2",
+   "= 3/2"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Telescoping with a gap of two: two leading terms survive."
+ },
+ {
+  "id": "c-041",
+  "topic": "series",
+  "lines": [
+   "\\sum_{n=1}^{\\infty} \\frac{1}{\\sqrt{n}}",
+   "= \\sum_{n=1}^{\\infty} n^{-1/2}",
+   "ıraksak"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "p-series with p = 1/2 diverges."
+ },
+ {
+  "id": "c-042",
+  "topic": "series",
+  "lines": [
+   "sum_(n=2)^inf 1/n^2",
+   "= sum_(n=1)^inf 1/n^2 - 1",
+   "= pi^2/6 - 1",
+   "converges"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Basel sum starting at n = 2 by removing the first term."
+ },
+ {
+  "id": "c-043",
+  "topic": "series",
+  "lines": [
+   "sum_(n=1)^inf (-1)^(n+1)/n",
+   "= ln 2",
+   "yakınsak"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Alternating harmonic series: converges, value ln 2."
+ },
+ {
+  "id": "c-044",
+  "topic": "series",
+  "lines": [
+   "\\sum_{n=1}^{\\infty} \\frac{2^n}{n!}",
+   "= \\sum_{n=0}^{\\infty} \\frac{2^n}{n!} - 1",
+   "= e^2 - 1"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Exponential series with factorials, starting at n = 1."
+ },
+ {
+  "id": "c-045",
+  "topic": "series",
+  "lines": [
+   "sum_(n=1)^inf n/(n+1)!",
+   "= sum_(n=1)^inf (1/n! - 1/(n+1)!)",
+   "= 1/1! - 0",
+   "= 1"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "n/(n+1)! telescopes to 1."
+ },
+ {
+  "id": "c-046",
+  "topic": "series",
+  "lines": [
+   "sum_(n=1)^10 (2n + 3)",
+   "= 2 sum_(n=1)^10 n + sum_(n=1)^10 3",
+   "= 2*55 + 30",
+   "= 140"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Finite sum split with the standard formulas."
+ },
+ {
+  "id": "c-047",
+  "topic": "series",
+  "lines": [
+   "sum_(n=1)^inf n/(2n+1)",
+   "= sum_(n=1)^inf (1/2 - 1/(4n+2))",
+   "= inf",
+   "ıraksak"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Terms do not go to zero, so the series diverges."
+ },
+ {
+  "id": "c-048",
+  "topic": "series",
+  "lines": [
+   "sum_(n=1)^inf (1/4)^n",
+   "= 1/(1 - 1/4)",
+   "= 4/3"
+  ],
+  "wrong_at": 1,
+  "mistake": "Used first term 1 although the sum starts at n = 1.",
+  "note": "The first term is 1/4, the sum is 1/3."
+ },
+ {
+  "id": "c-049",
+  "topic": "series",
+  "lines": [
+   "sum_(n=1)^inf 1/n",
+   "= sum_(n=1)^inf n^(-1)",
+   "yakınsak"
+  ],
+  "wrong_at": 2,
+  "mistake": "Harmonic series claimed convergent because terms go to zero.",
+  "note": "sum 1/n diverges."
+ },
+ {
+  "id": "c-050",
+  "topic": "series",
+  "lines": [
+   "sum_(n=2)^inf (1/n - 1/(n+2))",
+   "= lim_(N->inf) (1/2 + 1/3 - 1/(N+1) - 1/(N+2))",
+   "= 1/2"
+  ],
+  "wrong_at": 2,
+  "mistake": "In the telescoping sum the surviving term 1/3 was dropped.",
+  "note": "The limit is 1/2 + 1/3 = 5/6, not 1/2."
+ },
+ {
+  "id": "c-051",
+  "topic": "series",
+  "lines": [
+   "sum_(n=0)^inf (3/2)^n",
+   "= 1/(1 - 3/2)",
+   "= -2"
+  ],
+  "wrong_at": 1,
+  "mistake": "Ratio 3/2 is larger than 1 but the geometric formula was applied.",
+  "note": "The series diverges."
+ },
+ {
+  "id": "c-052",
+  "topic": "series",
+  "lines": [
+   "\\sum_{n=0}^{\\infty} \\frac{(-1)^n}{3^n}",
+   "= \\frac{1}{1 - \\frac{1}{3}}",
+   "= 3/2"
+  ],
+  "wrong_at": 1,
+  "mistake": "Sign of the ratio lost: used r = 1/3 instead of -1/3.",
+  "note": "The value is 3/4."
+ },
+ {
+  "id": "c-053",
+  "topic": "series",
+  "lines": [
+   "sum_(n=1)^4 n!/(n+1)!",
+   "= sum_(n=1)^4 1/(n+1)",
+   "= sum_(n=1)^4 1/n",
+   "= 25/12"
+  ],
+  "wrong_at": 2,
+  "mistake": "Factorial simplification: n!/(n+1)! written as 1/n instead of 1/(n+1).",
+  "note": "n!/(n+1)! = 1/(n+1)."
+ },
+ {
+  "id": "c-054",
+  "topic": "series",
+  "lines": [
+   "sum_(n=1)^inf 1/(n sqrt(n))",
+   "= sum_(n=1)^inf n^(-3/2)",
+   "ıraksak"
+  ],
+  "wrong_at": 2,
+  "mistake": "Convergent p-series with p = 3/2 called divergent.",
+  "note": "p > 1 means convergence."
+ },
+ {
+  "id": "c-055",
+  "topic": "series",
+  "lines": [
+   "sum_(k=1)^20 3k",
+   "= 3 sum_(k=1)^20 k",
+   "= 3 * 20^2 / 2",
+   "= 600"
+  ],
+  "wrong_at": 2,
+  "mistake": "Arithmetic sum formula used with n^2 instead of n(n+1).",
+  "note": "1+...+20 = 210, not 200."
+ },
+ {
+  "id": "c-056",
+  "topic": "series",
+  "lines": [
+   "sum_(n=1)^inf (1/2^n + 1/3^n)",
+   "= sum_(n=1)^inf 1/2^n + sum_(n=1)^inf 1/3^n",
+   "= 1 + 1/2",
+   "= 2/3"
+  ],
+  "wrong_at": 3,
+  "mistake": "Added 1 + 1/2 wrongly after a correct split.",
+  "note": "1 + 1/2 = 3/2, not 2/3."
+ },
+ {
+  "id": "c-057",
+  "topic": "improper_integral",
+  "lines": [
+   "int_1^inf 1/x^2 dx",
+   "= lim_(t->inf) int_1^t x^(-2) dx",
+   "= lim_(t->inf) [-1/x]_1^t",
+   "= lim_(t->inf) (1 - 1/t)",
+   "= 1"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Standard 1/x^2 tail with a limit."
+ },
+ {
+  "id": "c-058",
+  "topic": "improper_integral",
+  "lines": [
+   "\\int_{1}^{\\infty} \\frac{1}{x} dx",
+   "= \\lim_{t \\to \\infty} \\left[ \\ln x \\right]_1^t",
+   "= \\infty"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "1/x diverges: logarithm grows without bound."
+ },
+ {
+  "id": "c-059",
+  "topic": "improper_integral",
+  "lines": [
+   "int_0^1 1/sqrt(x) dx",
+   "= lim_(a->0^+) int_a^1 x^(-1/2) dx",
+   "= lim_(a->0^+) (2 - 2 sqrt(a))",
+   "= 2"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Singular left end, integrable."
+ },
+ {
+  "id": "c-060",
+  "topic": "improper_integral",
+  "lines": [
+   "int_0^1 ln x dx",
+   "= lim_(a->0^+) [x ln x - x]_a^1",
+   "= lim_(a->0^+) (-1 - a ln a + a)",
+   "= -1"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "ln x near zero: boundary term a ln a vanishes."
+ },
+ {
+  "id": "c-061",
+  "topic": "improper_integral",
+  "lines": [
+   "int_(-inf)^inf 1/(1+x^2) dx",
+   "= int_(-inf)^0 1/(1+x^2) dx + int_0^inf 1/(1+x^2) dx",
+   "= pi/2 + pi/2",
+   "= π"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Both ends infinite, split at zero."
+ },
+ {
+  "id": "c-062",
+  "topic": "improper_integral",
+  "lines": [
+   "int_(-inf)^inf e^(-|x|) dx",
+   "= 2 int_0^inf e^(-x) dx",
+   "= 2 lim_(t->inf) (1 - e^(-t))",
+   "= 2"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Even integrand doubled."
+ },
+ {
+  "id": "c-063",
+  "topic": "improper_integral",
+  "lines": [
+   "int_0^inf x e^(-x^2) dx",
+   "= (1/2) int_0^inf e^(-u) du",
+   "= 1/2"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Substitution u = x^2 with new bounds."
+ },
+ {
+  "id": "c-064",
+  "topic": "improper_integral",
+  "lines": [
+   "int_1^inf 1/(x(x+1)) dx",
+   "= int_1^inf (1/x - 1/(x+1)) dx",
+   "= lim_(t->inf) [ln(x/(x+1))]_1^t",
+   "= 0 - ln(1/2)",
+   "= ln 2"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Partial fractions; logarithms combined before the limit."
+ },
+ {
+  "id": "c-065",
+  "topic": "improper_integral",
+  "lines": [
+   "int_0^4 1/sqrt(|x-2|) dx",
+   "= int_0^2 1/sqrt(2-x) dx + int_2^4 1/sqrt(x-2) dx",
+   "= 2 sqrt(2) + 2 sqrt(2)",
+   "= 4 sqrt 2"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Singularity inside the interval; both sides converge."
+ },
+ {
+  "id": "c-066",
+  "topic": "improper_integral",
+  "lines": [
+   "int_0^inf x e^(-2x) dx",
+   "= lim_(t->inf) [-x e^(-2x)/2 - e^(-2x)/4]_0^t",
+   "= 1/4"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Integration by parts on an infinite interval."
+ },
+ {
+  "id": "c-067",
+  "topic": "improper_integral",
+  "lines": [
+   "int_0^1 1/x^2 dx",
+   "= lim_(a->0^+) [-1/x]_a^1",
+   "= lim_(a->0^+) (1/a - 1)",
+   "= inf"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Non-integrable singularity at 0."
+ },
+ {
+  "id": "c-068",
+  "topic": "improper_integral",
+  "lines": [
+   "int_1^inf 3/x dx",
+   "= 0 - 3 ln 1",
+   "= 0"
+  ],
+  "wrong_at": 1,
+  "mistake": "1/x treated as convergent with value 0 at infinity.",
+  "note": "3 ln t tends to infinity, so the integral diverges."
+ },
+ {
+  "id": "c-069",
+  "topic": "improper_integral",
+  "lines": [
+   "int_(-1)^1 1/x^2 dx",
+   "= [-1/x]_(-1)^1",
+   "= -2"
+  ],
+  "wrong_at": 1,
+  "mistake": "Integrated across the singularity of 1/x^2 as if it were not there.",
+  "note": "The integral diverges, not -2."
+ },
+ {
+  "id": "c-070",
+  "topic": "improper_integral",
+  "lines": [
+   "int_0^inf e^(-x) dx",
+   "= lim_(t->inf) [-e^(-x)]_0^t",
+   "= lim_(t->inf) (-e^(-t) - 1)",
+   "= -1"
+  ],
+  "wrong_at": 2,
+  "mistake": "Lower bound substituted with the wrong sign.",
+  "note": "[-e^(-x)]_0^inf = 0 - (-1) = 1, not -1."
+ },
+ {
+  "id": "c-071",
+  "topic": "improper_integral",
+  "lines": [
+   "int_0^inf e^(-3x) dx",
+   "= lim_(t->inf) int_0^t e^(-3x) dx",
+   "= lim_(t->inf) (1 - e^(-3t))",
+   "= 1"
+  ],
+  "wrong_at": 2,
+  "mistake": "Forgot the factor 1/3 of the antiderivative of e^(-3x).",
+  "note": "The value is 1/3."
+ },
+ {
+  "id": "c-072",
+  "topic": "improper_integral",
+  "lines": [
+   "int_0^1 x^(-1/3) dx",
+   "= lim_(a->0^+) [(2/3) x^(2/3)]_a^1",
+   "= 2/3"
+  ],
+  "wrong_at": 1,
+  "mistake": "Wrong power rule for x^(-1/3).",
+  "note": "The antiderivative is (3/2) x^(2/3), so the value is 3/2."
+ },
+ {
+  "id": "c-073",
+  "topic": "improper_integral",
+  "lines": [
+   "int_(-inf)^inf x/(1+x^2) dx",
+   "= int_(-inf)^0 x/(1+x^2) dx + int_0^inf x/(1+x^2) dx",
+   "= 0"
+  ],
+  "wrong_at": 2,
+  "mistake": "Symmetric cancellation used for a divergent odd integral.",
+  "note": "The two sides diverge separately, so there is no value."
+ },
+ {
+  "id": "c-074",
+  "topic": "improper_integral",
+  "lines": [
+   "int_1^inf 1/sqrt(x) dx",
+   "= lim_(t->inf) [2 sqrt(x)]_1^t",
+   "= lim_(t->inf) (2 sqrt(t) - 2)",
+   "= -2"
+  ],
+  "wrong_at": 3,
+  "mistake": "Dropped the growing term 2 sqrt(t) as if it went to 0.",
+  "note": "2 sqrt(t) - 2 tends to infinity."
+ },
+ {
+  "id": "c-075",
+  "topic": "eigenvalue",
+  "lines": [
+   "A = [2, 1; 1, 2]",
+   "det(A - λI) = 0",
+   "det([2-λ, 1; 1, 2-λ]) = 0",
+   "(2-λ)^2 - 1 = 0",
+   "λ^2 - 4λ + 3 = 0",
+   "λ = 1 veya λ = 3"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Direct route to both eigenvalues."
+ },
+ {
+  "id": "c-076",
+  "topic": "eigenvalue",
+  "lines": [
+   "A = [2, 1; 1, 2]",
+   "\\det(A - \\lambda I) = 0",
+   "(2-\\lambda)^2 = 1",
+   "2 - \\lambda = \\pm 1",
+   "\\lambda = 2 \\pm 1"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Square roots with plus-minus instead of expanding."
+ },
+ {
+  "id": "c-077",
+  "topic": "eigenvalue",
+  "lines": [
+   "A = [2, 1; 1, 2]",
+   "det(A - λI) = 0",
+   "(2 - λ - 1)(2 - λ + 1) = 0",
+   "(1 - λ)(3 - λ) = 0",
+   "λ = 3 or λ = 1"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Difference of squares."
+ },
+ {
+  "id": "c-078",
+  "topic": "eigenvalue",
+  "lines": [
+   "A = [3, 5; 0, -1]",
+   "det(A - λI) = 0",
+   "(3-λ)(-1-λ) = 0",
+   "λ = 3 veya λ = -1"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Upper triangular matrix: eigenvalues are the diagonal."
+ },
+ {
+  "id": "c-079",
+  "topic": "eigenvalue",
+  "lines": [
+   "A = [4, 2; 1, 3]",
+   "det(A - λI) = 0",
+   "λ^2 - 7λ + 10 = 0",
+   "(λ-2)(λ-5) = 0",
+   "λ = 2 veya λ = 5"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Characteristic polynomial through trace and determinant, sign flipped on one side."
+ },
+ {
+  "id": "c-080",
+  "topic": "eigenvalue",
+  "lines": [
+   "A = [1, 2; 2, 4]",
+   "det(A - λI) = 0",
+   "(1-λ)(4-λ) - 4 = 0",
+   "λ^2 - 5λ = 0",
+   "λ(λ - 5) = 0",
+   "λ = 0 veya λ = 5"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Zero is an eigenvalue of a singular matrix."
+ },
+ {
+  "id": "c-081",
+  "topic": "eigenvalue",
+  "lines": [
+   "A = [3, 1; -1, 1]",
+   "det(A - λI) = 0",
+   "(3-λ)(1-λ) + 1 = 0",
+   "(λ-2)^2 = 0",
+   "λ = 2"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Repeated eigenvalue."
+ },
+ {
+  "id": "c-082",
+  "topic": "eigenvalue",
+  "lines": [
+   "A = [1, 1; 1, 0]",
+   "det(A - λI) = 0",
+   "λ^2 - λ - 1 = 0",
+   "λ = (1 ± sqrt(5))/2"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Irrational eigenvalues from the quadratic formula."
+ },
+ {
+  "id": "c-083",
+  "topic": "eigenvalue",
+  "lines": [
+   "A = [2, 1; 1, 2]",
+   "det(A - λI) = 0",
+   "(2-λ)^2 = 0",
+   "λ = 2"
+  ],
+  "wrong_at": 2,
+  "mistake": "Forgot to subtract the product of the off-diagonal entries.",
+  "note": "det includes -1."
+ },
+ {
+  "id": "c-084",
+  "topic": "eigenvalue",
+  "lines": [
+   "A = [2, 1; 1, 2]",
+   "det(A - λI) = 0",
+   "det([2-λ, 1-λ; 1-λ, 2-λ]) = 0",
+   "3 - 2λ = 0",
+   "λ = 3/2"
+  ],
+  "wrong_at": 2,
+  "mistake": "Subtracted λ from every entry instead of only the diagonal.",
+  "note": "λI only has λ on the diagonal."
+ },
+ {
+  "id": "c-085",
+  "topic": "eigenvalue",
+  "lines": [
+   "A = [2, 1; 1, 2]",
+   "det(A - λI) = 0",
+   "(2-λ)^2 - 1 = 0",
+   "λ^2 - 4λ + 5 = 0",
+   "çözüm yok"
+  ],
+  "wrong_at": 3,
+  "mistake": "Expanded (2-λ)^2 - 1 with the constant 4 + 1.",
+  "note": "4 - 1 = 3, not 5."
+ },
+ {
+  "id": "c-086",
+  "topic": "eigenvalue",
+  "lines": [
+   "A = [2, 1; 1, 2]",
+   "det(A - λI) = 0",
+   "(2-λ)^2 = 1",
+   "2 - λ = 1",
+   "λ = 1"
+  ],
+  "wrong_at": 3,
+  "mistake": "Lost the second root when taking the square root.",
+  "note": "2 - λ = -1 gives λ = 3 too."
+ },
+ {
+  "id": "c-087",
+  "topic": "eigenvalue",
+  "lines": [
+   "A = [4, 2; 1, 3]",
+   "det(A - λI) = 0",
+   "(4-λ)(3-λ) - 2 = 0",
+   "(λ-2)(λ-5) = 0",
+   "λ = -2 veya λ = -5"
+  ],
+  "wrong_at": 4,
+  "mistake": "Read the roots from the factors with wrong signs.",
+  "note": "(λ-2)(λ-5) = 0 gives 2 and 5."
+ },
+ {
+  "id": "c-088",
+  "topic": "eigenvalue",
+  "lines": [
+   "A = [3, 2; 1, 2]",
+   "det(A - λI) = 0",
+   "(3-λ)(2-λ) + 2 = 0",
+   "λ^2 - 5λ + 8 = 0",
+   "çözüm yok"
+  ],
+  "wrong_at": 2,
+  "mistake": "Added bc instead of subtracting it.",
+  "note": "The determinant is ad - bc, so (3-λ)(2-λ) - 2."
+ },
+ {
+  "id": "c-089",
+  "topic": "homework",
+  "lines": [
+   "d/dx (x^2 e^x)",
+   "= 2x e^x + x^2 e^x",
+   "= x e^x (x + 2)"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Product rule then factoring out e^x."
+ },
+ {
+  "id": "c-090",
+  "topic": "homework",
+  "lines": [
+   "int 2 sin x cos x dx",
+   "= int sin(2x) dx",
+   "= -cos(2x)/2 + C",
+   "= sin^2 x + C"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Antiderivative in a different but equivalent form (-cos^2 x / 1 instead of sin^2 x)."
+ },
+ {
+  "id": "c-091",
+  "topic": "homework",
+  "lines": [
+   "lim_(x->3) (x^2 - 9)/(x - 3)",
+   "= lim_(x->3) (x + 3)",
+   "= 6"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Limit with a removable factor."
+ },
+ {
+  "id": "c-092",
+  "topic": "homework",
+  "lines": [
+   "sqrt(x + 2) = x",
+   "x + 2 = x^2",
+   "x^2 - x - 2 = 0",
+   "x = 2 veya x = -1",
+   "x = 2"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Squaring introduces a false root which is removed on the last line."
+ },
+ {
+  "id": "c-093",
+  "topic": "homework",
+  "lines": [
+   "4^x - 6*2^x + 8 = 0",
+   "(2^x - 2)(2^x - 4) = 0",
+   "2^x = 2 veya 2^x = 4",
+   "x = 1 veya x = 2"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Exponential equation solved through a quadratic in 2^x, keeping 2^x as the unknown."
+ },
+ {
+  "id": "c-094",
+  "topic": "homework",
+  "lines": [
+   "1/(x-1) - 1/(x+1)",
+   "= 2/((x-1)(x+1))",
+   "= 2/(x^2 - 1)"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Fraction addition with a skipped step."
+ },
+ {
+  "id": "c-095",
+  "topic": "homework",
+  "lines": [
+   "x + y = 7; x - y = 1",
+   "2x = 8",
+   "x = 4",
+   "x = 4; y = 3"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Elimination showing one equation at a time."
+ },
+ {
+  "id": "c-096",
+  "topic": "homework",
+  "lines": [
+   "[1, 2 | 5; 3, 4 | 6]",
+   "R2 -> R2 - 3R1 : [1, 2 | 5; 0, -2 | -9]",
+   "~ [1, 2 | 5; 0, 1 | 9/2]",
+   "~ [1, 0 | -4; 0, 1 | 9/2]"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Row operations, one written and one implicit."
+ },
+ {
+  "id": "c-097",
+  "topic": "homework",
+  "lines": [
+   "d/dx sin(3x^2)",
+   "= cos(3x^2)",
+   "= cos(9x^2)"
+  ],
+  "wrong_at": 1,
+  "mistake": "Differentiated the outer function only, chain rule missing.",
+  "note": "The derivative is 6x cos(3x^2)."
+ },
+ {
+  "id": "c-098",
+  "topic": "homework",
+  "lines": [
+   "3x^2 = 12x",
+   "x^2 = 4x",
+   "x = 4"
+  ],
+  "wrong_at": 2,
+  "mistake": "Divided both sides by x and lost x = 0.",
+  "note": "x = 0 solves the problem."
+ },
+ {
+  "id": "c-099",
+  "topic": "homework",
+  "lines": [
+   "int (3x^2 + 2x) dx",
+   "= 3 x^3/3 + 2 x^2/2 + C",
+   "= x^3 + x^2"
+  ],
+  "wrong_at": 2,
+  "mistake": "Constant of integration missing on the last line.",
+  "note": "The last line must carry + C."
+ },
+ {
+  "id": "c-100",
+  "topic": "homework",
+  "lines": [
+   "(x+3)^2 - x^2",
+   "= x^2 + 9 - x^2",
+   "= 9"
+  ],
+  "wrong_at": 1,
+  "mistake": "(a+b)^2 expanded without the middle term.",
+  "note": "(x+3)^2 = x^2 + 6x + 9."
+ }
+]

@@ -6,7 +6,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import type { Statement } from "../../lib/math/ast.ts";
 import { toLatex } from "../../lib/math/latex.ts";
-import { parseLine } from "../../lib/math/parse.ts";
+import { parseLines } from "../../lib/math/parse.ts";
 import { fixLatex, kindText, lineLatex, noteText, parseText, proofSentences, unsureText } from "../../lib/messages.ts";
 import type { Verdict } from "../../lib/messages.ts";
 import type { Lang } from "../../lib/kinds.ts";
@@ -73,7 +73,7 @@ function answer(check: (s: string) => string, steps: string[], lang: Lang): Reco
   const lines = steps.map((s) => String(s).trim()).filter(Boolean);
   if (lines.length < 2) return { verdict: "invalid", message: "At least two lines are needed: the problem and one step." };
   if (lines.length > 30) return { verdict: "invalid", message: "At most 30 lines. Split the solution." };
-  const parsed = lines.map(parseLine);
+  const parsed = parseLines(lines);
   const out = JSON.parse(check(JSON.stringify(parsed))) as Verdict[] | { error: string };
   if (!Array.isArray(out)) return { verdict: "invalid", message: out.error };
   const bad = out.findIndex((v) => v.status === "wrong");

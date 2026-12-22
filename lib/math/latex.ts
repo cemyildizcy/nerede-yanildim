@@ -1,22 +1,32 @@
 // Tree back to LaTeX, for the live preview and for the proof lines.
 
-import type { Node, Rel, RowOp, Statement } from "./ast.ts";
+import { groupLatex } from "./group.ts";
+import type { Label, Node, Rel, RowOp, Statement } from "./ast.ts";
 
-const GREEK = new Set(["alpha", "beta", "gamma", "theta", "lambda", "omega", "phi", "Delta"]);
+const GREEK = new Set(["alpha", "beta", "gamma", "theta", "lambda", "omega", "phi", "Delta", "kappa", "tau", "sigma", "rho"]);
 const REL: Record<string, string> = { "=": "=", "!=": "\\neq", "<": "<", ">": ">", "<=": "\\le", ">=": "\\ge" };
 
 export function symbol(n: string): string {
   const [head, ...rest] = n.split("_");
+  if (n === "max" || n === "min") return `\\text{${n}}`;
   const h = GREEK.has(head) ? "\\" + head : head;
   return rest.length ? `${h}_{${rest.join(",")}}` : h;
 }
+
+export const LABEL_WORDS: Record<Label, [string, string]> = {
+  tangent_line: ["teğet doğru", "tangent line"], normal_line: ["normal doğru", "normal line"], tangent_plane: ["teğet düzlem", "tangent plane"],
+  normal_plane: ["normal düzlem", "normal plane"], osculating_plane: ["oskülatör düzlem", "osculating plane"], extrema: ["en büyük ve en küçük", "max and min"],
+  critical: ["kritik noktalar", "critical points"], length: ["yay uzunluğu", "arc length"], intersection: ["arakesit eğrisi", "curve of intersection"],
+  saddle: ["eyer noktası", "saddle point"], local_min: ["yerel minimum", "local minimum"], local_max: ["yerel maksimum", "local maximum"],
+};
 
 // precedence: 1 sum, 2 product, 3 unary minus, 4 power, 5 atom
 function level(n: Node): number {
   switch (n.t) {
     case "add": case "pm": return 1;
     case "neg": return 1;
-    case "mul": case "int": case "lim": case "sum": case "diff": return 2;
+    case "mul": case "int": case "lim": case "sum": case "diff": case "cross": case "lim2": return 2;
+    case "g": return n.k === "times" ? 2 : n.k === "mod" ? 1 : 5;
     case "div": return 4;
     case "pow": return 4;
     case "fn": return n.n === "abs" || n.n === "sqrt" || n.n === "root" || n.n === "fact" ? 5 : 3;
@@ -89,7 +99,7 @@ function print(n: Node): string {
       if (n.x) { const k = n.k > 1 ? `^{${n.k}}` : ""; return `\\frac{d${k}${symbol(n.n)}}{d${symbol(n.x)}${k}}${a}`; }
       return `${symbol(n.n)}${"'".repeat(n.k)}${a}`;
     }
-    case "call": return `${symbol(n.n)}${wrap(toLatex(n.at))}`;
+    case "call": return `${symbol(n.n)}${n.at.t === "vec" ? toLatex(n.at) : wrap(toLatex(n.at))}`;
     case "dvar": return `d${symbol(n.n)}`;
     case "int": {
       const b = n.lo && n.hi ? `_{${toLatex(n.lo)}}^{${toLatex(n.hi)}}` : "";
@@ -101,6 +111,18 @@ function print(n: Node): string {
     case "mat": return matrix(n, "pmatrix");
     case "set": return `\\{${n.a.map(toLatex).join(", ")}\\}`;
     case "sum": return `\\sum_{${symbol(n.x)}=${toLatex(n.lo)}}^{${toLatex(n.hi)}} ${at(n.a, 2)}`;
+    case "g": return groupLatex(n, toLatex, (c) => at(c, 3));
+    case "vec": return wrap(n.a.map(toLatex).join(",\\; "));
+    case "cross": return `${at(n.a, 3)} \\times ${at(n.b, 3)}`;
+    case "partial": {
+      const where = n.at ? (n.at.t === "vec" ? toLatex(n.at) : wrap(toLatex(n.at))) : "";
+      if (n.n) return `${symbol(n.n)}_{${n.xs.map(symbol).join("")}}${where}`;
+      const k = n.xs.length > 1 ? `^{${n.xs.length}}` : "";
+      return `\\frac{\\partial${k}}{${n.xs.map((x) => `\\partial ${symbol(x)}`).join(" ")}}${wrap(toLatex(n.a!))}`;
+    }
+    case "grad": return `\\nabla ${n.a.t === "sym" ? toLatex(n.a) : wrap(toLatex(n.a))}${n.at ? (n.at.t === "vec" ? toLatex(n.at) : wrap(toLatex(n.at))) : ""}`;
+    case "ddir": return `D_{${toLatex(n.u)}} ${toLatex(n.a)}${n.at ? toLatex(n.at) : ""}`;
+    case "lim2": return `\\lim_{(${n.xs.map(symbol).join(",")}) \\to (${n.to.map(toLatex).join(",")})} ${at(n.a, 2)}`;
     case "conv": return "\\text{yakınsak}";
     case "dne": return "\\text{yok}";
   }
@@ -148,12 +170,15 @@ export function editLatex(s: Statement, words: { or: string; none: string }): st
   // "x = 2 ve x = 3" stays with its "ve", a system gets semicolons
   const values = (alt: Rel[]): boolean => alt.length > 1 && alt.every((r) => r.e[0].t === "sym" && r.e[0].n.split("_")[0] === (alt[0].e[0] as { n: string }).n.split("_")[0]);
   const body = s.or.map((alt) => alt.map(relToLatex).join(values(alt) ? "\\text{ ve }" : ";\\;")).join(`\\text{ ${words.or} }`);
-  return (ops ? `${ops}:\\;` : s.lead === "~" ? "\\sim " : s.lead === "=" ? "=" : "") + body;
+  const label = s.label ? `\\text{${LABEL_WORDS[s.label][words.or === "or" ? 1 : 0]}: }` : "", ask = (s.asks ?? (s.ask ? [s.ask] : [])).map((q) => `,\\;\\text{${LABEL_WORDS[q][words.or === "or" ? 1 : 0]}?}`).join("");
+  return label + (ops ? `${ops}:\\;` : s.lead === "~" ? "\\sim " : s.lead === "=" ? "=" : "") + body + ask;
 }
 
 export function statementToLatex(_raw: string, s: Statement, words: { or: string; none: string } = { or: "veya", none: "çözüm yok" }): string {
   if (s.empty) return `\\text{${words.none}}`;
   const body = s.or.map((alt) => (alt.length > 1 && alt.every((r) => r.o.length) ? `\\left\\{\\begin{aligned}${alt.map((r) => relToLatex(r).replace(" = ", " &= ")).join("\\\\ ")}\\end{aligned}\\right.` : alt.map(relToLatex).join(",\\; "))).join(` \\;\\text{${words.or}}\\; `);
+  const label = s.label ? `\\text{${LABEL_WORDS[s.label][words.or === "or" ? 1 : 0]}: }` : "";
+  const ask = (s.asks ?? (s.ask ? [s.ask] : [])).map((q) => `\\quad\\text{${LABEL_WORDS[q][words.or === "or" ? 1 : 0]}?}`).join("");
   const lead = s.lead === "=" ? "= " : s.lead === "~" ? (s.ops.length ? `\\xrightarrow{${s.ops.map(rowOp).join(",\\, ")}} ` : "\\sim ") : "";
-  return lead + body;
+  return label + lead + body + ask;
 }

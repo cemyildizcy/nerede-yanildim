@@ -7,7 +7,7 @@ from mpmath import mp, mpf
 
 from . import tree as T
 from .clock import attempt
-from .evaluate import DNE, INDEX, Mat, Unknown, ev, is_inf
+from .evaluate import DNE, INDEX, Mat, Undefined, Unknown, ev, is_inf
 from .symbolic import symbol, to_sympy
 
 LONGEST = 400
@@ -25,6 +25,9 @@ def sum_value(n, env):
         return mp.fsum(term(k) for k in range(lo, int(hi) + 1))
     if T.free(n["a"]) - {n["x"]}:
         raise Unknown("series with letters")
+    quick = _by_ratio(term, lo)
+    if quick is not None:
+        return quick
     got = attempt(4, _exact, n, lo)
     if got is None:
         raise Unknown("series")
@@ -52,6 +55,33 @@ def sum_value(n, env):
     if all(b < a for a, b in zip(parts, parts[1:])):
         return -mp.inf
     return DNE
+
+
+def _by_ratio(term, lo):
+    """Geometric series, factorials and the like: the ratio of neighbours decides, and the terms fall so fast that adding them is exact."""
+    ratios = []
+    for k in (60, 61, 200, 201):
+        try:
+            p, q = term(lo + k), term(lo + k + 1)
+        except (Unknown, Undefined):
+            return None
+        if not p or is_inf(p) or is_inf(q):
+            return None
+        ratios.append(q / p)
+    r = max(abs(v) for v in ratios)
+    if r < mpf("0.9"):
+        s, k = mpf(0), lo
+        while k < lo + 1200:
+            a = term(k)
+            s += a
+            k += 1
+            if k > lo + 30 and abs(a) < mpf(10) ** -(mp.dps + 3) * (1 + abs(s)):
+                return s
+        return None
+    low = min(abs(v) for v in ratios)
+    if low > mpf("1.1"):
+        return mp.inf if all(v > 0 for v in ratios) and term(lo + 60) > 0 else -mp.inf if all(v > 0 for v in ratios) else DNE
+    return None
 
 
 def _exact(n, lo):

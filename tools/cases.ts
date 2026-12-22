@@ -5,7 +5,7 @@ import { cpus } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { isMainThread, parentPort, Worker } from "node:worker_threads";
-import { parseLine } from "../lib/math/parse.ts";
+import { parseLines } from "../lib/math/parse.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 type Case = { id: string; topic: string; lines: string[]; wrong_at: number | null };
@@ -44,7 +44,7 @@ if (!isMainThread) {
   parentPort!.postMessage({ ready: performance.now() - t0 });
   parentPort!.on("message", (c: Case | null) => {
     if (!c) process.exit(0);
-    const parsed = c.lines.map(parseLine);
+    const parsed = parseLines(c.lines);
     const t = performance.now();
     const out = JSON.parse(check(JSON.stringify(parsed)));
     parentPort!.postMessage({ id: c.id, out, parsed, ms: performance.now() - t });

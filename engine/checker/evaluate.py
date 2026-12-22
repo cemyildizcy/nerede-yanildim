@@ -139,6 +139,9 @@ def ev(n, env):
     if t == "sum":
         from .series import sum_value
         return sum_value(n, env)
+    if t == "lim2":
+        from .space import limit_in_plane
+        return limit_in_plane(n, env)
     if t == "conv":
         return CONV
     if t == "dne":
@@ -336,7 +339,7 @@ def function(n, env):
             return mpf(1) if a > 0 else mpf(-1)
         raise Undefined("inf", n)
     if name == "fact":
-        if a != mp.nint(a) or a < 0 or a > 400:
+        if a != mp.nint(a) or a < 0 or a > 1500:
             raise Unknown("factorial")
         return mp.factorial(a)
     if name == "abs":

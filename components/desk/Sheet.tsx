@@ -9,7 +9,7 @@ import type { Lang } from "../../lib/kinds.ts";
 import { penMarks } from "../../lib/marks.ts";
 import type { Marks } from "../../lib/math/diff.ts";
 import { editLatex, markedLatex } from "../../lib/math/latex.ts";
-import { parseLine } from "../../lib/math/parse.ts";
+import { courseOf, parseLine, parseLines } from "../../lib/math/parse.ts";
 import { lineLatex, noteText, parseText, unsureText, WORDS } from "../../lib/messages.ts";
 import type { Verdict } from "../../lib/messages.ts";
 import { T } from "../../lib/words.ts";
@@ -146,7 +146,7 @@ export function Sheet({ lang, start, title, onFinish, children }: { lang: Lang; 
     setBusy(true);
     setMessage("");
     const timer = window.setTimeout(() => setSlow(true), 7000);
-    const out = await engine.current!.check(list.map((l) => parseLine(l.text)));
+    const out = await engine.current!.check(parseLines(list.map((l) => l.text)));
     window.clearTimeout(timer);
     setBusy(false);
     setSlow(false);
@@ -166,7 +166,7 @@ export function Sheet({ lang, start, title, onFinish, children }: { lang: Lang; 
     onFinish?.(f);
   }
 
-  const verify = useCallback<Verify>((texts) => engine.current!.check(texts.map(parseLine)), []);
+  const verify = useCallback<Verify>((texts) => engine.current!.check(parseLines(texts)), []);
   const press = (k: Key): void => { if (k.run) field.current?.command(k.run); else if (k.put) field.current?.insert(k.put); };
   const word = (v: Verdict): string => (v.status === "given" ? (v.code === "definition" ? t.definition : v.code === "assumption" ? t.assumption : t.given) : t[v.status]);
   const perfect = finished && !finished.wrong && !finished.doubt;

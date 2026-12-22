@@ -97,8 +97,14 @@ def fn(name, *a):
 
 def children(n):
     t = n["t"]
-    if t in ("add", "mul", "fn", "set"):
+    if t in ("add", "mul", "fn", "set", "vec", "g"):
         return n["a"]
+    if t in ("partial", "grad", "ddir"):
+        return [c for c in (n.get("u"), n["a"], n["at"]) if c]
+    if t == "lim2":
+        return [n["a"], *n["to"]]
+    if t == "cross":
+        return [n["a"], n["b"]]
     if t in ("neg", "diff"):
         return [n["a"]]
     if t in ("div", "pow"):
@@ -121,8 +127,14 @@ def children(n):
 def rebuild(n, f):
     """Copy of n with f applied to every child."""
     t = n["t"]
-    if t in ("add", "mul", "fn", "set"):
+    if t in ("add", "mul", "fn", "set", "vec", "g"):
         return {**n, "a": [f(c) for c in n["a"]]}
+    if t in ("partial", "grad", "ddir"):
+        return {**n, **{k: f(n[k]) for k in ("u", "a", "at") if n.get(k)}}
+    if t == "lim2":
+        return {**n, "a": f(n["a"]), "to": [f(c) for c in n["to"]]}
+    if t == "cross":
+        return {**n, "a": f(n["a"]), "b": f(n["b"])}
     if t in ("neg", "diff"):
         return {**n, "a": f(n["a"])}
     if t in ("div", "pow"):
@@ -161,6 +173,8 @@ def free(n, bound=frozenset()):
         return free(n["a"], bound) | ({n["x"]} - bound)
     if t == "lim":
         return free(n["a"], bound | {n["x"]}) | free(n["to"], bound)
+    if t == "lim2":
+        return free(n["a"], bound | set(n["xs"])).union(*(free(c, bound) for c in n["to"]))
     if t == "sum":
         return free(n["a"], bound | {n["x"]}) | free(n["lo"], bound) | free(n["hi"], bound)
     if t == "bar":
@@ -189,6 +203,9 @@ def substitute(n, table):
     t = n["t"]
     if t == "sym":
         return table.get(n["n"], n)
+    if t == "lim2":
+        inner = {k: v for k, v in table.items() if k not in n["xs"]}
+        return {**n, "a": substitute(n["a"], inner), "to": [substitute(c, table) for c in n["to"]]}
     x = None
     if t in ("lim", "sum") or (t == "int" and n["lo"]):
         x = n["x"]
@@ -228,13 +245,24 @@ def validate(n, depth=0, counter=None):
         return
     if t in ("dne", "conv"):
         return
-    if t in ("add", "mul", "fn", "set"):
+    if t in ("add", "mul", "fn", "set", "vec"):
         if not isinstance(n.get("a"), list) or not n["a"]:
             raise BadTree("arguments")
         if t == "fn" and (n.get("n") not in FUNCTIONS or len(n["a"]) > 2):
             raise BadTree("function")
-    elif t in ("neg", "div", "pow"):
+    elif t in ("neg", "div", "pow", "cross"):
         pass
+    elif t in ("partial", "grad", "ddir"):
+        if t == "partial" and (not (n["n"] is None or _name(n["n"])) or not (n["n"] or n["a"]) or not 0 < len(n["xs"]) <= 4 or not all(_name(x) for x in n["xs"])):
+            raise BadTree("partial")
+        if t != "partial" and not isinstance(n["a"], dict):
+            raise BadTree("arguments")
+    elif t == "g":
+        if not isinstance(n.get("k"), str) or not isinstance(n.get("a"), list) or not (n.get("v") is None or isinstance(n["v"], str) and len(n["v"]) <= 24):
+            raise BadTree("group")
+    elif t == "lim2":
+        if len(n["xs"]) != len(n["to"]) or not all(_name(x) for x in n["xs"]) or not isinstance(n["a"], dict):
+            raise BadTree("limit")
     elif t == "diff":
         if not (n["x"] is None or _name(n["x"])) or n["k"] not in (1, 2, 3, 4):
             raise BadTree("diff")

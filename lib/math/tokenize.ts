@@ -20,11 +20,13 @@ const WORDS: Record<string, [string, string]> = {
   sqrt: ["fn", "sqrt"], cbrt: ["fn", "cbrt"], abs: ["fn", "abs"], det: ["fn", "det"],
   lim: ["lim", "lim"], sum: ["sum", "sum"], int: ["int", "int"], inf: ["const", "inf"], infty: ["const", "inf"], pi: ["const", "pi"],
   alpha: ["id", "alpha"], beta: ["id", "beta"], gamma: ["id", "gamma"], theta: ["id", "theta"],
+  kappa: ["id", "kappa"], tau: ["id", "tau"], sigma: ["id", "sigma"], rho: ["id", "rho"],
   lambda: ["id", "lambda"], omega: ["id", "omega"], phi: ["id", "phi"], delta: ["id", "Delta"], Delta: ["id", "Delta"],
 };
 const WORD_KEYS = Object.keys(WORDS).sort((a, b) => b.length - a.length);
 
 const WHOLE: Record<string, [string, string]> = {
+  max: ["id", "max"], maks: ["id", "max"], maksimum: ["id", "max"], maximum: ["id", "max"], min: ["id", "min"], minimum: ["id", "min"],
   veya: ["or", "or"], or: ["or", "or"],
   ve: ["and", "and"], and: ["and", "and"], oo: ["const", "inf"],
   ise: ["=>", "=>"], iken: ["=>", "=>"], icin: ["=>", "=>"], olunca: ["=>", "=>"], ken: ["=>", "=>"], when: ["=>", "=>"],
@@ -32,7 +34,9 @@ const WHOLE: Record<string, [string, string]> = {
 
 const COMMANDS: Record<string, [string, string] | null> = {
   frac: ["frac", ""], dfrac: ["frac", ""], tfrac: ["frac", ""], cfrac: ["frac", ""],
-  cdot: ["*", "*"], times: ["*", "*"], ast: ["*", "*"], div: ["/", "/"],
+  partial: ["partial", "∂"], nabla: ["nabla", "∇"], langle: ["(", "("], rangle: [")", ")"], Vert: ["|", "|"], lVert: ["|", "|"], rVert: ["|", "|"], ell: ["id", "l"],
+  vec: null, overrightarrow: null, hat: null, boldsymbol: null, bm: null, overline: null, max: ["id", "max"], min: ["id", "min"],
+  cdot: ["*", "*"], times: ["*", "×"], ast: ["*", "*"], div: ["/", "/"],
   to: ["->", "->"], rightarrow: ["->", "->"], longrightarrow: ["->", "->"], leftrightarrow: ["<->", "<->"],
   Rightarrow: ["=>", "=>"], implies: ["=>", "=>"], iff: ["=>", "=>"], Leftrightarrow: ["=>", "=>"], therefore: ["=>", "=>"],
   Longrightarrow: ["=>", "=>"], Longleftrightarrow: ["=>", "=>"],
@@ -52,7 +56,7 @@ const COMMANDS: Record<string, [string, string] | null> = {
 };
 
 const CHARS: Record<string, string> = {
-  "−": "-", "–": "-", "—": "-", "×": "*", "·": "*", "∙": "*", "⋅": "*", "÷": "/", "∕": "/", "⁄": "/",
+  "−": "-", "–": "-", "—": "-", "·": "*", "∙": "*", "⋅": "*", "÷": "/", "∕": "/", "⁄": "/",
   "’": "'", "′": "'", "‘": "'", "`": "'", "″": "''", "（": "(", "）": ")", "\u00a0": " ", "\u2009": " ", "\u202f": " ",
   "\u200b": "", "≈": "=", "≅": "=", "⟹": "⇒", "⟶": "→", "•": "*", "\u2061": "", "，": ",", "∣": "|", "ı": "i",
 };
@@ -61,6 +65,7 @@ const SUB = "₀₁₂₃₄₅₆₇₈₉";
 const GREEK: Record<string, [string, string]> = {
   "π": ["const", "pi"], "∞": ["const", "inf"], "θ": ["id", "theta"], "α": ["id", "alpha"], "β": ["id", "beta"],
   "γ": ["id", "gamma"], "λ": ["id", "lambda"], "ω": ["id", "omega"], "φ": ["id", "phi"], "Δ": ["id", "Delta"], "∆": ["id", "Delta"],
+  "×": ["*", "×"], "⨯": ["*", "×"], "∂": ["partial", "∂"], "∇": ["nabla", "∇"], "κ": ["id", "kappa"], "τ": ["id", "tau"], "σ": ["id", "sigma"], "ρ": ["id", "rho"], "⟨": ["(", "("], "⟩": [")", ")"], "〈": ["(", "("], "〉": [")", ")"], "‖": ["|", "|"], "∥": ["|", "|"], "ℓ": ["id", "l"],
   "√": ["fn", "sqrt"], "∛": ["fn", "cbrt"], "∫": ["int", "int"], "∑": ["sum", "sum"], "Σ": ["sum", "sum"], "∪": ["or", "or"], "±": ["pm", "+"], "∓": ["pm", "-"],
   "≤": ["<=", "<="], "≥": [">=", ">="], "≠": ["!=", "!="], "→": ["->", "->"], "⇒": ["=>", "=>"], "⇔": ["=>", "=>"], "∴": ["=>", "=>"],
   "↔": ["<->", "<->"], "∅": ["empty", ""], "∈": ["in", "in"], "∨": ["or", "or"], "∧": ["and", "and"], "∼": ["~", "~"], "≡": ["=", "="],
@@ -114,7 +119,7 @@ function splitRun(run: string, p: number, s: boolean, out: Tok[]): void {
 }
 
 /** Turns one line of text into tokens. `commaIsList` reads 2,3 as two values instead of a decimal. */
-export function tokenize(raw: string, commaIsList: boolean): Tok[] {
+export function tokenize(raw: string, commaIsList: boolean, tuples = false): Tok[] {
   if (raw.length > LIMITS.lineLength) throw new ParseError("too_long", LIMITS.lineLength);
   const src = normalise(raw);
   const out: Tok[] = [];
@@ -135,7 +140,7 @@ export function tokenize(raw: string, commaIsList: boolean): Tok[] {
       if (p1?.k === "frac" || (p2?.k === "frac" && p1.k === "num" && p1.v.length === 1)) { push("num", c, i); i++; continue; }
       let j = i;
       while (/[0-9]/.test(src[j] ?? "")) j++;
-      const point = src[j] === "." || (src[j] === "," && !commaIsList && square === 0 && curly === 0 && envs.length === 0);
+      const point = src[j] === "." || (src[j] === "," && !(tuples ? inTuple(src, i, out) : commaIsList) && square === 0 && curly === 0 && envs.length === 0);
       if (point && /[0-9]/.test(src[j + 1] ?? "")) {
         j++;
         while (/[0-9]/.test(src[j] ?? "")) j++;
@@ -236,6 +241,7 @@ export function tokenize(raw: string, commaIsList: boolean): Tok[] {
       i = j;
       continue;
     }
+    if (tuples && src.startsWith("||", i)) { push("|", "|", i); i += 2; continue; }
     const three = src.substr(i, 3);
     if (three === "<->" || three === "<=>") { push(three === "<->" ? "<->" : "=>", three, i); i += 3; continue; }
     const two = src.substr(i, 2);
@@ -256,4 +262,23 @@ export function tokenize(raw: string, commaIsList: boolean): Tok[] {
     throw new ParseError("unknown_symbol", i, c);
   }
   return out;
+}
+
+/** Is the comma at this place between coordinates, as in (1,2,3)? A function argument and (1,5; 2) keep decimal commas. */
+function inTuple(src: string, i: number, out: Tok[]): boolean {
+  let d = 0;
+  for (let k = out.length - 1; k >= 0; k--) {
+    if (")]}".includes(out[k].k)) d++;
+    else if ("([{".includes(out[k].k) && d-- === 0) {
+      if (out[k].k !== "(" || out[k - 1]?.k === "fn" || out[k - 1]?.k === "^") return false;
+      let e = 0;
+      for (let j = i; j < src.length; j++) {
+        if ("([{⟨".includes(src[j])) e++;
+        if (")]}⟩".includes(src[j]) && e-- === 0) return true;
+        if (src[j] === ";" && e === 0 && src[j - 1] !== "\\") return false;
+      }
+      return true;
+    }
+  }
+  return false;
 }

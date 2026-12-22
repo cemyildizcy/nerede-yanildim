@@ -61,6 +61,16 @@ def is_condition(rel):
     return bool(rel["o"]) and all(o != "=" for o in rel["o"])
 
 
+def is_range(s):
+    """x < 1 veya x = 3: at least one inequality, and otherwise single points."""
+    rels = relations(s) if s["or"] else []
+    return any(is_condition(r) for r in rels) and all(is_condition(r) or len(r["e"]) == 2 and r["e"][0]["t"] == "sym" and not T.free(r["e"][1]) for r in rels)
+
+
+def _roots_only(s):
+    return bool(s["or"]) and all(len(r["e"]) == 2 and r["o"] == ["="] and r["e"][0]["t"] == "sym" and not T.free(r["e"][1]) for r in relations(s))
+
+
 def has_indefinite(n):
     return any(m["t"] == "int" and not m["lo"] for m in T.walk(n))
 
@@ -201,8 +211,8 @@ class Checker:
         if self.ranges is not None:
             return self._inequality(i, s)
         if s["or"] and all(is_condition(r) for r in relations(s)):
-            nxt = next((q for q in self.lines[i + 1:] if q), None)
-            if first and nxt is not None and (nxt["empty"] or all(is_condition(r) for r in relations(nxt))):
+            nxt = next((q for q in self.lines[i + 1:] if q and not _roots_only(q)), None)
+            if first and nxt is not None and (nxt["empty"] or is_range(nxt)):
                 return self._inequality(i, s)
             if first:
                 self.assumptions.extend(relations(s))
@@ -791,6 +801,8 @@ class Checker:
                 self.prev, self.prev_line, self.origin = segs[-1], i, segs[0]
                 return right("same", points=14, notes=[])
             return None
+        if (self.eq or not first) and len(segs) == 2 and not T.free(segs[1]) and T.free(segs[0]) and (not self.eq or T.free(segs[0]) & self.eq["names"]) and any(m["t"] == "fn" and m["n"] == "det" for m in T.walk(segs[0])) and not any(T.has(e, "int", "lim", "sum", "diff", "bar", "dne", "conv", "prime") for e in segs) and self._varies(segs[0]):
+            return None  # det(...) = 0 while an equation is being solved
         if self.eq and (segs[0]["t"] == "sym" and segs[0]["n"].split("_")[0] in self.eq["names"] or not (special or defined - self.eq["aliases"])):
             return None
         if self._other_line(segs, defined):
@@ -819,8 +831,8 @@ class Checker:
             if v.status == "wrong" and set().union(*(T.free(e) for e in segs)):
                 return unsure("unrelated")
             return v
-        if len(segs) >= 2 and segs[0]["t"] == "sym" and segs[0]["n"] in self.defs:
-            pass
+        if segs[0]["t"] == "sym" and segs[0]["n"] not in self.defs and segs[0]["n"] not in self.seen and self.prev is None:
+            return unsure("new_symbol", name=segs[0]["n"])
         keep = self.prev, self.prev_line
         v = self._chain(i, segs[1:], segs[0])
         if self._starts_with_expression and keep[0] is not None and (v.status != "right" or self._pair(i, keep[0], segs[0], False).status != "right"):
@@ -1378,7 +1390,8 @@ class Checker:
 
     def _inequality(self, i, s):
         from .ranges import judge
-        if s["or"] and not all(is_condition(r) for r in relations(s)):
+        points = bool(s["or"]) and not any(is_condition(r) for r in relations(s))
+        if s["or"] and not points and not is_range(s):
             return unsure("unrelated")
         names = statement_names(s)
         if self.ranges is None:
@@ -1388,8 +1401,10 @@ class Checker:
             return given()
         if names - {self.ranges["x"]}:
             return unsure("new_symbol")
-        others = [q for k, q in enumerate(self.lines) if q and k not in (i,) and k > 0 and q["or"] and all(is_condition(r) for r in relations(q)) and statement_names(q) <= names]
+        others = [q for k, q in enumerate(self.lines) if q and k not in (i,) and k > 0 and is_range(q) and statement_names(q) <= names]
         d = judge(self.ranges["orig"], self.ranges["prev"], s, self.ranges["x"], i == self.last, others)
+        if points and d["status"] != "right":
+            return unsure("unrelated")  # the end points, worked out on their own
         if d["status"] == "right":
             self.ranges["prev"] = s
         return Verdict(d.pop("status"), d.pop("code"), **d)

@@ -7,7 +7,8 @@ import json
 from mpmath import mp
 
 from . import tree as T
-from .checker import Verdict, run, unsure
+from .checker import Verdict, unsure
+from .checker import run as usual_run
 from .clock import attempt
 from .evaluate import DPS
 from .explain import explain
@@ -37,16 +38,37 @@ def _valid(stmt):
     return stmt
 
 
-def check(lines, explained=True):
+def _runner(lines, options):
+    """The usual checker, or the one of the course these lines belong to."""
+    course = next((q.get("course") for q in lines if q.get("course")), None)
+    if course == "space":
+        from .space import run as course_run
+        extra = {"hidden": int(options.get("hidden", 0)), "model": bool(options.get("model")), "traps": [_valid(q["stmt"]) for q in options.get("traps", []) if q.get("ok")]}
+        return course, lambda s: course_run(s, **extra)
+    if course == "group":
+        from .groups import run as course_run
+        extra = {"hidden": int(options.get("hidden", 0)), "traps": [_valid(q["stmt"]) for q in options.get("traps", []) if q.get("ok")]}
+        return course, lambda s: course_run(s, **extra)
+    return None, usual_run
+
+
+def check(lines, explained=True, options=None):
     """lines: results of parseLine. One dict per line; lines after the first mistake are "skipped"."""
     if not isinstance(lines, list) or len(lines) > MAX_LINES:
         raise T.BadTree("lines")
     if any(not isinstance(q, dict) for q in lines):
         raise T.BadTree("lines")
     stmts = [_valid(q["stmt"]) if q.get("ok") else None for q in lines]
+    course, run = _runner(lines, options or {})
     verdicts, checker = run(stmts)
     bad = next((i for i, v in enumerate(verdicts) if v.status == "wrong"), None)
-    doubt = None if bad is None else "ambiguous" if _other_reading(lines, stmts, bad) else _other_convention(stmts, bad)
+    doubt = None if bad is None else "ambiguous" if _other_reading(lines, stmts, bad, run) else _other_convention(stmts, bad, run)
+    if doubt == "ambiguous" and course and _other_reading.trial is not None:
+        # x = ±1, y = ±1 read the other way round: that is simply what was meant
+        stmts = _other_reading.trial
+        verdicts, checker = run(stmts)
+        bad = next((i for i, v in enumerate(verdicts) if v.status == "wrong"), None)
+        doubt = None
     if doubt:
         # some people would read the line in a way that makes it right: don't call it wrong
         verdicts[bad] = unsure(doubt)
@@ -57,7 +79,7 @@ def check(lines, explained=True):
     out = []
     for i, v in enumerate(verdicts):
         d = v.d
-        if v.status == "wrong" and explained:
+        if v.status == "wrong" and explained and not course:
             with mp.workdps(DPS):
                 more = attempt(4, explain, d, stmts, i, checker, default={}) or {}
                 for k, val in more.items():
@@ -71,8 +93,9 @@ def check(lines, explained=True):
     return out
 
 
-def _other_reading(lines, stmts, bad):
+def _other_reading(lines, stmts, bad, run):
     options = []
+    _other_reading.trial = None
     for j in range(bad + 1):
         for alt in (lines[j].get("alts") or [])[:4]:
             try:
@@ -84,6 +107,8 @@ def _other_reading(lines, stmts, bad):
         trial[j] = alt
         got, _ = run(trial[: bad + 1] + [None] * (len(stmts) - bad - 1) if bad + 1 < len(stmts) else trial)
         if got[bad if bad < len(got) else -1].status == "right" and all(v.status != "wrong" for v in got[: bad + 1]):
+            if alt.get("pm"):
+                _other_reading.trial = trial
             return True
     return False
 
@@ -105,7 +130,7 @@ def _degrees(n):
     return T.rebuild(n, _degrees)
 
 
-def _other_convention(stmts, bad):
+def _other_convention(stmts, bad, run):
     """log for ln, or angles in degrees, through the whole solution. The name of the doubt, or None."""
     from .solve import map_statement
     calculus = any(T.has(e, "int", "diff", "prime", "bar", "lim") for s in stmts if s for alt in s["or"] for r in alt for e in r["e"])
@@ -123,7 +148,9 @@ def _other_convention(stmts, bad):
 
 def check_json(text):
     try:
-        return json.dumps(check(json.loads(text)), default=_plain)
+        data = json.loads(text)
+        lines, options = (data, None) if isinstance(data, list) else (data["lines"], data)
+        return json.dumps(check(lines, options=options), default=_plain)
     except (T.BadTree, KeyError, TypeError, ValueError, AttributeError, IndexError, RecursionError) as e:
         return json.dumps({"error": type(e).__name__})
 

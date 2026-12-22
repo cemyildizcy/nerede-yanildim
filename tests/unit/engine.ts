@@ -1,7 +1,7 @@
 // The engine as it ships, inside Node. Shared by the unit tests.
 import { existsSync, readFileSync } from "node:fs";
 import { loadPyodide } from "pyodide";
-import { parseLine } from "../../lib/math/parse.ts";
+import { parseLines } from "../../lib/math/parse.ts";
 
 export type Verdict = { status: string; code: string; kind?: string; proof?: Record<string, unknown>; [k: string]: unknown };
 
@@ -20,5 +20,5 @@ export function engine(): Promise<(s: string) => string> {
 
 export async function solve(...lines: string[]): Promise<Verdict[]> {
   const check = await engine();
-  return JSON.parse(check(JSON.stringify(lines.map(parseLine))));
+  return JSON.parse(check(JSON.stringify(parseLines(lines))));
 }

@@ -22,8 +22,18 @@ export type Node =
   | { t: "mat"; r: Node[][]; aug: number | null }
   | { t: "set"; a: Node[] }
   | { t: "sum"; a: Node; x: string; lo: Node; hi: Node }
+  | { t: "vec"; a: Node[] }
+  | { t: "cross"; a: Node; b: Node }
+  | { t: "partial"; n: string | null; a: Node | null; xs: string[]; at: Node | null }
+  | { t: "grad"; a: Node; at: Node | null }
+  | { t: "ddir"; u: Node; a: Node; at: Node | null }
+  | { t: "lim2"; a: Node; xs: string[]; to: Node[] }
+  | { t: "g"; k: GroupKind; a: Node[]; v?: string }
   | { t: "conv" }
   | { t: "dne" };
+
+/** Everything that only lines about groups contain. */
+export type GroupKind = "group" | "units" | "gen" | "set" | "paren" | "round" | "tworow" | "ord" | "phi" | "gcd" | "lcm" | "sgn" | "ker" | "im" | "size" | "index" | "times" | "mod" | "map" | "none" | "claim";
 
 export const FUNCTIONS = [
   "sin", "cos", "tan", "cot", "sec", "csc",
@@ -49,7 +59,20 @@ export type Statement = {
   or: Rel[][];
   empty: boolean;
   ops: RowOp[];
+  /** what the line says it is: "tangent plane: ..." */
+  label?: Label;
+  /** what the problem asks for, when it says so */
+  ask?: Label;
+  /** everything that is asked for, when there is more than one thing */
+  asks?: Label[];
+  /** this reading only differs in how several ± signs go together */
+  pm?: boolean;
 };
+
+export const LABELS = ["tangent_line", "normal_line", "tangent_plane", "normal_plane", "osculating_plane", "extrema", "critical", "length", "intersection", "saddle", "local_min", "local_max"] as const;
+export type Label = (typeof LABELS)[number];
+/** Which checker reads the lines: the usual one, Analysis III, or groups. */
+export type Course = "space" | "group";
 
 export type ParseErrorCode =
   | "empty" | "too_long" | "too_deep" | "too_big" | "bad_number"
@@ -69,7 +92,7 @@ export class ParseError extends Error {
 }
 
 export type ParsedLine =
-  | { ok: true; stmt: Statement; alts: Statement[]; latex: string }
+  | { ok: true; stmt: Statement; alts: Statement[]; latex: string; course?: Course }
   | { ok: false; code: ParseErrorCode; pos: number; detail: string };
 
 export const LIMITS = {

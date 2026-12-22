@@ -123,7 +123,8 @@ def judge(orig, prev, new, x, final, others):
             (extended if why[0] == "undefined" and not final else added).append(p)
     nice = lambda p: (not isinstance(p, Fraction), abs(p), getattr(p, "denominator", 99))  # noqa: E731
     if lost or added:
-        if lost and all(any(_holds(q, x, p)[0] is True for q in others) for p in lost) and not added:
+        partial = [q for q in others if not all(_holds(q, x, p)[0] is True for p in test_values(points) if _holds(orig, x, p)[0] is True)]
+        if lost and all(any(_holds(q, x, p)[0] is True for q in partial) for p in lost) and not added:
             return {"status": "unsure", "code": "cases"}
         p = min(lost or added, key=nice)
         d = {"status": "wrong", "code": "lost" if lost else "added", "proof": {"type": "lost" if lost else "added", "at": [{"name": x, "value": show(p)}], "before": _sides(orig, x, p), "after": _sides(new, x, p)}}

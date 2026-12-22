@@ -244,6 +244,11 @@ def limit_value(n, env):
     f = lambda p: ev(n["a"], {**env, x: p})  # noqa: E731
     if x not in T.free(n["a"]):
         return ev(n["a"], env)
+    if n["a"]["t"] == "int" and n["a"]["lo"] and x not in T.free(n["a"]["a"]):
+        # an improper integral written out by its definition
+        end = next((k for k, o in (("hi", "lo"), ("lo", "hi")) if n["a"][k] == T.sym(x) and x not in T.free(n["a"][o])), None)
+        if end:
+            return integral_value({**n["a"], end: n["to"]}, env)
     old = mp.dps
     try:
         mp.dps = 200
