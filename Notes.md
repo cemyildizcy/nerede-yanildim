@@ -27,3 +27,15 @@ After that a solution takes about 0.06 s (median) and up to a few seconds. The d
 **SymPy's text parser isn't shipped.** `sympy.parsing` is replaced by a stub that raises an error.
 
 **Photo input is left out.** See gate 2 in `Verification.md`.
+
+**Two courses, two more checkers.** The first checker compares a line with the line before it. For Analysis III and groups the problem fixes everything, so `space.py` and `groups.py` compare a line with the truth. That made both simpler and found more: a wrong tangent plane is wrong even if the line before was right. Vectors are plain lists of ordinary trees, so evaluation, calculus and comparison are shared.
+
+**Groups are counted, not reasoned about.** Up to 800 elements everything is tried. "For all x, y" means all of them. That also gives the best proofs: the pair that breaks the homomorphism, the element that has no partner.
+
+**The false alarms came from notation, not from mathematics.** `\vec{r}'(t)`, `x - 3 = 0, 5, 10, 15`, a sigma nobody introduced, a student's own `g` beside the constraint. The third and fourth blind authors were asked to vary the notation for that reason.
+
+**A letter nobody introduced is never judged.** It was already a rule of the first checker and had to be learned again for groups.
+
+**Word problems.** The engine knows the right model of its own questions, so a wrong set-up can be named before any calculation. For a student's own story it can't, and the page says so.
+
+**Offline.** `app/sw.js/route.ts` writes the service worker once per build, so each release has other bytes. It follows the names of scripts inside scripts, because the editor is loaded late and is in no page's HTML. On plain http in a home network browsers allow no service worker; installing needs https.

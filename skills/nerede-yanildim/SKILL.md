@@ -1,6 +1,6 @@
 ---
 name: nerede-yanildim
-description: Checks a worked maths solution line by line with a symbolic engine and proves the first wrong line. Use it before you present or accept a multi-step derivation, when grading or correcting a student's solution, or when asked "where did I go wrong", "nerede yanıldım", "check my steps". Covers algebra, equations and systems, inequalities, derivatives, integrals, limits, series convergence, matrices, determinants, eigenvalues and row operations.
+description: Checks a worked maths solution line by line with a symbolic engine and proves the first wrong line. Use it before you present or accept a multi-step derivation, when grading or correcting a student's solution, or when asked "where did I go wrong", "nerede yanıldım", "check my steps". Covers algebra, equations and systems, inequalities, derivatives, integrals, limits, series convergence, matrices, eigenvalues, row operations, vector calculus (curves, curvature, tangent planes, partial derivatives, Lagrange multipliers) and finite groups (orders, cosets, permutations, homomorphisms, quotients).
 license: MIT
 compatibility: Needs Node.js 20 or newer. The first run downloads about 20 MB from cdn.jsdelivr.net (checksums are fixed) and caches it; later runs work offline.
 ---
@@ -57,6 +57,9 @@ A limit or an integral is compared by its value, so a step can be `right` althou
 - Row operation: `R2 -> R2 - 3R1 : [1, 2; 0, -2]`.
 - A definition or substitution gets its own line: `u = x^2`, then `du = 2x dx`.
 - Inequalities `x^2 < 4`, `-2 < x < 2`, `x < 1 or x > 3`; series `sum_(n=1)^inf 1/n^2` with `converges` or `diverges`; eigenvalues `A = [2, 1; 1, 2]`, then `det(A - λ I) = 0`.
+- Vector calculus: the problem first, with what is asked at the end: `r(t) = (t, t^2, t^3), t = 1, tangent line?`, `f(x,y) = xy, x^2 + y^2 = 8, max and min?`, `z = x^2 + y^2, P(1,2,5), tangent plane?`. Steps: `r'(t) = (1, 2t, 3t^2)`, `|r'(t)|`, `T(t)`, `r'(t) × r''(t)`, `f_x`, `f_xy(1,2)`, `∇f = λ∇g`, `lim_((x,y)->(0,0)) xy/(x^2+y^2)`.
+- Finite groups: name the group first: `Z_12, H = <4>`, `S_4`, `U(9)`, `f: Z_12 -> Z_4, f(x) = x mod 4`. Steps: `ord(8) = 12/gcd(12,8) = 3`, `1 + H = {1, 5, 9}`, `(1 2 3)(2 4) = (1 2 4 3)`, `ker f = {0, 4, 8}`, `H normal`, `Z_12/H ≅ Z_4`, `generators: 1, 5, 7, 11`. Permutations are multiplied from right to left; end the problem with `, left to right` for the other way.
+- A word problem: you set up the equation, the tool checks everything after it. It can't see whether the equation fits the story, so check that yourself.
 - An assumption goes first: `x > 0`.
 - `log` is base 10 and angles are radians. Write `ln` for the natural logarithm.
 
