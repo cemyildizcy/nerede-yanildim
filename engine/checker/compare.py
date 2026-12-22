@@ -141,7 +141,7 @@ def compare(a, b, assumptions=(), only=None, positive=(), enough=14, strict_doma
             unknown += 1
             res.why = "unstable"
     if first_diff:
-        return first_diff
+        return _easier(a, b, names, assumptions, only, positive, first_diff)
     if shrink:
         return shrink
     if res.points == 0:
@@ -151,6 +151,28 @@ def compare(a, b, assumptions=(), only=None, positive=(), enough=14, strict_doma
         return res
     res.kind = "same"
     return res
+
+
+def _easier(a, b, names, assumptions, only, positive, found):
+    """Among the simple points choose the one that is easiest to check by hand."""
+    if not names or isinstance(found.a, Mat) or isinstance(found.b, Mat) or T.has(a, "int", "lim") or T.has(b, "int", "lim"):
+        return found
+
+    def cost(env, x, y):
+        values = sum(len(show(v)) if is_exact(v) else 40 for v in (x, y))
+        return values + sum(len(str(q)) + (6 if q.denominator > 2 else 0) for q in env.values())
+    best, low = found, cost(found.env, found.a, found.b)
+    for i, (env, _nice) in enumerate(environments(names, assumptions, only, positive)):
+        if i >= 14:
+            break
+        point = {k: to_mpf(v) for k, v in env.items()}
+        va, vb = _value(a, point), _value(b, point)
+        if va[0] != "ok" or vb[0] != "ok" or _same(va[1], vb[1]) is not False:
+            continue
+        c = cost(env, va[1], vb[1])
+        if c < low and _confirm(a, b, point):
+            best, low = Result("differs", env, va[1], vb[1], notes=found.notes), c
+    return best
 
 
 def _negatives_seen(k):

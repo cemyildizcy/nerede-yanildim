@@ -29,7 +29,8 @@ export function loadCases(file: string): Case[] {
 }
 
 async function startEngine() {
-  const dir = path.join(root, "public", "engine");
+  const { stamp } = JSON.parse(readFileSync(path.join(root, "public", "engine", "manifest.json"), "utf8"));
+  const dir = path.join(root, "public", "engine", stamp);
   const { loadPyodide } = await import("pyodide");
   const py = await loadPyodide();
   py.FS.writeFile("/lib.zip", new Uint8Array(readFileSync(path.join(dir, "lib.zip"))));

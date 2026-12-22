@@ -1,0 +1,656 @@
+{
+ "date": "2026-12-22",
+ "engine": "shipped Pyodide engine, run in Node",
+ "sets": {
+  "own-cases.txt": {
+   "right_steps": 424,
+   "right_ok": 424,
+   "right_unsure": 0,
+   "FALSE_ALARM": 0,
+   "wrong_steps": 192,
+   "found": 192,
+   "wrong_unsure": 0,
+   "MISSED": 0,
+   "median_ms": 48,
+   "p95_ms": 621,
+   "slowest": [
+    [
+     4159,
+     "definite_integral-289"
+    ],
+    [
+     3042,
+     "definite_integral-294"
+    ],
+    [
+     2390,
+     "definite_integral-308"
+    ],
+    [
+     2047,
+     "equation-115"
+    ],
+    [
+     1871,
+     "equation-114"
+    ]
+   ],
+   "topics": {
+    "simplify": {
+     "right_steps": 47,
+     "right_ok": 47,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 28,
+     "found": 28,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "equation": {
+     "right_steps": 96,
+     "right_ok": 96,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 37,
+     "found": 37,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "system": {
+     "right_steps": 42,
+     "right_ok": 42,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 13,
+     "found": 13,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "derivative": {
+     "right_steps": 45,
+     "right_ok": 45,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 27,
+     "found": 27,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "integral": {
+     "right_steps": 56,
+     "right_ok": 56,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 23,
+     "found": 23,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "definite_integral": {
+     "right_steps": 40,
+     "right_ok": 40,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 15,
+     "found": 15,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "limit": {
+     "right_steps": 30,
+     "right_ok": 30,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 16,
+     "found": 16,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "matrix": {
+     "right_steps": 13,
+     "right_ok": 13,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 11,
+     "found": 11,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "determinant": {
+     "right_steps": 27,
+     "right_ok": 27,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 11,
+     "found": 11,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "row_operation": {
+     "right_steps": 28,
+     "right_ok": 28,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 11,
+     "found": 11,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    }
+   }
+  },
+  "own-cases-2.txt": {
+   "right_steps": 332,
+   "right_ok": 331,
+   "right_unsure": 1,
+   "FALSE_ALARM": 0,
+   "wrong_steps": 84,
+   "found": 84,
+   "wrong_unsure": 0,
+   "MISSED": 0,
+   "median_ms": 47,
+   "p95_ms": 543,
+   "slowest": [
+    [
+     2794,
+     "equation-97"
+    ],
+    [
+     2511,
+     "equation-74"
+    ],
+    [
+     2419,
+     "derivative-134"
+    ],
+    [
+     1578,
+     "equation-73"
+    ],
+    [
+     1375,
+     "equation-100"
+    ]
+   ],
+   "topics": {
+    "simplify": {
+     "right_steps": 37,
+     "right_ok": 37,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 17,
+     "found": 17,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "equation": {
+     "right_steps": 92,
+     "right_ok": 91,
+     "right_unsure": 1,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 19,
+     "found": 19,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "system": {
+     "right_steps": 28,
+     "right_ok": 28,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "derivative": {
+     "right_steps": 36,
+     "right_ok": 36,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 10,
+     "found": 10,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "integral": {
+     "right_steps": 49,
+     "right_ok": 49,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 11,
+     "found": 11,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "definite_integral": {
+     "right_steps": 30,
+     "right_ok": 30,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 7,
+     "found": 7,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "limit": {
+     "right_steps": 28,
+     "right_ok": 28,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 7,
+     "found": 7,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "matrix": {
+     "right_steps": 9,
+     "right_ok": 9,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "determinant": {
+     "right_steps": 11,
+     "right_ok": 11,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 2,
+     "found": 2,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "row_operation": {
+     "right_steps": 12,
+     "right_ok": 12,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 3,
+     "found": 3,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    }
+   }
+  },
+  "hard-truths.txt": {
+   "right_steps": 190,
+   "right_ok": 163,
+   "right_unsure": 27,
+   "FALSE_ALARM": 0,
+   "wrong_steps": 0,
+   "found": 0,
+   "wrong_unsure": 0,
+   "MISSED": 0,
+   "median_ms": 41,
+   "p95_ms": 1280,
+   "slowest": [
+    [
+     8001,
+     "definite_integral-16"
+    ],
+    [
+     3853,
+     "equation-121"
+    ],
+    [
+     2647,
+     "definite_integral-15"
+    ],
+    [
+     2442,
+     "definite_integral-13"
+    ],
+    [
+     2320,
+     "definite_integral-10"
+    ]
+   ],
+   "topics": {
+    "definite_integral": {
+     "right_steps": 27,
+     "right_ok": 22,
+     "right_unsure": 5,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "limit": {
+     "right_steps": 27,
+     "right_ok": 24,
+     "right_unsure": 3,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "simplify": {
+     "right_steps": 34,
+     "right_ok": 24,
+     "right_unsure": 10,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "integral": {
+     "right_steps": 31,
+     "right_ok": 28,
+     "right_unsure": 3,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "derivative": {
+     "right_steps": 10,
+     "right_ok": 9,
+     "right_unsure": 1,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "equation": {
+     "right_steps": 48,
+     "right_ok": 45,
+     "right_unsure": 3,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "system": {
+     "right_steps": 13,
+     "right_ok": 11,
+     "right_unsure": 2,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    }
+   }
+  },
+  "blind-a.json": {
+   "right_steps": 136,
+   "right_ok": 136,
+   "right_unsure": 0,
+   "FALSE_ALARM": 0,
+   "wrong_steps": 40,
+   "found": 40,
+   "wrong_unsure": 0,
+   "MISSED": 0,
+   "median_ms": 65,
+   "p95_ms": 585,
+   "slowest": [
+    [
+     2020,
+     "a-011"
+    ],
+    [
+     1432,
+     "a-042"
+    ],
+    [
+     1077,
+     "a-048"
+    ],
+    [
+     641,
+     "a-032"
+    ],
+    [
+     585,
+     "a-045"
+    ]
+   ],
+   "topics": {
+    "simplify": {
+     "right_steps": 14,
+     "right_ok": 14,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "equation": {
+     "right_steps": 17,
+     "right_ok": 17,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "system": {
+     "right_steps": 15,
+     "right_ok": 15,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "derivative": {
+     "right_steps": 12,
+     "right_ok": 12,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "integral": {
+     "right_steps": 13,
+     "right_ok": 13,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "definite_integral": {
+     "right_steps": 15,
+     "right_ok": 15,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "limit": {
+     "right_steps": 13,
+     "right_ok": 13,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "matrix": {
+     "right_steps": 11,
+     "right_ok": 11,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "determinant": {
+     "right_steps": 11,
+     "right_ok": 11,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "row_operation": {
+     "right_steps": 15,
+     "right_ok": 15,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    }
+   }
+  },
+  "blind-b.json": {
+   "right_steps": 146,
+   "right_ok": 146,
+   "right_unsure": 0,
+   "FALSE_ALARM": 0,
+   "wrong_steps": 40,
+   "found": 40,
+   "wrong_unsure": 0,
+   "MISSED": 0,
+   "median_ms": 63,
+   "p95_ms": 544,
+   "slowest": [
+    [
+     2964,
+     "b-015"
+    ],
+    [
+     1397,
+     "b-048"
+    ],
+    [
+     1127,
+     "b-014"
+    ],
+    [
+     578,
+     "b-055"
+    ],
+    [
+     544,
+     "b-012"
+    ]
+   ],
+   "topics": {
+    "simplify": {
+     "right_steps": 12,
+     "right_ok": 12,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "equation": {
+     "right_steps": 16,
+     "right_ok": 16,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "system": {
+     "right_steps": 19,
+     "right_ok": 19,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "derivative": {
+     "right_steps": 15,
+     "right_ok": 15,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "integral": {
+     "right_steps": 14,
+     "right_ok": 14,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "definite_integral": {
+     "right_steps": 16,
+     "right_ok": 16,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "limit": {
+     "right_steps": 11,
+     "right_ok": 11,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "matrix": {
+     "right_steps": 12,
+     "right_ok": 12,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "determinant": {
+     "right_steps": 17,
+     "right_ok": 17,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "row_operation": {
+     "right_steps": 14,
+     "right_ok": 14,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    }
+   }
+  }
+ }
+}

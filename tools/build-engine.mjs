@@ -40,7 +40,9 @@ if (existsSync(manifest) && JSON.parse(await readFile(manifest, "utf8")).stamp =
   process.exit(0);
 }
 await rm(out, { recursive: true, force: true });
-await mkdir(out, { recursive: true });
+// the folder name changes with the content, so browsers may keep the files for good
+const dir = path.join(out, stamp);
+await mkdir(dir, { recursive: true });
 
 const { loadPyodide } = await import("pyodide");
 const py = await loadPyodide({ env: { REPORT: process.env.REPORT ?? "" } });
@@ -90,11 +92,11 @@ if os.environ.get("REPORT"):
         print(k, v // 1000, "loaded", b[k] // 1000)
 os.path.getsize("/build/lib.zip")
 `);
-await writeFile(path.join(out, "lib.zip"), FS.readFile("/build/lib.zip"));
-for (const f of ["pyodide.mjs", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdlib.zip"]) await cp(path.join(src, f), path.join(out, f));
-await writeFile(path.join(out, "pyodide-lock.json"), JSON.stringify({ info: lock.info, packages: {} }));
+await writeFile(path.join(dir, "lib.zip"), FS.readFile("/build/lib.zip"));
+for (const f of ["pyodide.mjs", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdlib.zip"]) await cp(path.join(src, f), path.join(dir, f));
+await writeFile(path.join(dir, "pyodide-lock.json"), JSON.stringify({ info: lock.info, packages: {} }));
 await writeFile(manifest, JSON.stringify({ stamp, pyodide: version, python: lock.info.python, sympy: lock.packages.sympy.version, mpmath: lock.packages.mpmath.version }));
 let total = 0;
-for (const f of await readdir(out)) total += (await stat(path.join(out, f))).size;
+for (const f of await readdir(dir)) total += (await stat(path.join(dir, f))).size;
 console.log(`engine ${stamp}: lib.zip ${(size / 1e6).toFixed(1)} MB, everything ${(total / 1e6).toFixed(1)} MB before compression`);
 process.exit(0);
