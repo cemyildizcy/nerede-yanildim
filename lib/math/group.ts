@@ -30,7 +30,7 @@ function plain(raw: string): string {
   s = s.replace(/\\begin\s*\{[pb]matrix\}([\s\S]*?)\\end\s*\{[pb]matrix\}/g, (_, m: string) => `⟦${m.replace(/&/g, " ").replace(/\\\\/g, ";")}⟧`);
   s = s.replace(/\\([{}])/g, (_, c: string) => (c === "{" ? "❴" : "❵"));
   s = s.replace(/\\([A-Za-z]+)/g, (all, name: string) => (name === "lbrace" ? "❴" : name === "rbrace" ? "❵" : name in LATEX ? ` ${LATEX[name]} ` : ` ${name} `));
-  s = s.replace(/ℤ/g, "Z").replace(/[−–]/g, "-").replace(/[⋅∙*•]/g, "·").replace(/[⊴◁]/g, "⊲").replace(/⊆/g, "⊂").replace(/[〈⟪]/g, "⟨").replace(/[〉⟫]/g, "⟩").replace(/->/g, "→").replace(/=>/g, "⇒").replace(/!=/g, "≠").replace(/<=/g, "≤").replace(/~=/g, "≅").replace(/φ|ϕ/g, " phi ").replace(/[ₙ]/g, "_n").replace(/\*(?=\s*$)/, "·");
+  s = s.replace(/ℤ/g, "Z").replace(/[−–]/g, "-").replace(/[⋅∙*•]/g, "·").replace(/[⊴◁]/g, "⊲").replace(/⊆/g, "⊂").replace(/[〈⟪]/g, "⟨").replace(/[〉⟫]/g, "⟩").replace(/->/g, "→").replace(/=>/g, "⇒").replace(/!=/g, "≠").replace(/<=/g, "≤").replace(/~=/g, "≅").replace(/φ|ϕ|varphi/g, " phi ").replace(/[ₙ]/g, "_n").replace(/\*(?=\s*$)/, "·");
   s = s.replace(/[₀-₉]+/g, (r) => "_" + [...r].map((c) => SUB.indexOf(c)).join("")).replace(/(⁻?)([⁰¹²³⁴-⁹]+)/g, (_, m: string, r: string) => `^{${m ? "-" : ""}${[...r].map((c) => SUP.indexOf(c)).join("")}}`);
   return s.replace(/[αβγστρπθλμψ]/g, (c) => ` ${GREEK_SIGN[c]} `);
 }
@@ -155,8 +155,10 @@ class Parser {
     if (!t) throw new ParseError("missing_operand", this.end);
     if (t.k === "num") { this.take(); return { t: "num", v: String(Number(t.v)) }; }
     if (t.k === "word") {
+      if (t.v === "mod") throw new ParseError("missing_operand", t.p, "mod");
       this.take();
       const k = t.v as G["k"];
+      if (k === "phi" && !this.is("(") && !this.is("{")) return { t: "sym", n: "phi" };
       if (k === "ker" || k === "im") {
         const open = this.is("(");
         if (open) this.take();
@@ -303,7 +305,9 @@ function relations(text: string): Rel[] {
     // f: Z_12 → Z_4
     const map = /^([fgh]|phi|psi|theta|pi|\s*(?:phi|psi|theta|pi)\s*)\s*:\s*(.+?)\s*→\s*(.+)$/u.exec(s);
     if (map) { out.push({ e: [g("map", [parse(map[2]), parse(map[3])], map[1].trim())], o: [] }); continue; }
-    const cong = /^(.*≡.*?)\s*(?:\(\s*mod\s*([^()]+)\)|mod\s*(\S+))\s*$/u.exec(s);
+    // f(x) = x (mod 5) takes a remainder, 2^6 = 12 (mod 13) compares remainders
+    if (/^(?:[fgh]|phi|psi)\s*\(/.test(s) && !s.includes("≡")) s = s.replace(/\(\s*mod\s*([^()]+)\)/, " mod $1");
+    const cong = /^(.*[≡=].*?)\s*(?:\(\s*mod\s*([^()]+)\)|(?<=≡.*)mod\s*(\S+))\s*$/u.exec(s);
     if (cong) {
       const sides = cong[1].split(/[≡=]/).map((q) => parse(q));
       out.push(claim("cong", [...sides, parse(cong[2] ?? cong[3])]));
@@ -337,6 +341,9 @@ function relations(text: string): Rel[] {
   return out;
 }
 
+/** x, x - 3, 2x : something with an unknown and nothing that only groups have */
+const withLetter = (n: Node): boolean => (n.t === "sym" ? "xyz".includes(n.n) : n.t === "add" || n.t === "mul" ? n.a.some(withLetter) && !n.a.some((c) => c.t === "g") : n.t === "neg" && withLetter(n.a));
+
 export function groupStatement(raw: string): Statement {
   typed = !/\\(?!text|to\b)[a-zA-Z{]/.test(raw);
   let text = plain(raw.replace(/\/\/.*$/, "")).replace(FILLER, "").replace(/[.;]\s*$/, "").replace(/\s+(?:olsun|dir|dır|bulunur|olur)\s*$/iu, "").trim();
@@ -365,9 +372,9 @@ export function groupStatement(raw: string): Statement {
   const alts = text.split(/\s+(?:veya|or|ya\s+da)\s+/iu);
   let rels = alts.map((q) => relations(q));
   // x = 2, 5, 8, 11 lists the solutions
-  if (rels.length === 1 && rels[0].length > 1 && rels[0][0].o.length === 1 && rels[0][0].e[0].t === "sym") {
-    const x = rels[0][0].e[0] as { t: "sym"; n: string };
-    const value = (r: Rel): boolean => r.o.length === 1 && r.e[0].t === "sym" && r.e[0].n === x.n;
+  if (rels.length === 1 && rels[0].length > 1 && rels[0][0].o.length === 1 && rels[0][0].o[0] === "=" && withLetter(rels[0][0].e[0])) {
+    const x = rels[0][0].e[0]; // also x - 3 = 0, 5, 10
+    const value = (r: Rel): boolean => r.o.length === 1 && JSON.stringify(r.e[0]) === JSON.stringify(x);
     if (rels[0].slice(1).every((r) => r.o.length === 0 && r.e[0].t !== "g" || value(r))) rels = rels[0].map((r) => [value(r) ? r : { e: [x, r.e[0]], o: ["="] }]);
   }
   s.or = rels;

@@ -128,6 +128,8 @@ class Space:
         self.fresh = set()        # names the student has introduced
         self.path = None          # (x, y, body): the limit is taken along y = body
         self.plane_limit = None
+        self.surfaces = False
+        self.known = {}           # x = 1 + cos t, y = sin t while a curve of intersection is being built
         self.main = None          # name of the function whose extrema are asked for
         self.modelled = set()
 
@@ -154,7 +156,9 @@ class Space:
             return None, self.vals[name]
         if name in AUTO and self.curve:
             return [self.curve[0]], self.auto(name)
-        if name == "g" and len(self.conds) == 1 and not own:
+        if name == "f" and self.main in COORDS and self.main in self.funcs and not own:
+            return self.funcs[self.main]  # z = x^2 + y^2 and then f_x
+        if name in ("g", "F") and len(self.conds) == 1 and not own:
             g = V.sub(*self.conds[0])
             return self.coords(T.free(g) | set(self.funcs[self.main][0] if self.main in self.funcs else ())), g
         return None
@@ -395,6 +399,7 @@ class Space:
         if s["empty"] or len(s["or"]) != 1:
             return None
         rels = s["or"][0]
+        self.surfaces = len([r for r in rels if r["o"] == ["="] and not any(m["t"] in ("vec", "call") for e in r["e"] for m in T.walk(e))]) > 1
         together = self._parametric(rels)
         if together:
             return together
@@ -474,7 +479,7 @@ class Space:
             self.main = self.main or name
             return given("problem")
         if name in COORDS and (names & set(COORDS) or not names) and len(e) == 2:
-            if name == "y" and names == {"x"} and not self.funcs and not self.conds:
+            if name == "y" and names == {"x"} and not self.funcs and not self.conds and not self.surfaces:
                 self.curve = ("x", [T.sym("x"), v])  # y = x^2 as a curve
             return self._constraint(e)
         if name in COORDS:
@@ -584,6 +589,8 @@ class Space:
             return right("same", points=res.points if res else 1, notes=[])
         if state == "unknown":
             return unsure("rounded" if res.why == "rounded" else "unknown")
+        if any(m.get("n") in ("g", "F") and self.lookup(m["n"], own=True) is None for m in T.walk(raw_a)) and self.equal(V.neg(a), b)[0] == "same":
+            return right("same", points=5, notes=[])  # nobody said whether F is left minus right or right minus left
         names = V.free(a) | V.free(b)
         if not self.interval(names) and len(names) == 1 and self.equal(a, b, positive=tuple(names))[0] == "same":
             return unsure("sign", name=next(iter(names)))  # sqrt(t^2) = t holds for t >= 0 only
@@ -1313,6 +1320,10 @@ class Space:
                     got.append(v)
             if got:
                 return next((v for v in got if v.status == "right"), None) or next((v for v in got if v.status == "unsure"), None) or got[0]
+        if (len(self.conds) > 1 or self.conds and self.main in COORDS) and self.curve is None and len(s["or"]) == 1:
+            v = self.components(s["or"][0])
+            if v is not None:
+                return v
         if len(self.conds) > 1 and self.main is None and self.curve is None and s["or"] and not s.get("label"):
             try:
                 v = self.on_both(s)
@@ -1327,7 +1338,46 @@ class Space:
             if any(v is None for v in verdicts):
                 return self.by_points(i, s) if self.extremal() else unsure("unrelated")
             return _worst(verdicts)
+        if all(r["o"] for alt in s["or"] for r in alt) and all(not V.free(self.value(e)) - {"max", "min"} for alt in s["or"] for r in alt for e in r["e"]):
+            # f(±1, 0) = 1 : both have to be true
+            return _worst([self.relation(i, {**s, "or": [alt]}, r) or unsure("unrelated") for alt in s["or"] for r in alt])
         return self.by_points(i, s) if self.extremal() else unsure("unrelated")
+
+    def components(self, rels):
+        """x = 1 + cos t, y = sin t : a parametrisation written one coordinate at a time."""
+        found = {}
+        for r in rels:
+            if not r["o"] or set(r["o"]) != {"="} or r["e"][0]["t"] != "sym" or r["e"][0]["n"] not in COORDS:
+                return None
+            sides = [self.value(e) for e in r["e"][1:]]
+            if any(isinstance(v, list) for v in sides):
+                return None
+            put = {**self.known, **found}
+            sides = [T.substitute(v, put) for v in sides]
+            if len(V.free(sides[-1]) - set(COORDS)) != 1 or V.free(sides[-1]) & set(COORDS):
+                return None
+            found[r["e"][0]["n"]] = sides[-1]
+            for p, q in zip(sides, sides[1:]):
+                if not V.free(p) & set(COORDS):
+                    state, res, _ = self.equal(p, q)
+                    if state != "same":
+                        return wrong("differs", proof=self.proof(res)) if state == "differs" else unsure("unknown")
+        put = {**self.known, **found}
+        names = [c for c in COORDS if c in put]
+        heights = [(T.sym(c), self.funcs[c][1]) for c in COORDS if c in self.funcs]
+        for a, b in self.conds + heights:
+            if V.free(a) | V.free(b) <= set(put):
+                state, res, _ = self.equal(T.substitute(a, put), T.substitute(b, put))
+                if state == "unknown":
+                    return unsure("unknown")
+                if state == "differs":
+                    x, t = next(iter(res.env.items()))
+                    return wrong("off_surface", kind="off_surface", proof={"type": "off_surface", "at": [{"name": x, "value": show(t)}], "vector": [show(ev(put[c], {x: to_mpf(t)})) for c in names], "left": show(res.a), "right": show(res.b), "rel": {"e": [a, b], "o": ["="]}})
+        self.known = put
+        if len(names) == 3:
+            self.curve = (next(iter(V.free([put[c] for c in names]))), [put[c] for c in names])
+            self.funcs["r"] = ([self.curve[0]], self.curve[1])
+        return right("on_surface", points=5, notes=[])
 
     def relation(self, i, s, r):
         """A verdict, or None when the relation is an equation about the wanted points."""

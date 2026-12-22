@@ -124,10 +124,12 @@ A3. A line for the tangent (or normal) line is right when it is that line, in an
 Such a line may start with its name: `teğet düzlem: 2x + 4y - z = 5`.
 A4. Arc length: when the problem asks for it, a line `L = ...` or a bare integral must have the value of the arc length over the given range.
 A5. Curve of intersection: the problem gives two surfaces, for example `x^2 + y^2 + z^2 = 4, z = 1`. A line `r(t) = (...)` is right when every point of it lies on both surfaces.
+The curve may also be written one coordinate at a time: `x = 1 + cos t, y = sin t`, then `z = 2 + 2cos t`.
 An equation in x, y, z between them, such as `x^2 + y^2 = 3`, is right when it holds wherever the two surfaces meet.
 A6. Critical points and constrained extrema: every line is right when it holds at all the points the problem has (all solutions of `∇f = 0`, or of `∇f = λ∇g` with the constraint). λ may be defined with either sign, as long as the solution stays with one. A line that holds at no such point is wrong. A line that leaves out a point which no other line deals with is wrong (a lost solution). Treating cases on separate lines is fine: `x = 0, y = 2`.
 `x = ±1, y = ±2` may mean all four points or the two with equal signs; it is right when one of these readings is.
 Signs may be stated with values: `f_xx f_yy - f_xy^2 = 4 > 0`.
+A list of the points, `kritik noktalar: (0,0), (1,1)` or `(2,2), (-2,-2)`, has to be complete.
 A7. A listed point that breaks the constraint is wrong. `max = 4` and `min = -4` are compared with the values of the function at the points, when the constraint is an ellipse, a circle or a sphere (so the values exist) or when a quadratic that opens upwards is minimised on a line or plane.
 A8. `(1,0) yerel minimum`, `(1,0) yerel maksimum`, `(0,0) eyer noktası` (or `local minimum`, `local maximum`, `saddle point`) are checked with the second derivative test. When the test does not decide: not sure.
 A9. Limits in two variables: `yok` (or `does not exist`) is right when two paths give different values. A path may be tried on two lines: `y = mx` and then `lim_(x->0) (m x^2)/(x^2 + m^2 x^2) = m/(1+m^2)`.

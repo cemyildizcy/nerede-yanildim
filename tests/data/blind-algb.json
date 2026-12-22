@@ -1,0 +1,1083 @@
+[
+ {
+  "id": "algb-001",
+  "topic": "order",
+  "lines": [
+   "\\mathbb{Z}_{30}",
+   "ebob(30, 12) = 6",
+   "ord(12) = 30/ebob(30, 12) = 30/6 = 5",
+   "\\langle 12 \\rangle = \\{0, 12, 24, 6, 18\\}",
+   "|\\langle 12 \\rangle| = 5"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "gcd(30,12)=6 so the order is 5; the set is listed in generation order."
+ },
+ {
+  "id": "algb-002",
+  "topic": "order",
+  "lines": [
+   "U(20)",
+   "3^2 = 9",
+   "3^3 = 27 = 7",
+   "3^4 = 7·3 = 21 = 1",
+   "ord(3) = 4",
+   "<3> = {1, 3, 9, 7}"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Powers of 3 mod 20 are 3, 9, 7, 1."
+ },
+ {
+  "id": "algb-003",
+  "topic": "order",
+  "lines": [
+   "S_5, \\sigma = (1 2 3)(4 5)",
+   "\\sigma^2 = (1 3 2)",
+   "\\sigma^3 = (4 5)",
+   "\\sigma^6 = e",
+   "\\text{ord}(\\sigma) = \\text{ekok}(3, 2) = 6"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Disjoint cycles of length 3 and 2 give order 6."
+ },
+ {
+  "id": "algb-004",
+  "topic": "order",
+  "lines": [
+   "Z_3 × Z_6",
+   "|<(1, 0)>| = 3",
+   "ord((1, 2)) = ekok(3, 3) = 3",
+   "<(1, 2)> = {(0, 0), (2, 4), (1, 2)}",
+   "|G| = 18"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Order of 2 in Z_6 is 3, so the pair has order 3."
+ },
+ {
+  "id": "algb-005",
+  "topic": "order",
+  "lines": [
+   "Q_8",
+   "j^2 = -1",
+   "j^3 = -j",
+   "j^4 = 1",
+   "ord(j) = 4",
+   "4. mertebeden elemanlar: k, -k, i, -i, j, -j"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "All six non-central elements of Q_8 have order 4."
+ },
+ {
+  "id": "algb-006",
+  "topic": "order",
+  "lines": [
+   "G = \\langle a \\rangle, |G| = 24",
+   "\\text{ord}(a^{10}) = 24/\\gcd(24, 10) = 12",
+   "\\text{ord}(a^{16}) = 3",
+   "\\langle a^{16} \\rangle = \\{ e, a^{8}, a^{16} \\}",
+   "\\langle a^{16} \\rangle = \\langle a^{8} \\rangle"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "a^16 generates the subgroup of order 3, same as a^8."
+ },
+ {
+  "id": "algb-007",
+  "topic": "order",
+  "lines": [
+   "Z_20",
+   "ebob(20, 8) = 4",
+   "ord(8) = 20/4 = 5",
+   "<8> = {0, 8, 16, 4}",
+   "|<8>| = 5"
+  ],
+  "wrong_at": 3,
+  "mistake": "12 is missing from <8>",
+  "note": "<8> = {0,8,16,4,12}; the listed set has only four elements."
+ },
+ {
+  "id": "algb-008",
+  "topic": "order",
+  "lines": [
+   "D_6",
+   "ord(r) = 6",
+   "ord(r^2) = 6/ebob(6, 2) = 3",
+   "(r^3 s)^2 = e",
+   "ord(r^3 s) = 6",
+   "r^2 r^3 s = r^5 s"
+  ],
+  "wrong_at": 4,
+  "mistake": "a reflection given order 6",
+  "note": "Every reflection r^k s has order 2."
+ },
+ {
+  "id": "algb-009",
+  "topic": "order",
+  "lines": [
+   "U(16)",
+   "3^2 = 9",
+   "3^3 = 27 = 11",
+   "3^4 = 11·3 = 33 = 1",
+   "ord(3) = |U(16)| = 8"
+  ],
+  "wrong_at": 4,
+  "mistake": "claims ord(3) equals the group order 8",
+  "note": "3^4 = 81 = 1 mod 16, so ord(3) is 4, not 8."
+ },
+ {
+  "id": "algb-010",
+  "topic": "order",
+  "lines": [
+   "S_5, \\tau = (1 2)(3 4 5)",
+   "\\tau^2 = (3 5 4)",
+   "ord(\\tau) = 2 + 3 = 5",
+   "\\tau^5 = e"
+  ],
+  "wrong_at": 2,
+  "mistake": "adds cycle lengths instead of taking the lcm",
+  "note": "The order is lcm(2,3)=6."
+ },
+ {
+  "id": "algb-011",
+  "topic": "cyclic",
+  "lines": [
+   "\\mathbb{Z}_{20}",
+   "\\varphi(20) = \\varphi(4)\\varphi(5) = 2\\cdot 4 = 8",
+   "üreteçler: 1, 3, 7, 9, 11, 13, 17, 19",
+   "alt gruplar: \\langle 1 \\rangle, \\langle 2 \\rangle, \\langle 4 \\rangle, \\langle 5 \\rangle, \\langle 10 \\rangle, \\langle 0 \\rangle",
+   "K = \\langle 10 \\rangle",
+   "K = \\{10, 0\\}",
+   "K alt grup"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "One subgroup for each of the six divisors of 20."
+ },
+ {
+  "id": "algb-012",
+  "topic": "cyclic",
+  "lines": [
+   "G = \\langle a \\rangle, |G| = 18",
+   "\\varphi(18) = 6",
+   "generators: a, a^{5}, a^{7}, a^{11}, a^{13}, a^{17}",
+   "\\langle a^{4} \\rangle = \\langle a^{2} \\rangle",
+   "|\\langle a^{4} \\rangle| = 9",
+   "\\langle a^{15} \\rangle = \\{ e, a^{3}, a^{6}, a^{9}, a^{12}, a^{15} \\}"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "gcd(4,18)=2 and gcd(15,18)=3."
+ },
+ {
+  "id": "algb-013",
+  "topic": "cyclic",
+  "lines": [
+   "U(15)",
+   "|U(15)| = φ(15) = 8",
+   "ord(2) = 4",
+   "ord(7) = 4",
+   "ord(14) = 2",
+   "U(15) devirli değil"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "The maximal element order in U(15) is 4."
+ },
+ {
+  "id": "algb-014",
+  "topic": "cyclic",
+  "lines": [
+   "\\mathbb{Z}_{15}",
+   "\\langle 3 \\rangle = \\{0, 3, 6, 9, 12\\}",
+   "5. mertebeden elemanlar: 3, 6, 9, 12",
+   "\\langle 3 \\rangle = \\langle 12 \\rangle = \\langle 6 \\rangle = \\langle 9 \\rangle",
+   "\\varphi(5) = 4"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "The four nonzero elements of the order-5 subgroup each generate it."
+ },
+ {
+  "id": "algb-015",
+  "topic": "cyclic",
+  "lines": [
+   "Z_2 × Z_2",
+   "ord((1, 0)) = 2",
+   "ord((1, 1)) = 2",
+   "Z_2 × Z_2 is not cyclic",
+   "Z_2 × Z_2 abelian",
+   "alt gruplar: {(0, 0)}, <(1, 0)>, <(0, 1)>, <(1, 1)>, Z_2 × Z_2",
+   "Z_2 × Z_2 ≅ Z_4 değil"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Klein four-group: five subgroups, not cyclic."
+ },
+ {
+  "id": "algb-016",
+  "topic": "cyclic",
+  "lines": [
+   "G = <a>, |G| = 24, K = <a^18>",
+   "ebob(24, 18) = 6",
+   "K = <a^6>",
+   "K = {a^18, a^12, a^6, e}",
+   "|K| = 24/6 = 4",
+   "K devirli"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "<a^18> = <a^6> has order 4."
+ },
+ {
+  "id": "algb-017",
+  "topic": "cyclic",
+  "lines": [
+   "\\mathbb{Z}_{3} \\times \\mathbb{Z}_{6}",
+   "|\\mathbb{Z}_{3} \\times \\mathbb{Z}_{6}| = 18",
+   "\\text{ord}((1, 1)) = \\text{lcm}(3, 6) = 6",
+   "\\gcd(3, 6) = 3",
+   "\\mathbb{Z}_{3} \\times \\mathbb{Z}_{6} \\text{ is not cyclic}",
+   "\\mathbb{Z}_{3} \\times \\mathbb{Z}_{6} \\cong \\mathbb{Z}_{18} değil"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "gcd(3,6) is not 1, so the product is not cyclic."
+ },
+ {
+  "id": "algb-018",
+  "topic": "cyclic",
+  "lines": [
+   "Z_30",
+   "φ(30) = φ(2)φ(3)φ(5) = 8",
+   "üreteçler: 1, 7, 11, 13, 17, 19, 23, 27",
+   "<7> = Z_30"
+  ],
+  "wrong_at": 2,
+  "mistake": "lists 27 as a generator instead of 29",
+  "note": "gcd(27,30)=3; the generator missing is 29."
+ },
+ {
+  "id": "algb-019",
+  "topic": "cyclic",
+  "lines": [
+   "U(20)",
+   "U(20) = {1, 3, 7, 9, 11, 13, 17, 19}",
+   "<3> = {1, 3, 9, 7}",
+   "<11> = {1, 11}",
+   "|U(20)| = 8",
+   "U(20) devirli"
+  ],
+  "wrong_at": 5,
+  "mistake": "says U(20) is cyclic",
+  "note": "No element of U(20) has order 8; it is Z_2 × Z_4."
+ },
+ {
+  "id": "algb-020",
+  "topic": "cyclic",
+  "lines": [
+   "G = \\langle a \\rangle, |G| = 18, H = \\langle a^{12} \\rangle",
+   "\\text{ord}(a^{12}) = 18/\\gcd(18, 12) = 3",
+   "H = \\{ e, a^{6}, a^{12} \\}",
+   "H = \\langle a^{3} \\rangle",
+   "|H| = 3"
+  ],
+  "wrong_at": 3,
+  "mistake": "names H by a^3, which generates a subgroup of order 6",
+  "note": "<a^3> has order 6; the other generator of H is a^6."
+ },
+ {
+  "id": "algb-021",
+  "topic": "cyclic",
+  "lines": [
+   "Z_20",
+   "20 = 2^2·5",
+   "alt gruplar: <0>, <1>, <2>, <5>, <10>"
+  ],
+  "wrong_at": 2,
+  "mistake": "subgroup list is missing <4>",
+  "note": "<4> = {0,4,8,12,16} is also a subgroup."
+ },
+ {
+  "id": "algb-022",
+  "topic": "cosets",
+  "lines": [
+   "\\mathbb{Z}_{20}, H = \\langle 5 \\rangle",
+   "H = \\{0, 5, 10, 15\\}",
+   "[G:H] = 20/4 = 5",
+   "1 + H = \\{1, 6, 11, 16\\}",
+   "7 + H = 2 + H = \\{17, 12, 7, 2\\}",
+   "kosetler: H, 1+H, 2+H, 3+H, 4+H"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Five cosets of size four; 7+H and 2+H coincide."
+ },
+ {
+  "id": "algb-023",
+  "topic": "cosets",
+  "lines": [
+   "U(15), H = <4>",
+   "H = {1, 4}",
+   "2H = {2, 8}",
+   "7H = {7, 28} = {7, 13}",
+   "11H = {14, 11}",
+   "cosets: 11H, H, 7H, 2H",
+   "[G:H] = 4"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Index 8/2 = 4."
+ },
+ {
+  "id": "algb-024",
+  "topic": "cosets",
+  "lines": [
+   "S_4, H = \\{e, (1 2)\\}",
+   "[G:H] = 24/2 = 12",
+   "(1 3)H = \\{(1 3), (1 2 3)\\}",
+   "H(1 3) = \\{(1 3), (1 3 2)\\}",
+   "H normal değil"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Right-to-left: (1 3)(1 2) = (1 2 3) and (1 2)(1 3) = (1 3 2)."
+ },
+ {
+  "id": "algb-025",
+  "topic": "cosets",
+  "lines": [
+   "Q_8, H = \\langle i \\rangle",
+   "H = \\{1, i, -1, -i\\}",
+   "jH = \\{j, -k, -j, k\\}",
+   "Hj = jH",
+   "[G:H] = 2",
+   "H \\triangleleft G"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Index 2 subgroup, so normal."
+ },
+ {
+  "id": "algb-026",
+  "topic": "cosets",
+  "lines": [
+   "|G| = 24, |H| = 6",
+   "[G:H] = |G|/|H|",
+   "[G:H] = 24/6",
+   "[G:H] = 4"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Lagrange: index 4."
+ },
+ {
+  "id": "algb-027",
+  "topic": "cosets",
+  "lines": [
+   "\\mathbb{Z}_3 \\times \\mathbb{Z}_6, H = \\langle (1, 3) \\rangle",
+   "H = \\{ (0,0), (1,3), (2,0), (0,3), (1,0), (2,3) \\}",
+   "|H| = 6",
+   "[G:H] = 3",
+   "(0,1) + H = \\{ (0,1), (1,4), (2,1), (0,4), (1,1) \\}"
+  ],
+  "wrong_at": 4,
+  "mistake": "one element missing from the coset",
+  "note": "(2,4) is missing; a coset of H has six elements."
+ },
+ {
+  "id": "algb-028",
+  "topic": "cosets",
+  "lines": [
+   "D_4, H = <s>",
+   "H = {e, s}",
+   "rH = {r, r s}",
+   "Hr = {r, r s}",
+   "H normal"
+  ],
+  "wrong_at": 3,
+  "mistake": "right coset computed as if s and r commute",
+  "note": "s r = r^3 s, so Hr = {r, r^3 s}."
+ },
+ {
+  "id": "algb-029",
+  "topic": "cosets",
+  "lines": [
+   "Z_18, H = <6>",
+   "H = {0, 6, 12}",
+   "[G:H] = |H| = 3",
+   "kosetler: H, 1+H, 2+H"
+  ],
+  "wrong_at": 2,
+  "mistake": "confuses the index with the order of H",
+  "note": "[G:H] = 18/3 = 6."
+ },
+ {
+  "id": "algb-030",
+  "topic": "cosets",
+  "lines": [
+   "A_4, H = <(1 2 3)>",
+   "H = {e, (1 2 3), (1 3 2)}",
+   "[G:H] = 12/3 = 4",
+   "g = (1 2)(3 4)",
+   "gH = {(1 2)(3 4), (2 4 3), (1 4 3)}",
+   "Hg = gH"
+  ],
+  "wrong_at": 5,
+  "mistake": "assumes left and right cosets coincide",
+  "note": "H is not normal in A_4, so gH and Hg differ. Line 4 is the left coset in the right-to-left reading."
+ },
+ {
+  "id": "algb-031",
+  "topic": "permutations",
+  "lines": [
+   "(1 2 3)(2 4), sağdan sola",
+   "(1 2 3)(2 4) = (1 2 4 3)",
+   "sgn((1 2 4 3)) = -1",
+   "(1 2 3)(2 4) tek permütasyon",
+   "ord((1 2 4 3)) = 4"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Right-to-left product is a 4-cycle, odd."
+ },
+ {
+  "id": "algb-032",
+  "topic": "permutations",
+  "lines": [
+   "S_5, σ = (1 2 3 4 5), τ = (1 2)",
+   "στ = (1 2 3 4 5)(1 2) = (1 3 4 5)",
+   "τσ = (2 3 4 5)",
+   "στ ≠ τσ",
+   "S_5 değişmeli değil"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Composed right to left."
+ },
+ {
+  "id": "algb-033",
+  "topic": "permutations",
+  "lines": [
+   "S_5, \\sigma = (1 3 5)(2 4)",
+   "\\sigma^{-1} = (1 5 3)(2 4)",
+   "\\sigma^{2} = (1 5 3)",
+   "\\sigma^{3} = (2 4)",
+   "\\sigma^{6} = e",
+   "\\text{sgn}(\\sigma) = -1"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Powers of a permutation with cycle type (3,2)."
+ },
+ {
+  "id": "algb-034",
+  "topic": "permutations",
+  "lines": [
+   "(1 4 2)(2 3 5)(1 5)",
+   "(2 3 5)(1 5) = (1 2 3 5)",
+   "(1 4 2)(1 2 3 5) = (2 3 5 4)",
+   "(1 4 2)(2 3 5)(1 5) = (2 3 5 4)",
+   "(2 3 5 4) is odd",
+   "ord((2 3 5 4)) = 4"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Computed right to left in two stages."
+ },
+ {
+  "id": "algb-035",
+  "topic": "permutations",
+  "lines": [
+   "A_4, σ = (1 2 3), τ = (1 2)(3 4)",
+   "σ çift permütasyon",
+   "στ = (1 3 4)",
+   "τσ = (2 4 3)",
+   "σ^{-1} = σ^2 = (1 3 2)",
+   "στσ^{-1} = (1 4)(2 3)",
+   "A_4 is not abelian",
+   "|A_4| = 12"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Conjugating (1 2)(3 4) by (1 2 3) gives (2 3)(1 4)."
+ },
+ {
+  "id": "algb-036",
+  "topic": "permutations",
+  "lines": [
+   "(1 2 3)(3 4 5), soldan sağa",
+   "(1 2 3)(3 4 5) = (1 2 4 5 3)",
+   "(1 2 4 5 3) çift permütasyon",
+   "ord((1 2 4 5 3)) = 5"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "The problem fixes left to right: 3 goes to 1 first, 2 goes to 3 then 4."
+ },
+ {
+  "id": "algb-037",
+  "topic": "permutations",
+  "lines": [
+   "S_5, π = (1 2)(2 3)(3 4)(4 5)",
+   "(3 4)(4 5) = (3 4 5)",
+   "(2 3)(3 4 5) = (2 3 4 5)",
+   "π = (1 2)(2 3 4 5) = (1 2 3 4 5)",
+   "sgn(π) = (-1)^4 = 1",
+   "π even",
+   "π^5 = e"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Four transpositions make a 5-cycle."
+ },
+ {
+  "id": "algb-038",
+  "topic": "permutations",
+  "lines": [
+   "S_4, \\alpha = (1 2 3 4)",
+   "\\alpha^{2} = (1 3)(2 4)",
+   "\\alpha^{3} = \\alpha^{-1} = (1 4 3 2)",
+   "\\langle \\alpha \\rangle = \\{ e, (1 4 3 2), (1 3)(2 4), (1 2 3 4) \\}",
+   "\\text{sgn}(\\alpha) = -1"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Powers, cyclic subgroup and parity of a 4-cycle."
+ },
+ {
+  "id": "algb-039",
+  "topic": "permutations",
+  "lines": [
+   "S_3",
+   "(1 2)(1 3) = (1 3 2)",
+   "(1 3)(1 2) = (1 2 3)",
+   "(1 2 3)(1 2) = (1 3)",
+   "S_3 değişmeli değil",
+   "S_3 devirli değil"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Right-to-left throughout."
+ },
+ {
+  "id": "algb-040",
+  "topic": "permutations",
+  "lines": [
+   "(1 3 4)(2 4 5), sağdan sola",
+   "σ = (1 3 4)(2 4 5)",
+   "σ = (1 3 4 5 2)",
+   "sgn(σ) = 1",
+   "ord(σ) = ekok(3, 3) = 3"
+  ],
+  "wrong_at": 4,
+  "mistake": "uses lcm of cycle lengths although the cycles share the point 4",
+  "note": "The product is the 5-cycle (1 3 4 5 2), so its order is 5."
+ },
+ {
+  "id": "algb-041",
+  "topic": "permutations",
+  "lines": [
+   "S_5, \\sigma = (1 2 3), \\tau = (3 4 5)",
+   "\\sigma\\tau = (1 2 3 4 5)",
+   "\\tau\\sigma = (1 2 4 5 3)",
+   "\\sigma\\tau = \\tau\\sigma"
+  ],
+  "wrong_at": 3,
+  "mistake": "says non-disjoint cycles commute",
+  "note": "The two products found on the previous lines differ."
+ },
+ {
+  "id": "algb-042",
+  "topic": "permutations",
+  "lines": [
+   "S_5, σ = (1 4 2 5)",
+   "σ = (1 5)(1 2)(1 4)",
+   "σ çift permütasyon"
+  ],
+  "wrong_at": 2,
+  "mistake": "calls a 4-cycle even",
+  "note": "Three transpositions, so odd."
+ },
+ {
+  "id": "algb-043",
+  "topic": "permutations",
+  "lines": [
+   "S_4, \\beta = (1 2)(3 4), \\gamma = (2 3 4)",
+   "\\gamma^{-1} = (2 4 3)",
+   "\\gamma \\beta = (1 3 2)(4)",
+   "\\gamma \\beta \\gamma^{-1} = (1 4)(2 3)"
+  ],
+  "wrong_at": 3,
+  "mistake": "conjugate computed wrongly",
+  "note": "Conjugating (1 2)(3 4) by (2 3 4) gives (1 3)(2 4)."
+ },
+ {
+  "id": "algb-044",
+  "topic": "permutations",
+  "lines": [
+   "S_5, σ = (1 2 5)(3 4)",
+   "σ^2 = (1 5 2)",
+   "σ^3 = e",
+   "ord(σ) = 3"
+  ],
+  "wrong_at": 2,
+  "mistake": "forgets the transposition in sigma^3",
+  "note": "σ^3 = (3 4)."
+ },
+ {
+  "id": "algb-045",
+  "topic": "permutations",
+  "lines": [
+   "(1 2 4)(1 3)(2 4), sağdan sola",
+   "(1 3)(2 4) çift",
+   "(1 2 4)(1 3)(2 4) = (1 3 2)",
+   "sgn = 1",
+   "ord((1 3 2)) = 3"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Right to left the product is a 3-cycle, so it is even."
+ },
+ {
+  "id": "algb-046",
+  "topic": "homomorphisms",
+  "lines": [
+   "f: Z_12 -> Z_4, f(x) = x mod 4",
+   "f(x+y) = f(x) + f(y)",
+   "ker f = {0, 4, 8}",
+   "im f = Z_4 = {0, 1, 2, 3}",
+   "f örten",
+   "f birebir değil",
+   "Z_12/ker f ≅ Z_4"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Reduction mod 4 is a surjective homomorphism."
+ },
+ {
+  "id": "algb-047",
+  "topic": "homomorphisms",
+  "lines": [
+   "f: Z_15 -> Z_20, f(x) = 4x",
+   "15·4 = 60 = 0",
+   "f homomorfizma",
+   "ker f = {0, 5, 10}",
+   "im f = <4> = {0, 4, 8, 12, 16}",
+   "|im f| = |Z_15|/|ker f| = 15/3 = 5",
+   "f örten değil"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Well defined since 60 = 0 mod 20."
+ },
+ {
+  "id": "algb-048",
+  "topic": "homomorphisms",
+  "lines": [
+   "f: U(16) -> U(16), f(x) = x^2",
+   "f(ab) = (ab)^2 = a^2 b^2 = f(a)f(b)",
+   "ker f = {1, 7, 9, 15}",
+   "im f = {9, 1}",
+   "f is not injective",
+   "f örten değil"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Kernel of size 4, image of size 2."
+ },
+ {
+  "id": "algb-049",
+  "topic": "homomorphisms",
+  "lines": [
+   "f: U(20) -> U(5), f(x) = x \\pmod{5}",
+   "f(1) = 1, f(3) = 3, f(7) = 2, f(9) = 4",
+   "\\ker f = \\{ 1, 11 \\}",
+   "\\text{im} f = U(5)",
+   "f \\text{ is surjective}",
+   "U(20)/\\ker f \\cong U(5) \\cong \\mathbb{Z}_{4}",
+   "f \\text{ is not an isomorphism}"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Kernel is the elements of U(20) equal to 1 mod 5."
+ },
+ {
+  "id": "algb-050",
+  "topic": "homomorphisms",
+  "lines": [
+   "f: Z_4 -> Z_6, f(x) = 3x",
+   "f(2) + f(3) = 6 + 9 = 0 + 3 = 3",
+   "f(2 + 3) = f(1) = 3",
+   "f homomorfizma",
+   "ker f = {0, 2}",
+   "im f = {3, 0}"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "4·3 = 12 = 0 mod 6, so the map is well defined."
+ },
+ {
+  "id": "algb-051",
+  "topic": "homomorphisms",
+  "lines": [
+   "f: Z_6 -> Z_2 × Z_3, f(x) = (x mod 2, x mod 3)",
+   "f(5) = (1, 2)",
+   "f(a+b) = f(a) + f(b)",
+   "ker f = {0}",
+   "f birebir",
+   "|Z_6| = |Z_2 × Z_3| = 6",
+   "f izomorfizma",
+   "Z_6 ≅ Z_2 × Z_3"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Chinese remainder isomorphism."
+ },
+ {
+  "id": "algb-052",
+  "topic": "homomorphisms",
+  "lines": [
+   "\\varphi: \\mathbb{Z}_{12} -> \\mathbb{Z}_{20}, \\varphi(x) = 5x",
+   "\\varphi(x+y) = \\varphi(x) + \\varphi(y)",
+   "\\ker \\varphi = \\langle 4 \\rangle = \\{ 0, 4, 8 \\}",
+   "\\text{im} \\varphi = \\{ 0, 5, 10, 15 \\}",
+   "\\mathbb{Z}_{12}/\\ker \\varphi \\cong \\mathbb{Z}_{4}"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "12·5 = 60 = 0 mod 20."
+ },
+ {
+  "id": "algb-053",
+  "topic": "homomorphisms",
+  "lines": [
+   "f: U(15) -> U(15), f(x) = x^2",
+   "U(15) abelian",
+   "f a homomorphism",
+   "f(2) = f(7) = 4",
+   "ker f = {1, 4, 11, 14}",
+   "im f = {1, 4}"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Squaring map with kernel of size 4."
+ },
+ {
+  "id": "algb-054",
+  "topic": "homomorphisms",
+  "lines": [
+   "f: Z_20 -> Z_30, f(x) = 6x",
+   "f homomorfizma",
+   "ker f = {0, 5, 10, 15}",
+   "im f = {0, 6, 12, 18, 24}",
+   "f örten"
+  ],
+  "wrong_at": 4,
+  "mistake": "calls f surjective",
+  "note": "The image has 5 elements, Z_30 has 30."
+ },
+ {
+  "id": "algb-055",
+  "topic": "homomorphisms",
+  "lines": [
+   "f: Z_4 -> Z_6, f(x) = x",
+   "f(1) + f(2) = f(3)",
+   "f(x+y) = f(x) + f(y)",
+   "f birebir"
+  ],
+  "wrong_at": 2,
+  "mistake": "claims the inclusion of representatives is additive",
+  "note": "f(3+3) = f(2) = 2 but f(3)+f(3) = 0."
+ },
+ {
+  "id": "algb-056",
+  "topic": "homomorphisms",
+  "lines": [
+   "f: U(16) -> U(16), f(x) = x^{3}",
+   "f(3) = 27 = 11",
+   "f(5) = 125 = 13",
+   "f(ab) = f(a) f(b)",
+   "\\ker f = \\{ 1, 15 \\}",
+   "f \\text{ is not injective}"
+  ],
+  "wrong_at": 4,
+  "mistake": "puts 15 in the kernel",
+  "note": "15^3 = -1 = 15, so the kernel is {1}."
+ },
+ {
+  "id": "algb-057",
+  "topic": "homomorphisms",
+  "lines": [
+   "f: Z_18 -> Z_12, f(x) = 2x",
+   "18·2 = 36 = 0",
+   "f homomorfizma",
+   "ker f = {0, 6}",
+   "im f = {0, 2, 4, 6, 8, 10}"
+  ],
+  "wrong_at": 3,
+  "mistake": "kernel is incomplete",
+  "note": "ker f = {0, 6, 12}."
+ },
+ {
+  "id": "algb-058",
+  "topic": "homomorphisms",
+  "lines": [
+   "f: U(15) -> U(5), f(x) = x mod 5",
+   "f(ab) = f(a) f(b)",
+   "ker f = {1, 11}",
+   "f örten",
+   "U(15)/ker f ≅ U(5)",
+   "U(15) ≅ Z_8"
+  ],
+  "wrong_at": 5,
+  "mistake": "U(15) is not isomorphic to Z_8",
+  "note": "U(15) has no element of order 8; only the quotient has order 4."
+ },
+ {
+  "id": "algb-059",
+  "topic": "quotients",
+  "lines": [
+   "Z_20, H = <4>",
+   "|Z_20/H| = 20/5 = 4",
+   "ord(1+H) = 4",
+   "Z_20/H devirli",
+   "Z_20/H ≅ Z_4",
+   "ord(2+H) = 2"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Quotient of a cyclic group is cyclic."
+ },
+ {
+  "id": "algb-060",
+  "topic": "quotients",
+  "lines": [
+   "A_4, V = {e, (1 2)(3 4), (1 3)(2 4), (1 4)(2 3)}",
+   "V alt grup",
+   "V ⊲ A_4",
+   "[A_4:V] = 12/4 = 3",
+   "ord((1 2 3)V) = 3",
+   "A_4/V ≅ Z_3",
+   "A_4/V abelian"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "The quotient has prime order 3."
+ },
+ {
+  "id": "algb-061",
+  "topic": "quotients",
+  "lines": [
+   "Q_8, H = {1, -1}",
+   "H ⊲ G",
+   "|Q_8/H| = 4",
+   "ord(iH) = ord(jH) = ord(kH) = 2",
+   "Q_8/H is not cyclic",
+   "Q_8/H ≅ Z_2 × Z_2"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Q_8 modulo its centre is the Klein group."
+ },
+ {
+  "id": "algb-062",
+  "topic": "quotients",
+  "lines": [
+   "U(16), H = <9>",
+   "H = {1, 9}",
+   "|U(16)/H| = 4",
+   "3H = {3, 11}",
+   "(3H)^2 = 9H = H",
+   "ord(3H) = 2",
+   "ord(5H) = 2",
+   "U(16)/H ≅ Z_2 × Z_2"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "3^2 = 5^2 = 9, so every non-identity coset has order 2."
+ },
+ {
+  "id": "algb-063",
+  "topic": "quotients",
+  "lines": [
+   "D_6, N = <r^3>",
+   "N = {e, r^3}",
+   "N normal",
+   "|D_6/N| = 12/2 = 6",
+   "D_6/N is not abelian",
+   "D_6/N ≅ S_3"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Quotient of D_6 by its centre is S_3."
+ },
+ {
+  "id": "algb-064",
+  "topic": "quotients",
+  "lines": [
+   "G = \\mathbb{Z}_3 \\times \\mathbb{Z}_6, H = \\langle (0, 2) \\rangle",
+   "H = \\{ (0,0), (0,2), (0,4) \\}",
+   "|G/H| = 18/3 = 6",
+   "\\text{ord}((1,1) + H) = 6",
+   "G/H \\cong \\mathbb{Z}_6"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "(1,1)+H generates the quotient."
+ },
+ {
+  "id": "algb-065",
+  "topic": "quotients",
+  "lines": [
+   "Z_30, H = <6>",
+   "H = {0, 6, 12, 18, 24}",
+   "|Z_30/H| = 6",
+   "ord(2+H) = 6",
+   "Z_30/H ≅ Z_6"
+  ],
+  "wrong_at": 3,
+  "mistake": "order of the coset 2+H is wrong",
+  "note": "3·2 = 6 is in H, so ord(2+H) = 3."
+ },
+ {
+  "id": "algb-066",
+  "topic": "quotients",
+  "lines": [
+   "D_5, H = \\langle s \\rangle",
+   "H = \\{e, s\\}",
+   "[D_5:H] = 5",
+   "H \\triangleleft D_5",
+   "D_5/H \\cong \\mathbb{Z}_{5}"
+  ],
+  "wrong_at": 3,
+  "mistake": "treats a reflection subgroup as normal",
+  "note": "r H r^-1 is not H, so there is no quotient group."
+ },
+ {
+  "id": "algb-067",
+  "topic": "quotients",
+  "lines": [
+   "U(20), H = <9>",
+   "H = {1, 9}",
+   "|U(20)/H| = 4",
+   "ord(3H) = 4",
+   "U(20)/H ≅ Z_4"
+  ],
+  "wrong_at": 3,
+  "mistake": "order of 3H taken as the order of 3",
+  "note": "3^2 = 9 is in H, so ord(3H) = 2."
+ },
+ {
+  "id": "algb-068",
+  "topic": "quotients",
+  "lines": [
+   "G = \\langle a \\rangle, |G| = 24, H = \\langle a^{6} \\rangle",
+   "|H| = 4",
+   "|G/H| = 24/4 = 6",
+   "\\text{ord}(a^{2}H) = 3",
+   "G/H \\cong \\mathbb{Z}_{4}"
+  ],
+  "wrong_at": 4,
+  "mistake": "quotient identified with Z_|H|",
+  "note": "G/H is cyclic of order 6."
+ },
+ {
+  "id": "algb-069",
+  "topic": "congruences",
+  "lines": [
+   "Z_20, 6x = 8",
+   "ebob(6, 20) = 2",
+   "3x ≡ 4 (mod 10)",
+   "x ≡ 8 (mod 10)",
+   "x = 8 veya x = 18"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Two solutions in Z_20."
+ },
+ {
+  "id": "algb-070",
+  "topic": "congruences",
+  "lines": [
+   "Z_15, 4x = 7",
+   "4·4 = 16 = 1",
+   "16x = 28",
+   "x = 28 = 13",
+   "4·13 = 52 = 7"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "4 is its own inverse mod 15."
+ },
+ {
+  "id": "algb-071",
+  "topic": "congruences",
+  "lines": [
+   "\\mathbb{Z}_{30}, 9x = 12",
+   "\\gcd(9, 30) = 3",
+   "63x = 84",
+   "3x = 24",
+   "x = 8, 18, 28"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Multiplying by 7 (a unit mod 30) gives 63x = 84, that is 3x = 24."
+ },
+ {
+  "id": "algb-072",
+  "topic": "congruences",
+  "lines": [
+   "Z_24, 10x = 6",
+   "50x = 30",
+   "2x = 6",
+   "x = 3 veya x = 15"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Multiplying by the unit 5 is reversible."
+ },
+ {
+  "id": "algb-073",
+  "topic": "congruences",
+  "lines": [
+   "Z_15, 6x = 9",
+   "ebob(6, 15) = 3",
+   "2x = 3",
+   "x = 9"
+  ],
+  "wrong_at": 2,
+  "mistake": "divides the equation by 3 without dividing the modulus",
+  "note": "2x = 3 in Z_15 only keeps x = 9; x = 4 and 14 are lost."
+ },
+ {
+  "id": "algb-074",
+  "topic": "congruences",
+  "lines": [
+   "Z_20, 4x = 12",
+   "4x - 12 = 0",
+   "4(x - 3) = 0",
+   "x - 3 = 0, 5, 10, 15",
+   "x = 3, 8, 13"
+  ],
+  "wrong_at": 4,
+  "mistake": "one of the four solutions is missing",
+  "note": "x = 18 is also a solution."
+ },
+ {
+  "id": "algb-075",
+  "topic": "congruences",
+  "lines": [
+   "\\mathbb{Z}_{30}, 7x = 11",
+   "7 \\cdot 13 = 91 \\equiv 1 \\pmod{30}",
+   "x = 13 \\cdot 11",
+   "x = 143 \\equiv 13 \\pmod{30}"
+  ],
+  "wrong_at": 3,
+  "mistake": "reduces 143 modulo 30 wrongly",
+  "note": "143 = 23 mod 30."
+ }
+]

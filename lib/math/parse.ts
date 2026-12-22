@@ -1049,7 +1049,15 @@ function fixPm(n: Node, sign: 1 | -1): Node {
     case "add": case "mul": case "vec": return { ...n, a: n.a.map(f) };
     case "fn": return { ...n, a: n.a.map(f) };
     case "neg": return { ...n, a: f(n.a) };
-    case "div": case "pow": return { ...n, a: f(n.a), b: f(n.b) };
+    case "div": case "pow": case "cross": return { ...n, a: f(n.a), b: f(n.b) };
+    case "call": return { ...n, at: f(n.at) };
+    case "prime": return n.at ? { ...n, at: f(n.at) } : n;
+    case "partial": return { ...n, a: n.a && f(n.a), at: n.at && f(n.at) };
+    case "grad": case "ddir": return { ...n, a: f(n.a), at: n.at && f(n.at) };
+    case "int": return { ...n, a: f(n.a), lo: n.lo && f(n.lo), hi: n.hi && f(n.hi) };
+    case "lim": return { ...n, a: f(n.a), to: f(n.to) };
+    case "sum": case "bar": return { ...n, a: f(n.a), lo: f(n.lo), hi: f(n.hi) };
+    case "diff": return { ...n, a: f(n.a) };
     default: return n;
   }
 }
@@ -1244,7 +1252,9 @@ const LABEL: [Label, RegExp][] = [
 const NATURE = new Set(["saddle", "local_min", "local_max"]);
 
 function spaceStatement(raw: string, r: Reading): Statement {
-  let text = raw, label: Label | undefined;
+  // \vec{r}'(t), \mathbf{T}(t), {r}'(t) : only the letter counts
+  let text = raw.replace(/\\(?:vec|mathbf|boldsymbol|bm|overrightarrow|hat|mathrm|mathit)\s*\{\s*(\\?[A-Za-z]+)\s*\}/g, (all, x: string) => (/^(?:[A-Za-z]|\\[a-z]+)$/.test(x) && x !== "d" ? ` ${x}` : all)).replace(/(^|[^\\A-Za-z_^}])\{\s*([A-Za-z])\s*\}(?=')/g, "$1$2");
+  let label: Label | undefined;
   const asks: Label[] = [];
   for (const [name, re] of LABEL) {
     const head = new RegExp(`^(?:${re.source})\\s*[:=]\\s*(?=\\S)`, "iu").exec(text);
@@ -1345,6 +1355,7 @@ function finish(raw: string, read: () => { stmt: Statement; alts: Statement[] },
     return { ok: true, stmt, alts, latex: statementToLatex(raw, stmt), ...(course ? { course } : {}) };
   } catch (e) {
     if (e instanceof ParseError) return { ok: false, code: e.code, pos: e.pos, detail: e.detail.slice(0, 24) };
+    if (e instanceof TypeError) return { ok: false, code: "unexpected", pos: 0, detail: "" }; // never let one odd line stop the page
     if (e instanceof RangeError) return { ok: false, code: "too_deep", pos: 0, detail: "" };
     throw e;
   }

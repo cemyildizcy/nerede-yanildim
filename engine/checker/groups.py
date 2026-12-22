@@ -269,6 +269,11 @@ class Groups:
             return El(a.g, a.g.power(a.x, k))
         if isinstance(a, Set) and k == -1:
             return Set(a.g, [a.g.inverse(x) for x in a.s])
+        if isinstance(a, Set) and 1 <= k <= 60:
+            out = a  # (3H)^2 = 9H
+            for _ in range(k - 1):
+                out = Set(a.g, [self.op(a.g, p, q) for p in out.s for q in a.s])
+            return out
         raise Unknown("power")
 
     def apply(self, name, v):
@@ -279,7 +284,7 @@ class Groups:
         letter, body = h.rule
         g = h.a
         # x stands for its usual representative, so 3x can land in another group
-        raw = Fraction(x.x) if g.kind == "Z" else x
+        raw = Fraction(x.x) if g.kind in ("Z", "U") else x
         got = self.value(body, {letter: raw})
         return self.as_el(got, h.b) if not isinstance(got, El) or not same_kind(got.g, h.b) else got
 
@@ -592,7 +597,15 @@ class Groups:
         """f() read right to left; a product read the other way is accepted when nobody said which."""
         self.used_order = False
         out = f()
-        if out[0] or not self.used_order:
+        if not self.used_order:
+            return out
+        if out[0]:
+            if not self.declared and not self.turned:
+                self.back = not self.back
+                try:
+                    self.turned = not f()[0]  # only one direction fits: from here on it is settled
+                finally:
+                    self.back = not self.back
             return out
         self.back = not self.back
         try:
@@ -600,7 +613,7 @@ class Groups:
         finally:
             self.back = not self.back
         if other[0]:
-            if self.declared:
+            if self.declared or self.turned:
                 return (*out[:-1], "other_way")
             if not self.turned:
                 self.back, self.turned = not self.back, True
@@ -748,6 +761,8 @@ class Groups:
     # ---- judging -----------------------------------------------------------------------------------------
 
     def step(self, i, s):
+        if any(n["t"] == "g" and n["k"] == "map" and n.get("v") == "phi" for n in nodes(s)) or "phi" in self.homs:
+            s = {**s, "or": [[{**r, "e": [_phi_as_map(e) for e in r["e"]]} for r in alt] for alt in s["or"]]}
         readable = [k for k, q in enumerate(self.lines) if q]
         final = i == readable[-1]
         if i < self.hidden:
@@ -1103,6 +1118,12 @@ class Groups:
                         except Unknown:
                             continue
         return None
+
+
+def _phi_as_map(n):
+    """phi is Euler's function unless the problem gave a map that name."""
+    n = T.rebuild(n, _phi_as_map)
+    return {"t": "call", "n": "phi", "at": n["a"][0]} if n["t"] == "g" and n["k"] == "phi" else n
 
 
 def _prod(vals):
