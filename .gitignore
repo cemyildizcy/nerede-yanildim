@@ -10,3 +10,8 @@ checkpoints/
 next-env.d.ts
 test-results/
 playwright-report/
+
+# test data is part of the project
+!tests/data/
+public/engine/
+public/pyodide/

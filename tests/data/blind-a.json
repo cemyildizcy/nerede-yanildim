@@ -1,0 +1,1009 @@
+[
+ {
+  "id": "a-001",
+  "topic": "simplify",
+  "lines": [
+   "(x^3 - 8)/(x - 2)",
+   "= ((x - 2)(x^2 + 2x + 4))/(x - 2)",
+   "= x^2 + 2x + 4",
+   "= (x + 1)^2 + 3"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Difference of cubes, a cancelled factor, then completing the square."
+ },
+ {
+  "id": "a-002",
+  "topic": "simplify",
+  "lines": [
+   "\\frac{1}{\\sqrt{x+1} - \\sqrt{x}}",
+   "= \\frac{\\sqrt{x+1} + \\sqrt{x}}{(x+1) - x}",
+   "= \\sqrt{x+1} + \\sqrt{x}"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Multiplied by the conjugate; the denominator becomes 1."
+ },
+ {
+  "id": "a-003",
+  "topic": "simplify",
+  "lines": [
+   "(1 - cos(2x))/sin(2x)",
+   "= (2 sin^2 x)/(2 sin x cos x)",
+   "= tan x",
+   "= sec x csc x - cot x"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Double angle identities; sec x csc x - cot x equals tan x and only single points are lost."
+ },
+ {
+  "id": "a-004",
+  "topic": "simplify",
+  "lines": [
+   "sqrt(x^2 - 6x + 9) + x",
+   "= sqrt((3 - x)^2) + x",
+   "= |3 - x| + x",
+   "= |x - 3| + x"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "The square root of a square is written with the absolute value, in both orders."
+ },
+ {
+  "id": "a-005",
+  "topic": "simplify",
+  "lines": [
+   "(x + 3)^2 - (x - 3)^2",
+   "= x^2 + 6x + 9 - x^2 - 6x + 9",
+   "= 18"
+  ],
+  "wrong_at": 1,
+  "mistake": "sign",
+  "note": "The minus in front of the bracket was not applied to -6x and 9 correctly; at x = 1 the right value is 12 but this line gives 18."
+ },
+ {
+  "id": "a-006",
+  "topic": "simplify",
+  "lines": [
+   "(x^2 + 5x)/(x^2 + 10)",
+   "= (5x)/(10)",
+   "= x/2"
+  ],
+  "wrong_at": 1,
+  "mistake": "cancel_terms",
+  "note": "x^2 is a term, not a factor, so it cannot be cancelled; at x = 1 the right value is 6/11 but this line gives 1/2."
+ },
+ {
+  "id": "a-007",
+  "topic": "simplify",
+  "lines": [
+   "\\sqrt{4x^2 + 4x + 1}",
+   "= \\sqrt{(2x+1)^2}",
+   "= 2x + 1"
+  ],
+  "wrong_at": 2,
+  "mistake": "missing_absolute_value",
+  "note": "The root of a square is |2x + 1|; at x = -1 the right value is 1 but this line gives -1."
+ },
+ {
+  "id": "a-008",
+  "topic": "simplify",
+  "lines": [
+   "1/(x - 1) - 2/(x^2 - 1)",
+   "= (x + 1)/(x^2 - 1) - 2/(x^2 - 1)",
+   "= (x - 1)/(x^2 - 1)",
+   "= 1/(x - 1)"
+  ],
+  "wrong_at": 3,
+  "mistake": "wrong_cancellation",
+  "note": "After cancelling x - 1 the factor x + 1 stays below; at x = 2 the right value is 1/3 but this line gives 1."
+ },
+ {
+  "id": "a-009",
+  "topic": "equation",
+  "lines": [
+   "sqrt(2x + 3) = x",
+   "2x + 3 = x^2",
+   "(x - 3)(x + 1) = 0",
+   "x = 3 veya x = -1",
+   "x = 3"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Squaring brings in -1 and the last line drops it."
+ },
+ {
+  "id": "a-010",
+  "topic": "equation",
+  "lines": [
+   "|2x - 1| = |x + 4|",
+   "(2x - 1)^2 = (x + 4)^2",
+   "3x^2 - 12x - 15 = 0",
+   "x^2 - 4x - 5 = 0",
+   "x = 5 veya x = -1"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Both sides are nonnegative so squaring changes nothing, and both roots work."
+ },
+ {
+  "id": "a-011",
+  "topic": "equation",
+  "lines": [
+   "4^x - 6*2^x + 8 = 0",
+   "u = 2^x",
+   "u^2 - 6u + 8 = 0",
+   "u = 2 veya u = 4",
+   "x = 1 veya x = 2"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Substitution u = 2^x and both positive roots are translated back."
+ },
+ {
+  "id": "a-012",
+  "topic": "equation",
+  "lines": [
+   "\\frac{x}{x-2} + \\frac{1}{x} = \\frac{4}{x^2-2x}",
+   "x^2 + x - 2 = 4",
+   "(x + 3)(x - 2) = 0",
+   "x = -3"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "x = 2 makes a denominator zero, so leaving it out is right."
+ },
+ {
+  "id": "a-013",
+  "topic": "equation",
+  "lines": [
+   "x^3 = 4x",
+   "x^2 = 4",
+   "x = ±2"
+  ],
+  "wrong_at": 1,
+  "mistake": "lost_root_division",
+  "note": "Dividing by x loses the solution x = 0."
+ },
+ {
+  "id": "a-014",
+  "topic": "equation",
+  "lines": [
+   "sqrt(x + 7) = x - 5",
+   "x + 7 = x^2 - 10x + 25",
+   "x^2 - 11x + 18 = 0",
+   "x = 9 veya x = 2"
+  ],
+  "wrong_at": 3,
+  "mistake": "false_root_kept",
+  "note": "x = 2 gives sqrt(9) = 3 on the left and -3 on the right."
+ },
+ {
+  "id": "a-015",
+  "topic": "equation",
+  "lines": [
+   "(x - 1)(x + 2) = 4",
+   "x - 1 = 4 veya x + 2 = 4",
+   "x = 5 veya x = 2"
+  ],
+  "wrong_at": 1,
+  "mistake": "zero_product_misused",
+  "note": "The product rule works only with 0; the true solution x = -3 is lost because -4 and -1 are not 4."
+ },
+ {
+  "id": "a-016",
+  "topic": "equation",
+  "lines": [
+   "2 - 3(x - 4) = 5x",
+   "2 - 3x - 12 = 5x",
+   "-10 = 8x",
+   "x = -5/4"
+  ],
+  "wrong_at": 1,
+  "mistake": "distribution",
+  "note": "-3 times -4 is +12; the true solution x = 7/4 gives -61/4 on the left and 35/4 on the right."
+ },
+ {
+  "id": "a-017",
+  "topic": "system",
+  "lines": [
+   "x + y = 5; 2x - y = 1",
+   "3x = 6",
+   "x = 2",
+   "x = 2; y = 3"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "The equations were added and the result put back."
+ },
+ {
+  "id": "a-018",
+  "topic": "system",
+  "lines": [
+   "x + y + z = 6; 2x - y + z = 3; x + 2y - z = 2",
+   "2x + 3y = 8; 3x + y = 5",
+   "x = 1; y = 2",
+   "z = 3"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "z is eliminated twice by adding the third equation; the last line may show only z."
+ },
+ {
+  "id": "a-019",
+  "topic": "system",
+  "lines": [
+   "\\begin{cases} 2x - 4y = 3 \\\\ -x + 2y = 1 \\end{cases}",
+   "2x - 4y = 3; 2x - 4y = -2",
+   "0 = 5",
+   "çözüm yok"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "The left sides are the same and the right sides are not, so there is no solution."
+ },
+ {
+  "id": "a-020",
+  "topic": "system",
+  "lines": [
+   "x^2 + y^2 = 25; x - y = 1",
+   "x = y + 1",
+   "(y + 1)^2 + y^2 = 25",
+   "2y^2 + 2y - 24 = 0",
+   "y = 3 veya y = -4"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Substitution in the circle; both y values belong to real solutions."
+ },
+ {
+  "id": "a-021",
+  "topic": "system",
+  "lines": [
+   "3x + 2y = 12; x - y = -1",
+   "x = y - 1",
+   "3y - 1 + 2y = 12",
+   "y = 13/5"
+  ],
+  "wrong_at": 2,
+  "mistake": "distribution",
+  "note": "3(y - 1) is 3y - 3; the true y = 3 gives 14 on the left, not 12."
+ },
+ {
+  "id": "a-022",
+  "topic": "system",
+  "lines": [
+   "2x + 3y = 7; 2x - y = 3",
+   "2y = 4",
+   "y = 2"
+  ],
+  "wrong_at": 1,
+  "mistake": "sign",
+  "note": "3y - (-y) is 4y; the true y = 1 gives 2, not 4."
+ },
+ {
+  "id": "a-023",
+  "topic": "system",
+  "lines": [
+   "x + y + z = 6; x - y = 0",
+   "2x + z = 6",
+   "x = 1; y = 1; z = 4"
+  ],
+  "wrong_at": 2,
+  "mistake": "does_not_follow",
+  "note": "This is only one of infinitely many solutions; x = 2, y = 2, z = 2 also solves the system."
+ },
+ {
+  "id": "a-024",
+  "topic": "system",
+  "lines": [
+   "x y = 3y; x + y = 7",
+   "x = 3",
+   "y = 4"
+  ],
+  "wrong_at": 1,
+  "mistake": "lost_root_division",
+  "note": "Dividing by y loses the solution x = 7, y = 0."
+ },
+ {
+  "id": "a-025",
+  "topic": "derivative",
+  "lines": [
+   "f(x) = x^2 e^(-x)",
+   "f'(x) = 2x e^(-x) - x^2 e^(-x)",
+   "f'(x) = (x(2 - x))/e^x"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Product and chain rule, then factored."
+ },
+ {
+  "id": "a-026",
+  "topic": "derivative",
+  "lines": [
+   "x > 0",
+   "y = x^(sin x)",
+   "ln y = sin(x) ln(x)",
+   "y'/y = cos(x) ln(x) + sin(x)/x",
+   "y' = x^(sin x) (cos(x) ln(x) + sin(x)/x)"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Logarithmic differentiation with x > 0."
+ },
+ {
+  "id": "a-027",
+  "topic": "derivative",
+  "lines": [
+   "\\frac{d}{dx} \\left( \\arctan\\left(\\frac{1}{x}\\right) \\right)",
+   "= \\frac{1}{1 + \\frac{1}{x^2}} \\cdot \\left(-\\frac{1}{x^2}\\right)",
+   "= -\\frac{1}{x^2+1}"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Chain rule, then the fraction is simplified; only x = 0 changes."
+ },
+ {
+  "id": "a-028",
+  "topic": "derivative",
+  "lines": [
+   "d/dx ((x^2 + 1)/(x - 1))",
+   "= d/dx (x + 1 + 2/(x - 1))",
+   "= 1 - 2/(x - 1)^2",
+   "= (x^2 - 2x - 1)/(x - 1)^2"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Polynomial division before differentiating instead of the quotient rule."
+ },
+ {
+  "id": "a-029",
+  "topic": "derivative",
+  "lines": [
+   "d/dx (cos(x^3))",
+   "= -sin(x^3)"
+  ],
+  "wrong_at": 1,
+  "mistake": "chain_rule",
+  "note": "The inner derivative 3x^2 is missing; at x = 1 the right value is about -2.5244 but this line gives about -0.84147."
+ },
+ {
+  "id": "a-030",
+  "topic": "derivative",
+  "lines": [
+   "f(x) = ln(x)/x^2",
+   "f'(x) = ((1/x) x^2 + 2x ln(x))/x^4",
+   "f'(x) = (1 + 2 ln(x))/x^3"
+  ],
+  "wrong_at": 1,
+  "mistake": "quotient_rule",
+  "note": "The quotient rule needs a minus between the two products; at x = 2 the right value is about -0.048287 but this line gives about 0.29829."
+ },
+ {
+  "id": "a-031",
+  "topic": "derivative",
+  "lines": [
+   "d/dx (2^x + x^2)",
+   "= x*2^(x-1) + 2x"
+  ],
+  "wrong_at": 1,
+  "mistake": "power_rule_on_exponential",
+  "note": "The derivative of 2^x is 2^x ln 2; at x = 1 the right value is about 3.3863 but this line gives 3."
+ },
+ {
+  "id": "a-032",
+  "topic": "derivative",
+  "lines": [
+   "d/dx (x sqrt(1 - x^2))",
+   "= sqrt(1 - x^2) + x*(-2x)/(2 sqrt(1 - x^2))",
+   "= sqrt(1 - x^2) - x^2/sqrt(1 - x^2)",
+   "= (1 - 2x^2)/(1 - x^2)"
+  ],
+  "wrong_at": 3,
+  "mistake": "dropped_root",
+  "note": "The common denominator is sqrt(1 - x^2), the root was lost; at x = 1/2 the right value is about 0.57735 but this line gives 2/3."
+ },
+ {
+  "id": "a-033",
+  "topic": "integral",
+  "lines": [
+   "int x e^(2x) dx",
+   "= (x/2) e^(2x) - int (1/2) e^(2x) dx",
+   "= (x/2) e^(2x) - e^(2x)/4 + C",
+   "= (e^(2x) (2x - 1))/4 + C"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Integration by parts, then factored."
+ },
+ {
+  "id": "a-034",
+  "topic": "integral",
+  "lines": [
+   "int sin x cos x dx",
+   "= (sin^2 x)/2 + C",
+   "= -(cos^2 x)/2 + C",
+   "= -cos(2x)/4 + K"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "The three forms differ only by a constant."
+ },
+ {
+  "id": "a-035",
+  "topic": "integral",
+  "lines": [
+   "\\int \\frac{1}{x^2-4} dx",
+   "= \\frac{1}{4} \\int \\left( \\frac{1}{x-2} - \\frac{1}{x+2} \\right) dx",
+   "= \\frac{1}{4} \\ln\\left| \\frac{x-2}{x+2} \\right| + C"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Partial fractions with the absolute value kept."
+ },
+ {
+  "id": "a-036",
+  "topic": "integral",
+  "lines": [
+   "int x sqrt(x + 1) dx",
+   "u = x + 1",
+   "= int (u - 1) sqrt(u) du",
+   "= (2/5) u^(5/2) - (2/3) u^(3/2)",
+   "= (2/5)(x + 1)^(5/2) - (2/3)(x + 1)^(3/2) + C"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "The constant is missing on one line but appears at the end, which is accepted."
+ },
+ {
+  "id": "a-037",
+  "topic": "integral",
+  "lines": [
+   "int 1/(2x + 1) dx",
+   "= (1/2) ln(2x + 1) + C"
+  ],
+  "wrong_at": 1,
+  "mistake": "missing_absolute_value",
+  "note": "At x = -1 the integrand is -1 but ln(-1) is undefined."
+ },
+ {
+  "id": "a-038",
+  "topic": "integral",
+  "lines": [
+   "int cos(3x) dx",
+   "= 3 sin(3x) + C"
+  ],
+  "wrong_at": 1,
+  "mistake": "chain_rule",
+  "note": "The factor must be 1/3, not 3; at x = 1 the integrand is about -0.98999 but the derivative of this line is about -8.9099."
+ },
+ {
+  "id": "a-039",
+  "topic": "integral",
+  "lines": [
+   "int (x^2 + 1)/x^2 dx",
+   "= int (1 + 1/x^2) dx",
+   "= x - 1/x"
+  ],
+  "wrong_at": 2,
+  "mistake": "missing_constant",
+  "note": "The last line has no constant of integration; for example x - 1/x + 5 is also an antiderivative."
+ },
+ {
+  "id": "a-040",
+  "topic": "integral",
+  "lines": [
+   "int x^2 (x + 2) dx",
+   "= (x^3/3)(x^2/2 + 2x) + C",
+   "= x^5/6 + (2x^4)/3 + C"
+  ],
+  "wrong_at": 1,
+  "mistake": "product_of_integrals",
+  "note": "The integral of a product is not the product of the integrals; at x = 1 the integrand is 3 but the derivative of this line is 7/2."
+ },
+ {
+  "id": "a-041",
+  "topic": "definite_integral",
+  "lines": [
+   "int_0^1 x e^x dx",
+   "= [x e^x]_0^1 - int_0^1 e^x dx",
+   "= e - (e - 1)",
+   "= 1"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Integration by parts with bounds; the value is 1."
+ },
+ {
+  "id": "a-042",
+  "topic": "definite_integral",
+  "lines": [
+   "int_0^2 x sqrt(4 - x^2) dx",
+   "u = 4 - x^2",
+   "= -1/2 int_4^0 sqrt(u) du",
+   "= 1/2 int_0^4 sqrt(u) du",
+   "= [u^(3/2)/3]_0^4",
+   "= 8/3"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "The bounds go from 4 to 0 and turning them round removes the minus."
+ },
+ {
+  "id": "a-043",
+  "topic": "definite_integral",
+  "lines": [
+   "int_(-2)^(2) (x^3 cos x + 3) dx",
+   "= 2 int_0^2 3 dx",
+   "= 12"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "The odd part gives 0 on a symmetric interval and the even part doubles."
+ },
+ {
+  "id": "a-044",
+  "topic": "definite_integral",
+  "lines": [
+   "\\int_{0}^{\\pi/2} \\sin^2 x dx",
+   "= \\int_{0}^{\\pi/2} \\frac{1 - \\cos(2x)}{2} dx",
+   "= \\left[ \\frac{x}{2} - \\frac{\\sin(2x)}{4} \\right]_0^{\\pi/2}",
+   "= \\frac{\\pi}{4}"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Half angle identity, then the bounds."
+ },
+ {
+  "id": "a-045",
+  "topic": "definite_integral",
+  "lines": [
+   "int_1^3 (2x - 1)^2 dx",
+   "u = 2x - 1",
+   "= (1/2) int_1^3 u^2 du",
+   "= (1/2) [u^3/3]_1^3",
+   "= 13/3"
+  ],
+  "wrong_at": 2,
+  "mistake": "substitution_bounds",
+  "note": "For x = 3 the new bound is u = 5; the right value is 62/3 but this line gives 13/3."
+ },
+ {
+  "id": "a-046",
+  "topic": "definite_integral",
+  "lines": [
+   "int_1^4 1/sqrt(x) dx",
+   "= [2 sqrt(x)]_1^4",
+   "= 2 - 4",
+   "= -2"
+  ],
+  "wrong_at": 2,
+  "mistake": "bounds_order",
+  "note": "It must be upper minus lower, 4 - 2; the right value is 2 but this line gives -2."
+ },
+ {
+  "id": "a-047",
+  "topic": "definite_integral",
+  "lines": [
+   "int_(-2)^(1) |x| dx",
+   "= [x^2/2]_(-2)^(1)",
+   "= 1/2 - 2",
+   "= -3/2"
+  ],
+  "wrong_at": 1,
+  "mistake": "absolute_value_ignored",
+  "note": "On the negative side |x| is -x; the right value is 5/2 but this line gives -3/2."
+ },
+ {
+  "id": "a-048",
+  "topic": "definite_integral",
+  "lines": [
+   "int_0^1 (x^2 + 1)^2 dx",
+   "= int_0^1 (x^4 + 1) dx",
+   "= [x^5/5 + x]_0^1",
+   "= 6/5"
+  ],
+  "wrong_at": 1,
+  "mistake": "square_of_sum",
+  "note": "The middle term 2x^2 is missing; the right value is 28/15 but this line gives 6/5."
+ },
+ {
+  "id": "a-049",
+  "topic": "limit",
+  "lines": [
+   "lim_(x->0) (1 - cos x)/x^2",
+   "= lim_(x->0) (sin x)/(2x)",
+   "= 1/2"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "L'Hopital for 0/0, then the known limit of sin x over x."
+ },
+ {
+  "id": "a-050",
+  "topic": "limit",
+  "lines": [
+   "lim_(x->inf) (sqrt(x^2 + 4x) - x)",
+   "= lim_(x->inf) (4x)/(sqrt(x^2 + 4x) + x)",
+   "= lim_(x->inf) 4/(sqrt(1 + 4/x) + 1)",
+   "= 2"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Conjugate, then division by x > 0."
+ },
+ {
+  "id": "a-051",
+  "topic": "limit",
+  "lines": [
+   "\\lim_{x \\to -\\infty} \\frac{3x}{\\sqrt{x^2+1}}",
+   "= \\lim_{x \\to -\\infty} \\frac{3}{-\\sqrt{1 + \\frac{1}{x^2}}}",
+   "= -3"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "For negative x the root of x^2 is -x, so the minus is right."
+ },
+ {
+  "id": "a-052",
+  "topic": "limit",
+  "lines": [
+   "lim_(x->0^+) x ln x",
+   "= lim_(x->0^+) (ln x)/(1/x)",
+   "= lim_(x->0^+) (1/x)/(-1/x^2)",
+   "= lim_(x->0^+) (-x)",
+   "= 0"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Rewritten as a quotient so that L'Hopital can be used."
+ },
+ {
+  "id": "a-053",
+  "topic": "limit",
+  "lines": [
+   "lim_(x->1) (x^2 + 1)/(x + 1)",
+   "= lim_(x->1) (2x)/1",
+   "= 2"
+  ],
+  "wrong_at": 1,
+  "mistake": "lhopital_not_allowed",
+  "note": "The form is 2/2, not 0/0; the right value is 1 but this line gives 2."
+ },
+ {
+  "id": "a-054",
+  "topic": "limit",
+  "lines": [
+   "\\lim_{x \\to 0} \\frac{\\sin(5x)}{2x}",
+   "= \\lim_{x \\to 0} \\frac{\\cos(5x)}{2}",
+   "= \\frac{1}{2}"
+  ],
+  "wrong_at": 1,
+  "mistake": "chain_rule",
+  "note": "The derivative of sin(5x) is 5 cos(5x); the right value is 5/2 but this line gives 1/2."
+ },
+ {
+  "id": "a-055",
+  "topic": "limit",
+  "lines": [
+   "lim_(x->-inf) sqrt(4x^2 + 1)/x",
+   "= lim_(x->-inf) sqrt(4 + 1/x^2)",
+   "= 2"
+  ],
+  "wrong_at": 1,
+  "mistake": "missing_absolute_value",
+  "note": "For negative x, dividing under the root by x^2 changes the sign; the right value is -2 but this line gives 2."
+ },
+ {
+  "id": "a-056",
+  "topic": "limit",
+  "lines": [
+   "lim_(x->2) (x^2 - 4)/(x^2 - 5x + 6)",
+   "= lim_(x->2) ((x - 2)(x + 2))/((x - 2)(x - 3))",
+   "= lim_(x->2) (x + 2)/(x - 3)",
+   "= 4"
+  ],
+  "wrong_at": 3,
+  "mistake": "sign",
+  "note": "4 divided by -1 is -4; the right value is -4 but this line gives 4."
+ },
+ {
+  "id": "a-057",
+  "topic": "matrix",
+  "lines": [
+   "[1, 2; 3, 4] * [0, 1; 1, 0] + [1, 0; 0, 1]",
+   "= [2, 1; 4, 3] + [1, 0; 0, 1]",
+   "= [3, 1; 4, 4]"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "The product swaps the columns, then the identity is added."
+ },
+ {
+  "id": "a-058",
+  "topic": "matrix",
+  "lines": [
+   "A = [2, 1; 5, 3]",
+   "A^-1 = (1/(6 - 5)) [3, -1; -5, 2]",
+   "A^-1 = [3, -1; -5, 2]"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "The determinant is 1, so the adjugate is the inverse."
+ },
+ {
+  "id": "a-059",
+  "topic": "matrix",
+  "lines": [
+   "\\begin{pmatrix}1&2&0\\\\-1&3&1\\end{pmatrix} \\cdot \\begin{pmatrix}1\\\\2\\\\3\\end{pmatrix}",
+   "= \\begin{pmatrix}1+4+0\\\\-1+6+3\\end{pmatrix}",
+   "= \\begin{pmatrix}5\\\\8\\end{pmatrix}"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Each row times the column."
+ },
+ {
+  "id": "a-060",
+  "topic": "matrix",
+  "lines": [
+   "A = [1, 1; 0, 1]",
+   "A^2 = [1, 2; 0, 1]",
+   "A^3 = [1, 3; 0, 1]",
+   "A^3 - A = [0, 2; 0, 0]"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Powers of a shear matrix add up in the corner."
+ },
+ {
+  "id": "a-061",
+  "topic": "matrix",
+  "lines": [
+   "A = [1, 2; 0, 1]",
+   "B = [1, 0; 3, 1]",
+   "A*B = [1, 2; 3, 7]"
+  ],
+  "wrong_at": 2,
+  "mistake": "matrix_order",
+  "note": "This is B*A; the first entry of A*B is 1*1 + 2*3 = 7, not 1."
+ },
+ {
+  "id": "a-062",
+  "topic": "matrix",
+  "lines": [
+   "[4, 3; 2, 2]^-1",
+   "= (1/2) [2, 3; 2, 4]",
+   "= [1, 3/2; 1, 2]"
+  ],
+  "wrong_at": 1,
+  "mistake": "inverse_sign",
+  "note": "The off-diagonal entries need a minus: the first row is 1, -3/2, not 1, 3/2."
+ },
+ {
+  "id": "a-063",
+  "topic": "matrix",
+  "lines": [
+   "[1, 2; 3, -1] * [2, 0; 1, 4]",
+   "= [2, 0; 3, -4]"
+  ],
+  "wrong_at": 1,
+  "mistake": "elementwise_product",
+  "note": "Entries were multiplied one by one; the first entry is 1*2 + 2*1 = 4, not 2."
+ },
+ {
+  "id": "a-064",
+  "topic": "matrix",
+  "lines": [
+   "A = [0, 1; 0, 0]",
+   "B = [0, 0; 1, 0]",
+   "(A + B)^2 = A^2 + 2A*B + B^2",
+   "(A + B)^2 = [2, 0; 0, 0]"
+  ],
+  "wrong_at": 2,
+  "mistake": "noncommutative_square",
+  "note": "A*B and B*A differ; (A + B)^2 is the identity but the right side is [2, 0; 0, 0]."
+ },
+ {
+  "id": "a-065",
+  "topic": "determinant",
+  "lines": [
+   "det([2, 1, 3; 0, 4, 5; 0, 0, -1])",
+   "= 2*4*(-1)",
+   "= -8"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "The matrix is triangular, so the diagonal entries are multiplied."
+ },
+ {
+  "id": "a-066",
+  "topic": "determinant",
+  "lines": [
+   "\\begin{vmatrix}1&0&2\\\\3&0&4\\\\5&6&7\\end{vmatrix}",
+   "= -6 \\begin{vmatrix}1&2\\\\3&4\\end{vmatrix}",
+   "= -6(4 - 6)",
+   "= 12"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Expansion along the second column, where the entry 6 has a minus sign."
+ },
+ {
+  "id": "a-067",
+  "topic": "determinant",
+  "lines": [
+   "det([1, 2, 3; 2, 5, 7; 3, 7, 11])",
+   "= det([1, 2, 3; 0, 1, 1; 0, 1, 2])",
+   "= det([1, 1; 1, 2])",
+   "= 1"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Row operations keep the determinant, then expansion along the first column."
+ },
+ {
+  "id": "a-068",
+  "topic": "determinant",
+  "lines": [
+   "det([x + 1, x; x, x - 1])",
+   "= (x + 1)(x - 1) - x^2",
+   "= -1"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "x^2 - 1 - x^2 is -1 for every x."
+ },
+ {
+  "id": "a-069",
+  "topic": "determinant",
+  "lines": [
+   "det([2, 1, 0; 3, 4, 1; 1, 0, 2])",
+   "= 2 det([4, 1; 0, 2]) + 1 det([3, 1; 1, 2])",
+   "= 16 + 5",
+   "= 21"
+  ],
+  "wrong_at": 1,
+  "mistake": "cofactor_sign",
+  "note": "The second cofactor needs a minus; the true value is 16 - 5 = 11, the line gives 21."
+ },
+ {
+  "id": "a-070",
+  "topic": "determinant",
+  "lines": [
+   "det([0, 2; 3, 5])",
+   "= det([3, 5; 0, 2])",
+   "= 6"
+  ],
+  "wrong_at": 1,
+  "mistake": "row_swap_sign",
+  "note": "Swapping two rows changes the sign; the true value is -6, the line gives 6."
+ },
+ {
+  "id": "a-071",
+  "topic": "determinant",
+  "lines": [
+   "det(2[1, 3; 2, 4])",
+   "= 2 det([1, 3; 2, 4])",
+   "= 2(4 - 6)",
+   "= -4"
+  ],
+  "wrong_at": 1,
+  "mistake": "scalar_factor",
+  "note": "For a 2x2 matrix the factor is 2^2; the true value is -8, the line gives -4."
+ },
+ {
+  "id": "a-072",
+  "topic": "determinant",
+  "lines": [
+   "A = [1, 2; 3, 4]",
+   "B = [2, 0; 0, 1]",
+   "det(A + B) = det(A) + det(B)",
+   "det(A + B) = 0"
+  ],
+  "wrong_at": 2,
+  "mistake": "determinant_of_sum",
+  "note": "The determinant is not additive; det(A + B) = 9 but det(A) + det(B) = -2 + 2 = 0."
+ },
+ {
+  "id": "a-073",
+  "topic": "row_operation",
+  "lines": [
+   "[1, 2, -1 | 3; 2, 5, 1 | 8; -1, 0, 4 | 1]",
+   "R2 -> R2 - 2R1 : [1, 2, -1 | 3; 0, 1, 3 | 2; -1, 0, 4 | 1]",
+   "R3 -> R3 + R1 : [1, 2, -1 | 3; 0, 1, 3 | 2; 0, 2, 3 | 4]",
+   "R3 -> R3 - 2R2 : [1, 2, -1 | 3; 0, 1, 3 | 2; 0, 0, -3 | 0]"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Gauss elimination, every written operation gives exactly the matrix."
+ },
+ {
+  "id": "a-074",
+  "topic": "row_operation",
+  "lines": [
+   "[0, 2; 3, 6]",
+   "R1 <-> R2 : [3, 6; 0, 2]",
+   "R1 -> (1/3)R1 : [1, 2; 0, 2]",
+   "R2 -> R2/2 : [1, 2; 0, 1]",
+   "~ [1, 0; 0, 1]"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "A swap, two scalings and one unwritten step to the identity."
+ },
+ {
+  "id": "a-075",
+  "topic": "row_operation",
+  "lines": [
+   "[2, 3; 5, 7]",
+   "R2 -> 2R2 - 5R1 : [2, 3; 0, -1]",
+   "R1 -> R1 + 3R2 : [2, 0; 0, -1]"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "2R2 - 5R1 avoids fractions and is an allowed operation."
+ },
+ {
+  "id": "a-076",
+  "topic": "row_operation",
+  "lines": [
+   "[1, 1, 1 | 6; 1, 2, 3 | 14; 1, 4, 9 | 36]",
+   "~ [1, 1, 1 | 6; 0, 1, 2 | 8; 0, 3, 8 | 30]",
+   "~ [1, 0, -1 | -2; 0, 1, 2 | 8; 0, 0, 2 | 6]",
+   "~ [1, 0, 0 | 1; 0, 1, 0 | 2; 0, 0, 1 | 3]"
+  ],
+  "wrong_at": null,
+  "mistake": null,
+  "note": "Several operations are combined on each line and the rows stay equivalent."
+ },
+ {
+  "id": "a-077",
+  "topic": "row_operation",
+  "lines": [
+   "[1, 3 | 5; 4, 2 | 10]",
+   "R2 -> R2 - 4R1 : [1, 3 | 5; 0, -10 | 10]",
+   "R2 -> -R2/10 : [1, 3 | 5; 0, 1 | -1]"
+  ],
+  "wrong_at": 1,
+  "mistake": "right_side_slip",
+  "note": "10 - 4*5 is -10, the line has 10."
+ },
+ {
+  "id": "a-078",
+  "topic": "row_operation",
+  "lines": [
+   "[1, -2, 4; 3, 1, 0]",
+   "R2 -> R2 - 3R1 : [1, -2, 4; 0, -5, -12]"
+  ],
+  "wrong_at": 1,
+  "mistake": "sign",
+  "note": "1 - 3*(-2) is 7, the line has -5."
+ },
+ {
+  "id": "a-079",
+  "topic": "row_operation",
+  "lines": [
+   "[2, 4 | 6; 1, 3 | 5]",
+   "R1 -> R1/2 : [1, 2 | 3; 1, 3 | 5]",
+   "R2 -> R2 - R1 : [1, 2 | 3; 0, 1 | 2]",
+   "R1 -> R1 - 2R2 : [1, 0 | 1; 0, 1 | 2]"
+  ],
+  "wrong_at": 3,
+  "mistake": "arithmetic_slip",
+  "note": "3 - 2*2 is -1, the line has 1."
+ },
+ {
+  "id": "a-080",
+  "topic": "row_operation",
+  "lines": [
+   "[1, 2, 3; 2, 4, 7]",
+   "~ [1, 2, 3; 0, 0, 1]",
+   "~ [1, 2, 0; 0, 1, 0]"
+  ],
+  "wrong_at": 2,
+  "mistake": "pivot_moved",
+  "note": "The second row must stay a multiple of 0, 0, 1; the row 0, 1, 0 is not a combination of the rows before."
+ }
+]
