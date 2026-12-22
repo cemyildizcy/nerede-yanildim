@@ -215,7 +215,7 @@ def limit_at(f, a, side):
     if d2 == 0 and d1 == 0:
         return +a3
     size = 1 + abs(a3)
-    if d2 < size * mpf(10) ** -7 and d2 <= d1 * mpf(10) ** -3:
+    if d2 < size * mpf(10) ** -7 and (d2 <= d1 * mpf(10) ** -3 or d2 < size * mpf(10) ** -60):
         out = +a3
         if abs(out) < mpf(10) ** -14:
             out = mpf(0) if abs(a3) <= abs(a2) * mpf(10) ** -3 or a3 == 0 else out
@@ -271,13 +271,30 @@ def limit_value(n, env):
 # ---- definite integrals --------------------------------------------------------------
 
 
+def _factors(n):
+    """(x-1)^2 (x+2) vanishes where x-1 or x+2 does; a square alone never changes sign."""
+    if n["t"] == "mul":
+        return [p for c in n["a"] for p in _factors(c)]
+    if n["t"] in ("neg", "pow"):
+        return _factors(n["a"])
+    return [n]
+
+
+def _touching(part, x):
+    """Zeros that x^2 - 2x + 1 only touches are zeros of the derivative."""
+    try:
+        return _d(part, x)
+    except Unknown:
+        return None
+
+
 def _critical(n, x, env, out):
     """Sub-expressions whose zeros are poles or corners of the integrand."""
     t = n["t"]
     if x not in T.free(n):
         return
     if t == "div" and x in T.free(n["b"]):
-        out.append(("pole", n["b"]))
+        out.extend(("pole", p) for p in _factors(n["b"]) if x in T.free(p))
     if t == "pow" and x in T.free(n["a"]):
         q = T.rational(n["b"])
         if q is None or q < 0:
@@ -355,7 +372,9 @@ def _quad(body, x, env, lo, hi):
     _critical(body, x, env, crit)
     steps = 160
     cuts: dict = {}
-    for kind, part in crit[:12]:
+    looked = [(k, p, None) for k, p in crit[:12]]
+    looked += [(k, d, p) for k, p in crit[:12] if k == "pole" for d in [_touching(p, x)] if d is not None and x in T.free(d)]
+    for kind, part, check in looked:
         g = lambda p: ev(part, {**env, x: p})  # noqa: B023,E731
         prev = None
         for i in range(steps + 1):
@@ -369,6 +388,13 @@ def _quad(body, x, env, lo, hi):
                 prev = None
                 continue
             if abs(v) < mpf(10) ** -18:
+                if check is not None:
+                    try:
+                        if abs(ev(check, {**env, x: p})) > mpf(10) ** -15:
+                            prev = None
+                            continue
+                    except (Undefined, Unknown):
+                        pass
                 cuts[mp.nstr(p, 12)] = (p, kind)
                 prev = None
                 continue
@@ -389,6 +415,13 @@ def _quad(body, x, env, lo, hi):
                     else:
                         l, vl = m, vm
                 c = (l + r) / 2
+                if check is not None:
+                    try:
+                        if abs(ev(check, {**env, x: c})) > mpf(10) ** -15:
+                            prev = (p, v)
+                            continue
+                    except (Undefined, Unknown):
+                        pass
                 cuts[mp.nstr(c, 12)] = (c, kind)
             prev = (p, v)
     points = sorted((p for p, _ in cuts.values() if a < p < b))
@@ -400,7 +433,8 @@ def _quad(body, x, env, lo, hi):
     infinite = []
     for l, r in zip(ends, ends[1:]):
         for v, side, other in ((l, 1, r), (r, -1, l)):
-            s = _end_behaviour(f, v, side, other)
+            with mp.workdps(60):  # 1/h^3 for h = 1e-9 still has to be told from 1/0
+                s = _end_behaviour(f, v, side, other)
             if s is not None:
                 infinite.append(s)
     if infinite:

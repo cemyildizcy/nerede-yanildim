@@ -1,0 +1,420 @@
+# Written by the builder while building the checker. One solution per line, steps separated by ;;
+# ! marks the first wrong step. Lines without ! are completely right.
+
+## simplify
+(x+1)^2 ;; = x^2 + 2x + 1
+(x+1)^2 ;; ! = x^2 + 1
+(2x-3)^2 ;; ! = 4x^2 - 6x + 9
+3(x-2) - 2(x-5) ;; = 3x - 6 - 2x + 10 ;; = x + 4
+3(x-2) - 2(x-5) ;; ! = 3x - 6 - 2x - 10 ;; = x - 16
+-(x-3)+2 ;; ! = -x - 3 + 2
+(x^2-1)/(x-1) ;; = (x-1)(x+1)/(x-1) ;; = x + 1
+(x^2+4)/(x+2) ;; ! = x + 2
+(x^2+3x)/x ;; = x + 3
+(x^2+3)/x ;; ! = x + 3
+(x+3)/(x+5) ;; ! = 3/5
+1/x + 1/y ;; = (x+y)/(xy)
+1/x + 1/y ;; ! = 2/(x+y)
+1/x + 1/(x+1) ;; = (2x+1)/(x(x+1))
+sqrt(x^2) ;; = |x|
+sqrt(x^2) ;; ! = x
+x > 0 ;; sqrt(x^2) ;; = x
+sqrt(x^2+9) ;; ! = x + 3
+sqrt(x)^2 ;; = x
+ln(x^2) ;; = 2 ln|x|
+ln(x^2) ;; ! = 2 ln x
+x > 0 ;; ln(x^2) ;; = 2 ln x
+ln(x) + ln(x+1) ;; = ln(x(x+1))
+ln(x+1) ;; ! = ln x + ln 1
+ln(x)/ln(2) ;; = log_2(x)
+ln(8)/ln(2) ;; = 3
+ln(8) - ln(2) ;; ! = ln(8)/ln(2)
+e^(2 ln x) ;; = x^2
+e^(x+1) ;; = e * e^x
+e^(x+1) ;; ! = e^x + e
+(x^2)^3 ;; = x^6
+(x^2)^3 ;; ! = x^5
+x^2 * x^3 ;; ! = x^6
+2^x * 2^x ;; = 2^(2x) ;; = 4^x
+2^x * 3^x ;; = 6^x
+2^x * 3^x ;; ! = 6^(2x)
+sin^2 x + cos^2 x ;; = 1
+1 - cos(2x) ;; = 2 sin^2 x
+sin(2x) ;; = 2 sin x cos x
+sin(2x) ;; ! = 2 sin x
+cos(x+pi) ;; = -cos x
+cos(2x) ;; ! = 2 cos^2 x + 1
+tan x cos x ;; = sin x
+(1-cos^2 x)/sin x ;; = sin^2 x/sin x ;; = sin x
+1/(sqrt(3)-1) ;; = (sqrt(3)+1)/2
+1/(sqrt(x)+1) ;; = (sqrt(x)-1)/(x-1)
+1/(sqrt(x)+1) ;; ! = (sqrt(x)-1)/(x+1)
+\frac{x^2-9}{x^2-3x} ;; = \frac{(x-3)(x+3)}{x(x-3)} ;; = \frac{x+3}{x}
+\frac{x^2-9}{x^2-3x} ;; ! = \frac{3}{x}
+(a+b)^3 ;; = a^3 + 3a^2 b + 3a b^2 + b^3
+(a+b)^3 ;; ! = a^3 + b^3
+(a-b)(a+b) ;; ! = a^2 + b^2
+x/(x^2+x) ;; = 1/(x+1)
+x/(x^2+x) ;; ! = 1/x^2 + 1
+2/(x-1) - 3/(x+1) ;; = (2(x+1) - 3(x-1))/((x-1)(x+1)) ;; ! = (-x - 1)/(x^2-1)
+2/(x-1) - 3/(x+1) ;; = (2(x+1) - 3(x-1))/((x-1)(x+1)) ;; = (5-x)/(x^2-1)
+sqrt(12) + sqrt(27) ;; = 2 sqrt(3) + 3 sqrt(3) ;; = 5 sqrt(3)
+sqrt(12) + sqrt(27) ;; ! = sqrt(39)
+|x-2|^2 ;; = x^2 - 4x + 4
+arctan(x) + arctan(1/x) ;; ! = pi/2
+x > 0 ;; arctan(x) + arctan(1/x) ;; = pi/2
+cosh^2 x - sinh^2 x ;; = 1
+(x^3-8)/(x-2) ;; = x^2+2x+4
+(x^3-8)/(x-2) ;; ! = x^2-2x+4
+x^(1/3) * x^(2/3) ;; = x
+(sin x + cos x)^2 ;; = 1 + sin(2x)
+1/2x + 1/2x ;; = x
+
+## equation
+x^2 - 5x + 6 = 0 ;; (x-2)(x-3) = 0 ;; x = 2 veya x = 3
+x^2 - 5x + 6 = 0 ;; ! (x+2)(x+3) = 0 ;; x = -2 veya x = -3
+2x + 3 = 7 ;; 2x = 4 ;; x = 2
+2x + 3 = 7 ;; ! 2x = 10 ;; x = 5
+2x + 3 = 7 ;; 2x = 4 ;; ! x = 8
+3(x-1) = 2x + 4 ;; 3x - 3 = 2x + 4 ;; x = 7
+3(x-1) = 2x + 4 ;; ! 3x - 1 = 2x + 4 ;; x = 5
+x^2 = 4 ;; x = ±2
+x^2 = 4 ;; ! x = 2
+x^2 = 3x ;; ! x = 3
+x^2 = 3x ;; x^2 - 3x = 0 ;; x(x-3) = 0 ;; x = 0, x = 3
+x^3 = x ;; ! x^2 = 1 ;; x = ±1
+(x-1)(x+2) = 3(x-1) ;; x + 2 = 3 ;; x = 1
+(x-1)(x+2) = 4(x-1) ;; ! x + 2 = 4 ;; x = 2
+sqrt(x+2) = x ;; x + 2 = x^2 ;; x^2 - x - 2 = 0 ;; (x-2)(x+1) = 0 ;; x = 2
+sqrt(x+2) = x ;; x + 2 = x^2 ;; x^2 - x - 2 = 0 ;; (x-2)(x+1) = 0 ;; ! x = 2 veya x = -1
+sqrt(x+2) = x ;; x + 2 = x^2 ;; (x-2)(x+1) = 0 ;; x = 2 veya x = -1 ;; x = 2
+sqrt(2x+1) = x - 1 ;; 2x + 1 = x^2 - 2x + 1 ;; x^2 - 4x = 0 ;; x = 0 veya x = 4 ;; x = 4
+sqrt(2x+1) = x - 1 ;; ! 2x + 1 = x^2 - 1
+sqrt(x) = -3 ;; ! x = 9
+sqrt(x) = -3 ;; çözüm yok
+x/(x-1) = 1/(x-1) ;; ! x = 1
+x/(x-1) = 1/(x-1) ;; x = 1 ;; çözüm yok
+x^2 + 1 = 0 ;; çözüm yok
+x^2 + 1 = 0 ;; ! x^2 = 1
+x^2 + 2x + 1 = 0 ;; (x+1)^2 = 0 ;; x = -1
+x^2 + x - 1 = 0 ;; Δ = 1 + 4 = 5 ;; x = (-1 ± sqrt(5))/2
+x^2 + x - 1 = 0 ;; ! Δ = 1 - 4 = -3
+2x^2 - 3x + 1 = 0 ;; Δ = 9 - 8 = 1 ;; x = (3 ± 1)/4 ;; x = 1 veya x = 1/2
+2x^2 - 3x + 1 = 0 ;; Δ = 9 - 8 = 1 ;; ! x = (3 ± 1)/2
+x^4 - 5x^2 + 4 = 0 ;; t = x^2 ;; t^2 - 5t + 4 = 0 ;; t = 1 veya t = 4 ;; x = ±1 veya x = ±2
+x^4 - 5x^2 + 4 = 0 ;; t = x^2 ;; t^2 - 5t + 4 = 0 ;; t = 1 veya t = 4 ;; ! x = 1 veya x = 2
+|x-1| = 3 ;; x - 1 = 3 veya x - 1 = -3 ;; x = 4 veya x = -2
+|x-1| = 3 ;; ! x - 1 = 3 ;; x = 4
+|x| = -2 ;; çözüm yok
+|2x+1| = x ;; 4x^2 + 4x + 1 = x^2 ;; 3x^2 + 4x + 1 = 0 ;; ! x = -1 veya x = -1/3
+e^(2x) - 3e^x + 2 = 0 ;; (e^x - 1)(e^x - 2) = 0 ;; e^x = 1 veya e^x = 2 ;; x = 0 veya x = ln 2
+e^(2x) - 3e^x + 2 = 0 ;; (e^x - 1)(e^x - 2) = 0 ;; ! e^x = 2 ;; x = ln 2
+e^x = 5 ;; x = ln 5
+e^(2x) = 5 ;; ! x = 2 ln 5
+ln(x) + ln(x-2) = ln 3 ;; ln(x(x-2)) = ln 3 ;; x^2 - 2x - 3 = 0 ;; x = 3 veya x = -1 ;; x = 3
+ln(x) + ln(x-2) = ln 3 ;; ln(x(x-2)) = ln 3 ;; x^2 - 2x - 3 = 0 ;; ! x = 3 veya x = -1
+ln(x) + ln(x-2) = ln 3 ;; ! x + x - 2 = 3
+ln(x^2) = 4 ;; ! 2 ln x = 4 ;; x = e^2
+ln x = 2 ;; x = e^2
+log(x) = 2 ;; x = 100
+2^x = 8 ;; x = 3
+2^x = 8 ;; ! x = 4
+4^x = 2^(x+3) ;; 2^(2x) = 2^(x+3) ;; 2x = x + 3 ;; x = 3
+a x + b = c ;; a x = c - b ;; x = (c-b)/a
+a x + b = c ;; a x = c - b ;; ! x = (c+b)/a
+a x + b = c ;; ! a x = c + b
+x y = 3 y ;; ! x = 3
+x^2 - 2x = 3 ;; x^2 - 2x + 1 = 4 ;; (x-1)^2 = 4 ;; x - 1 = ±2 ;; x = 3 veya x = -1
+x^2 - 2x = 3 ;; x^2 - 2x + 1 = 4 ;; (x-1)^2 = 4 ;; ! x - 1 = 2 ;; x = 3
+x^2 - 2x = 3 ;; ! x = 3 veya x - 2 = 3 ;; x = 3 veya x = 5
+(x-2)(x-3) = 0 ;; x - 2 = 0 ;; x = 2 ;; x - 3 = 0 ;; x = 3
+x = 4/2 + 1 ;; = 3
+\frac{1}{x} + \frac{1}{x+1} = \frac{3}{2} ;; 2(2x+1) = 3x(x+1) ;; 3x^2 - x - 2 = 0 ;; x = 1 veya x = -2/3
+\frac{1}{x} = \frac{1}{2} + \frac{1}{3} ;; ! x = 2 + 3
+x^2 = 2 ;; x = ±sqrt(2)
+x^3 = -8 ;; x = -2
+x^3 = 8 ;; ! x = ±2
+sin x = 0 ;; ! x = 0
+0 <= x < 2pi ;; sin x = 0 ;; x = 0 veya x = pi
+0 <= x < 2pi ;; 2 sin^2 x = sin x ;; ! sin x = 1/2 ;; x = pi/6 veya x = 5pi/6
+0 <= x < 2pi ;; 2 sin^2 x = sin x ;; sin x = 0 veya sin x = 1/2 ;; x = 0, x = pi, x = pi/6, x = 5pi/6
+cos x = 1 ;; x = 2 pi k
+\sqrt{x+5} = \sqrt{2x} ;; x + 5 = 2x ;; x = 5
+x^2 - 4 = 0 ;; ! (x-2)^2 = 0 ;; x = 2
+1/(x-2) = 4/(x^2-4) ;; x + 2 = 4 ;; ! x = 2
+5 - 2x = 11 ;; -2x = 6 ;; ! x = 3
+(x+1)^2 = 9 ;; ! x + 1 = 3
+
+## system
+x + y = 3; x - y = 1 ;; 2x = 4 ;; x = 2 ;; y = 1
+x + y = 3; x - y = 1 ;; ! 2x = 2 ;; x = 1
+x + y = 3; x - y = 1 ;; 2x = 4 ;; x = 2 ;; ! y = 5
+x + y = 3; x - y = 1 ;; y = 3 - x ;; x - (3 - x) = 1 ;; 2x = 4 ;; x = 2, y = 1
+x + y = 3; x - y = 1 ;; y = 3 - x ;; ! x - 3 - x = 1
+2x + 3y = 7; x - y = 1 ;; x = y + 1 ;; 2(y+1) + 3y = 7 ;; 5y = 5 ;; y = 1 ;; x = 2
+2x + 3y = 7; x - y = 1 ;; x = y + 1 ;; 2(y+1) + 3y = 7 ;; ! 5y = 9
+2x + 3y = 7; x - y = 1 ;; ! x = 1 - y
+x + y = 1; 2x + 2y = 2 ;; x = 1 - y
+x + y = 1; 2x + 2y = 2 ;; ! x = 1, y = 0
+x + y = 1; x + y = 2 ;; çözüm yok
+x + y + z = 6; x - y = 0; z = 2 ;; x + y = 4; x = y; z = 2 ;; 2x = 4 ;; x = 2, y = 2, z = 2
+x + y + z = 6; x - y = 0; z = 2 ;; ! x + y = 8
+x^2 + y^2 = 25; x + y = 7 ;; y = 7 - x ;; x^2 + (7-x)^2 = 25 ;; x^2 - 7x + 12 = 0 ;; x = 3 veya x = 4
+x^2 + y^2 = 25; x + y = 7 ;; y = 7 - x ;; ! x^2 + 49 - x^2 = 25
+x^2 + y^2 = 25; x + y = 7 ;; ! x = 3, y = 4
+x^2 + y^2 = 25; x + y = 7 ;; x = 3, y = 4 veya x = 4, y = 3
+3x - 2y = 4; x + 2y = 4 ;; 4x = 8 ;; x = 2 ;; 2 + 2y = 4 ;; y = 1
+3x - 2y = 4; x + 2y = 4 ;; ! 4x = 0
+x y = 6; x + y = 5 ;; x(5-x) = 6 ;; x^2 - 5x + 6 = 0 ;; x = 2 veya x = 3
+x y = 6; x + y = 5 ;; ! x(5+x) = 6
+x + 2y = 5; 3x - y = 1 ;; 6x - 2y = 2 ;; 7x = 7 ;; x = 1, y = 2
+x + 2y = 5; 3x - y = 1 ;; ! 6x - 2y = 1
+\begin{cases} x + y = 4 \\ 2x - y = 5 \end{cases} ;; 3x = 9 ;; x = 3 ;; y = 1
+\begin{cases} x + y = 4 \\ 2x - y = 5 \end{cases} ;; 3x = 9 ;; ! x = 6
+
+## derivative
+d/dx (x^3) ;; = 3x^2
+d/dx (x^3) ;; ! = 3x^3
+d/dx (x^2 sin x) ;; = 2x sin x + x^2 cos x
+d/dx (x^2 sin x) ;; ! = 2x cos x
+d/dx (sin(3x)) ;; ! = cos(3x)
+d/dx (sin(3x)) ;; = 3 cos(3x)
+d/dx (cos x) ;; ! = sin x
+d/dx (e^(x^2)) ;; = 2x e^(x^2)
+d/dx (e^(x^2)) ;; ! = e^(x^2)
+d/dx (e^(2x)) ;; ! = 2x e^(2x-1)
+d/dx (x/(x+1)) ;; = ((x+1) - x)/(x+1)^2 ;; = 1/(x+1)^2
+d/dx (x/(x+1)) ;; ! = ((x+1) + x)/(x+1)^2
+d/dx (x/(x+1)) ;; ! = 1
+d/dx ((x^2+1)^5) ;; = 5(x^2+1)^4 * 2x ;; = 10x(x^2+1)^4
+d/dx ((x^2+1)^5) ;; ! = 5(x^2+1)^4
+f(x) = x^2 e^x ;; f'(x) = 2x e^x + x^2 e^x ;; f'(x) = x e^x (x+2)
+f(x) = x^2 e^x ;; ! f'(x) = 2x e^x
+f(x) = ln(x^2+1) ;; f'(x) = 2x/(x^2+1) ;; f''(x) = (2(x^2+1) - 4x^2)/(x^2+1)^2 ;; = (2-2x^2)/(x^2+1)^2
+f(x) = ln(x^2+1) ;; ! f'(x) = 1/(x^2+1)
+f(x) = sqrt(1-x^2) ;; f'(x) = -x/sqrt(1-x^2)
+f(x) = sqrt(1-x^2) ;; ! f'(x) = 1/(2 sqrt(1-x^2))
+y = x^x ;; ln y = x ln x ;; y'/y = ln x + 1 ;; y' = x^x (ln x + 1)
+y = x^x ;; ! y' = x * x^(x-1)
+y = x^x ;; ln y = x ln x ;; ! y'/y = ln x + x
+x^2 + y^2 = 25 ;; 2x + 2y y' = 0 ;; y' = -x/y
+x^2 + y^2 = 25 ;; ! 2x + 2y = 0
+x^2 + y^2 = 25 ;; 2x + 2y y' = 0 ;; ! y' = x/y
+x^3 + x y = 1 ;; 3x^2 + y + x y' = 0 ;; y' = -(3x^2+y)/x
+x^3 + x y = 1 ;; ! 3x^2 + x y' = 0
+f(x) = x^3 - 3x ;; f'(x) = 3x^2 - 3 ;; f'(x) = 0 ;; 3x^2 - 3 = 0 ;; x = ±1
+f(x) = x^3 - 3x ;; f'(x) = 3x^2 - 3 ;; f'(x) = 0 ;; 3x^2 = 3 ;; ! x = 1
+d/dx (tan x) ;; = 1/cos^2 x ;; = 1 + tan^2 x
+d/dx (arctan(2x)) ;; = 2/(1+4x^2)
+d/dx (arctan(2x)) ;; ! = 1/(1+4x^2)
+d/dx (3^x) ;; = 3^x ln 3
+d/dx (3^x) ;; ! = x 3^(x-1)
+\frac{d}{dx}\left(\frac{\sin x}{x}\right) ;; = \frac{x\cos x - \sin x}{x^2}
+\frac{d}{dx}\left(\frac{\sin x}{x}\right) ;; ! = \frac{\sin x - x\cos x}{x^2}
+\frac{d}{dx}\left(\frac{\sin x}{x}\right) ;; ! = \cos x
+d/dx (ln(3x)) ;; = 1/x
+d/dx (ln(3x)) ;; ! = 3/x
+d/dx (x ln x) ;; = ln x + 1
+d/dx (sin^2 x) ;; = 2 sin x cos x ;; = sin 2x
+d/dx (sin^2 x) ;; ! = 2 sin x
+d/dx (|x|) ;; = x/|x|
+d/dx (5) ;; ! = 5
+y = u^2 ;; u = 3x + 1 ;; dy/dx = 6(3x+1)
+d/dx (sqrt(x)) ;; = 1/(2 sqrt(x))
+d/dx (1/x) ;; ! = ln x
+d/dx (1/x) ;; = -1/x^2
+d/dx int_0^x cos(t^2) dt ;; = cos(x^2)
+d/dx int_0^(x^2) cos t dt ;; ! = cos(x^2)
+
+## integral
+int x^2 dx ;; = x^3/3 + C
+int x^2 dx ;; ! = x^3/3
+int x^2 dx ;; ! = x^3 + C
+int x^2 dx ;; ! = 2x + C
+int 2x cos(x^2) dx ;; = sin(x^2) + C
+int 2x cos(x^2) dx ;; u = x^2 ;; du = 2x dx ;; = int cos u du ;; = sin u + C ;; = sin(x^2) + C
+int 2x cos(x^2) dx ;; u = x^2 ;; ! du = x dx
+int x cos(x^2) dx ;; u = x^2 ;; du = 2x dx ;; ! = int cos u du
+int x cos(x^2) dx ;; u = x^2 ;; du = 2x dx ;; = 1/2 int cos u du ;; = 1/2 sin(x^2) + C
+int x e^x dx ;; = x e^x - int e^x dx ;; = x e^x - e^x + C
+int x e^x dx ;; = x e^x - int e^x dx ;; ! = x e^x + e^x + C
+int x e^x dx ;; u = x, dv = e^x dx ;; du = dx, v = e^x ;; = x e^x - int e^x dx ;; = (x-1) e^x + C
+int x e^x dx ;; ! = x^2/2 e^x + C
+int 1/x dx ;; = ln|x| + C
+int 1/x dx ;; ! = ln x + C
+int 1/x dx ;; ! = -1/x^2 + C
+x > 0 ;; int 1/x dx ;; = ln x + C
+int 1/(x^2+1) dx ;; = arctan x + K
+int 1/(x^2+1) dx ;; ! = ln(x^2+1) + C
+int 2x/(x^2+1) dx ;; = ln(x^2+1) + C
+int e^(2x) dx ;; ! = e^(2x) + C
+int e^(2x) dx ;; ! = 2e^(2x) + C
+int e^(2x) dx ;; = 1/2 e^(2x) + C
+int sin x dx ;; ! = cos x + C
+int sin x cos x dx ;; = sin^2 x/2 + C
+int sin x cos x dx ;; = -cos^2 x/2 + C
+int sin x cos x dx ;; = -cos(2x)/4 + C
+int 1/(x^2-1) dx ;; = 1/2 int (1/(x-1) - 1/(x+1)) dx ;; = 1/2 ln|(x-1)/(x+1)| + C
+int 1/(x^2-1) dx ;; ! = int (1/(x-1) - 1/(x+1)) dx
+int 1/(x^2-1) dx ;; = 1/2 int (1/(x-1) - 1/(x+1)) dx ;; ! = 1/2 ln|x^2-1| + C
+int ln x dx ;; = x ln x - int x * 1/x dx ;; = x ln x - x + C
+int ln x dx ;; ! = 1/x + C
+int tan x dx ;; = int sin x/cos x dx ;; = -ln|cos x| + C
+int tan x dx ;; = int sin x/cos x dx ;; ! = ln|cos x| + C
+I = int e^x sin x dx ;; I = e^x sin x - int e^x cos x dx ;; I = e^x sin x - e^x cos x - I ;; 2I = e^x (sin x - cos x) ;; I = e^x (sin x - cos x)/2 + C
+int (x^2 + 1)/x dx ;; = int (x + 1/x) dx ;; = x^2/2 + ln|x| + C
+int (x+1)^2 dx ;; = (x+1)^3/3 + C
+int (x+1)^2 dx ;; = x^3/3 + x^2 + x + C
+int (2x+1)^3 dx ;; ! = (2x+1)^4/4 + C
+int sqrt(x) dx ;; = 2/3 x^(3/2) + C
+int sqrt(x) dx ;; ! = 3/2 x^(3/2) + C
+int sqrt(1-x^2) dx ;; x = sin t ;; dx = cos t dt ;; = int cos^2 t dt ;; = t/2 + sin(2t)/4 + C
+int x sin x dx ;; ! = x cos x + sin x + C
+int x sin x dx ;; = -x cos x + int cos x dx ;; = -x cos x + sin x + C
+int cos^2 x dx ;; = int (1+cos 2x)/2 dx ;; = x/2 + sin(2x)/4 + C
+int cos^2 x dx ;; ! = cos^3 x/3 + C
+\int \frac{dx}{x\ln x} ;; = \ln|\ln x| + C
+\int \frac{dx}{x\ln x} ;; ! = \ln(\ln x) + C
+int 3x^2 + 2x dx ;; = x^3 + x^2 + C
+int 3 dx ;; ! = 3 + C
+
+## definite_integral
+int_0^1 x^2 dx ;; = [x^3/3]_0^1 ;; = 1/3
+int_0^1 x^2 dx ;; = [x^3/3]_0^1 ;; ! = -1/3
+int_0^1 x^2 dx ;; ! = [2x]_0^1
+int_0^1 x^2 dx = [x^3/3]_0^1 = 1/3
+int_0^pi sin x dx ;; = [-cos x]_0^pi ;; = -cos(pi) + cos(0) ;; = 2
+int_0^pi sin x dx ;; = [-cos x]_0^pi ;; ! = -cos(pi) - cos(0) ;; = 0
+int_0^1 2x e^(x^2) dx ;; = int_0^1 e^u du ;; = e - 1
+int_0^2 2x e^(x^2) dx ;; ! = int_0^2 e^u du ;; = e^2 - 1
+int_0^2 2x e^(x^2) dx ;; u = x^2 ;; du = 2x dx ;; = int_0^4 e^u du ;; = e^4 - 1
+int_(-1)^1 1/x^2 dx ;; ! = [-1/x]_(-1)^1 ;; = -2
+int_(-1)^1 1/x^2 dx ;; ! = -2
+int_1^inf 1/x^2 dx ;; = [-1/x]_1^inf ;; = 1
+int_1^inf 1/x^2 dx ;; ! = -1
+int_1^inf 1/x dx ;; = inf
+int_1^inf 1/x dx ;; ! = 1
+int_0^1 1/sqrt(x) dx ;; = [2 sqrt(x)]_0^1 ;; = 2
+int_1^e ln x dx ;; = [x ln x - x]_1^e ;; = 1
+int_1^e ln x dx ;; = [x ln x - x]_1^e ;; ! = e - 1
+int_1^2 1/x dx ;; = [ln x]_1^2 ;; = ln 2
+int_(-1)^1 |x| dx ;; = 2 int_0^1 x dx ;; = 1
+int_(-1)^1 |x| dx ;; ! = [x^2/2]_(-1)^1 ;; = 0
+int_0^(pi/2) cos^2 x dx ;; = 1/2 int_0^(pi/2) (1 + cos 2x) dx ;; = pi/4
+int_0^(pi/2) cos^2 x dx ;; ! = pi/2
+int_0^1 1/(1+x^2) dx ;; = [arctan x]_0^1 ;; = pi/4
+int_0^1 1/(1+x^2) dx ;; = [arctan x]_0^1 ;; ! = 45
+int_0^inf x e^(-x) dx ;; = 1
+int_0^inf x e^(-x) dx ;; = [-x e^(-x)]_0^inf + int_0^inf e^(-x) dx ;; = 0 + 1
+\int_0^1 (3x^2+1)\,dx ;; = \left[x^3 + x\right]_0^1 ;; = 2
+\int_0^1 (3x^2+1)\,dx ;; ! = \left[x^3 + 1\right]_0^1
+int_0^1 x e^x dx ;; = [x e^x]_0^1 - int_0^1 e^x dx ;; = e - (e - 1) ;; = 1
+int_0^1 x e^x dx ;; = [x e^x]_0^1 - int_0^1 e^x dx ;; ! = e - e - 1
+int_2^0 x dx ;; = -2
+int_2^0 x dx ;; ! = 2
+
+## limit
+lim_(x->0) sin(3x)/x ;; = lim_(x->0) 3 cos(3x) ;; = 3
+lim_(x->0) sin(3x)/x ;; ! = 1
+lim_(x->2) (x^2-4)/(x-2) ;; = lim_(x->2) (x+2) ;; = 4
+lim_(x->2) (x^2-4)/(x-2) ;; ! = 0
+lim_(x->0) (x+1)/(x+2) ;; ! = lim_(x->0) 1/1 ;; = 1
+lim_(x->inf) (3x^2+1)/(x^2-5) ;; = 3
+lim_(x->inf) (3x^2+1)/(x^2-5) ;; ! = inf
+lim_(x->0) (1-cos x)/x^2 ;; = lim_(x->0) sin x/(2x) ;; = 1/2
+lim_(x->0) (1-cos x)/x^2 ;; = lim_(x->0) sin x/(2x) ;; ! = 1
+lim_(x->0) (1-cos x)/x^2 ;; ! = lim_(x->0) -sin x/(2x)
+lim_(x->inf) (1+1/x)^x ;; = e
+lim_(x->inf) (1+1/x)^x ;; ! = 1
+lim_(x->inf) (1+2/x)^x ;; = e^2
+lim_(x->0) |x|/x ;; = yok
+lim_(x->0) |x|/x ;; ! = 1
+lim_(x->0^+) |x|/x ;; = 1
+lim_(x->0^+) x ln x ;; = lim_(x->0^+) ln x/(1/x) ;; = lim_(x->0^+) (1/x)/(-1/x^2) ;; = lim_(x->0^+) (-x) ;; = 0
+lim_(x->0^+) ln x ;; = -inf
+lim_(x->0^+) ln x ;; ! = 0
+lim_(x->inf) sqrt(x^2+x) - x ;; = lim_(x->inf) x/(sqrt(x^2+x)+x) ;; = 1/2
+lim_(x->inf) sqrt(x^2+x) - x ;; ! = 0
+lim_(x->0) tan x/x ;; = 1
+lim_(x->0) (e^x-1)/x ;; = 1
+lim_(x->0) (e^x-1)/x ;; ! = 0
+lim_(x->3) (sqrt(x+1)-2)/(x-3) ;; = lim_(x->3) 1/(sqrt(x+1)+2) ;; = 1/4
+lim_(x->3) (sqrt(x+1)-2)/(x-3) ;; ! = lim_(x->3) 1/(sqrt(x+1)-2)
+lim_(x->0) sin x/x^2 ;; ! = 1
+\lim_{x \to 1} \frac{x^3-1}{x-1} ;; = \lim_{x \to 1} 3x^2 ;; = 3
+\lim_{x \to 1} \frac{x^2-1}{x-1} ;; ! = \lim_{x \to 1} \frac{2x(x-1) - (x^2-1)}{(x-1)^2}
+\lim_{x \to -\infty} \frac{\sqrt{x^2+1}}{x} ;; = -1
+\lim_{x \to -\infty} \frac{\sqrt{x^2+1}}{x} ;; ! = 1
+lim_(x->0) x sin(1/x) ;; = 0
+lim_(h->0) ((x+h)^2 - x^2)/h ;; = lim_(h->0) (2x h + h^2)/h ;; = lim_(h->0) (2x + h) ;; = 2x
+lim_(h->0) ((x+h)^2 - x^2)/h ;; ! = lim_(h->0) h^2/h ;; = 0
+
+## matrix
+[1, 2; 3, 4] * [5, 6; 7, 8] ;; = [19, 22; 43, 50]
+[1, 2; 3, 4] * [5, 6; 7, 8] ;; ! = [5, 12; 21, 32]
+[1, 2; 3, 4] * [5, 6; 7, 8] ;; ! = [19, 22; 43, 48]
+[1, 2; 3, 4] * [5, 6; 7, 8] ;; ! = [23, 34; 31, 46]
+[1, 2; 3, 4] * [1; 2] ;; = [5; 11]
+[1, 2; 3, 4] * [1; 2] ;; ! = [5; 10]
+[1, 2; 3, 4]^T ;; = [1, 3; 2, 4]
+[1, 2; 3, 4]^T ;; ! = [4, 2; 3, 1]
+[1, 2; 3, 4]^-1 ;; = -1/2 * [4, -2; -3, 1] ;; = [-2, 1; 3/2, -1/2]
+[1, 2; 3, 4]^-1 ;; ! = -1/2 * [4, 2; 3, 1]
+[1, 2; 3, 4]^-1 ;; ! = [1, 1/2; 1/3, 1/4]
+A = [1, 2; 0, 1] ;; B = [1, 0; 3, 1] ;; A B = [7, 2; 3, 1]
+A = [1, 2; 0, 1] ;; B = [1, 0; 3, 1] ;; ! A B = [1, 2; 3, 7]
+A = [1, 2; 0, 1] ;; A^2 = [1, 4; 0, 1]
+A = [1, 2; 0, 1] ;; ! A^2 = [1, 4; 0, 2]
+2*[1, -1; 0, 3] - [1, 1; 1, 1] ;; = [1, -3; -1, 5]
+2*[1, -1; 0, 3] - [1, 1; 1, 1] ;; ! = [1, -1; -1, 5]
+[1, 2, 3] * [4; 5; 6] ;; = [32]
+[x, 1; 0, x]^2 ;; = [x^2, 2x; 0, x^2]
+[x, 1; 0, x]^2 ;; ! = [x^2, 1; 0, x^2]
+\begin{pmatrix}2&0\\1&3\end{pmatrix}\begin{pmatrix}1\\1\end{pmatrix} ;; = \begin{pmatrix}2\\4\end{pmatrix}
+
+## determinant
+det([1, 2; 3, 4]) ;; = 1*4 - 2*3 ;; = -2
+det([1, 2; 3, 4]) ;; ! = 1*4 + 2*3 ;; = 10
+det([1, 2, 3; 0, 4, 5; 1, 0, 6]) ;; = 1*det([4, 5; 0, 6]) - 0 + 1*det([2, 3; 4, 5]) ;; = 24 - 2 ;; = 22
+det([1, 2, 3; 0, 4, 5; 1, 0, 6]) ;; ! = 1*det([4, 5; 0, 6]) + 2*det([0, 5; 1, 6]) + 3*det([0, 4; 1, 0])
+det([1, 2, 3; 0, 4, 5; 1, 0, 6]) ;; = 1*24 - 2*(0-5) + 3*(0-4) ;; ! = 24 - 10 - 12 ;; = 2
+det([2, 4; 6, 8]) ;; = 2*det([1, 2; 6, 8]) ;; = 2*(8-12) ;; = -8
+det([2, 4; 6, 8]) ;; ! = 2*det([1, 2; 3, 4])
+det([2, 4; 6, 8]) ;; = 4*det([1, 2; 3, 4]) ;; = 4*(-2)
+det([x, 1; 1, x]) ;; = x^2 - 1
+det([x, 1; 1, x]) = 0 ;; x^2 - 1 = 0 ;; x = ±1
+det([x, 1; 1, x]) = 0 ;; ! x^2 + 1 = 0
+det([x, 1; 1, x]) = 0 ;; x^2 = 1 ;; ! x = 1
+det([0, 1; 1, 0]) ;; ! = 1
+det([1, 2; 3, 4]) ;; = -det([3, 4; 1, 2]) ;; = -(6-4)
+det([1, 2; 3, 4]) ;; ! = det([3, 4; 1, 2])
+A = [1, 2; 3, 4] ;; det(A) = -2 ;; det(2A) = 4*(-2) ;; det(2A) = -8
+A = [1, 2; 3, 4] ;; det(A) = -2 ;; ! det(2A) = -4
+|a, b; c, d| ;; = a d - b c
+|a, b; c, d| ;; ! = a c - b d
+\begin{vmatrix}3&1\\2&5\end{vmatrix} ;; = 15 - 2 ;; = 13
+det([1, 0, 2; -1, 3, 0; 2, 1, 1]) ;; = 1*(3-0) - 0 + 2*(-1-6) ;; = 3 - 14 ;; = -11
+det([1, 0, 2; -1, 3, 0; 2, 1, 1]) ;; ! = 1*(3-0) - 0 + 2*(-1+6) ;; = 13
+
+## row_operation
+[1, 2 | 5; 3, 4 | 11] ;; R2 -> R2 - 3R1 : [1, 2 | 5; 0, -2 | -4] ;; R2 -> -1/2 R2 : [1, 2 | 5; 0, 1 | 2] ;; R1 -> R1 - 2R2 : [1, 0 | 1; 0, 1 | 2] ;; x = 1, y = 2
+[1, 2 | 5; 3, 4 | 11] ;; ! R2 -> R2 - 3R1 : [1, 2 | 5; 0, -2 | 4]
+[1, 2 | 5; 3, 4 | 11] ;; ! R2 -> R2 - 3R1 : [1, 2 | 5; 0, 10 | -4]
+[1, 2 | 5; 3, 4 | 11] ;; ~ [1, 2 | 5; 0, -2 | -4] ;; ~ [1, 0 | 1; 0, 1 | 2]
+[1, 2 | 5; 3, 4 | 11] ;; ! ~ [1, 2 | 5; 0, -2 | 4]
+[1, 2 | 5; 3, 4 | 11] ;; ~ [1, 2 | 5; 0, -2 | -4] ;; ~ [1, 2 | 5; 0, 1 | 2] ;; ! x = 2, y = 2
+[0, 1; 1, 0] ;; R1 <-> R2 : [1, 0; 0, 1]
+[2, 4, 6; 1, 1, 1] ;; R1 -> 1/2 R1 : [1, 2, 3; 1, 1, 1] ;; R2 -> R2 - R1 : [1, 2, 3; 0, -1, -2]
+[2, 4, 6; 1, 1, 1] ;; ! R1 -> 1/2 R1 : [1, 2, 6; 1, 1, 1]
+[2, 4, 6; 1, 1, 1] ;; R1 -> 1/2 R1 : [1, 2, 3; 1, 1, 1] ;; ! R2 -> R2 - R1 : [1, 2, 3; 0, -1, 2]
+[1, 1, 1 | 6; 0, 2, 5 | -4; 2, 5, -1 | 27] ;; R3 -> R3 - 2R1 : [1, 1, 1 | 6; 0, 2, 5 | -4; 0, 3, -3 | 15] ;; R3 -> 2R3 - 3R2 : [1, 1, 1 | 6; 0, 2, 5 | -4; 0, 0, -21 | 42]
+[1, 1, 1 | 6; 0, 2, 5 | -4; 2, 5, -1 | 27] ;; R3 -> R3 - 2R1 : [1, 1, 1 | 6; 0, 2, 5 | -4; 0, 3, -3 | 15] ;; ! R3 -> 2R3 - 3R2 : [1, 1, 1 | 6; 0, 2, 5 | -4; 0, 0, 9 | 42]
+[1, 2; 2, 4] ;; ~ [1, 2; 0, 0]
+[1, 2; 2, 4] ;; ! ~ [1, 2; 0, 1]
+[1, 1 | 2; 1, 1 | 3] ;; ~ [1, 1 | 2; 0, 0 | 1] ;; çözüm yok
+[3, 1 | 5; 1, 2 | 5] ;; R1 <-> R2 : [1, 2 | 5; 3, 1 | 5] ;; R2 -> R2 - 3R1 : [1, 2 | 5; 0, -5 | -10] ;; x = 1, y = 2
+[3, 1 | 5; 1, 2 | 5] ;; R1 <-> R2 : [1, 2 | 5; 3, 1 | 5] ;; ! R2 -> R2 - 3R1 : [1, 2 | 5; 0, -5 | 10]
+[1, 2, 1; 2, 5, 3; 1, 0, 2] ;; R2 -> R2 - 2R1, R3 -> R3 - R1 : [1, 2, 1; 0, 1, 1; 0, -2, 1]
+[1, 2, 1; 2, 5, 3; 1, 0, 2] ;; ! R2 -> R2 - 2R1, R3 -> R3 - R1 : [1, 2, 1; 0, 1, 1; 0, 2, 1]
+x + y = 3; x - y = 1 ;; [1, 1 | 3; 1, -1 | 1] ;; R2 -> R2 - R1 : [1, 1 | 3; 0, -2 | -2] ;; y = 1 ;; x = 2
+x + y = 3; x - y = 1 ;; [1, 1 | 3; 1, -1 | 1] ;; ! R2 -> R2 - R1 : [1, 1 | 3; 0, -2 | 2]

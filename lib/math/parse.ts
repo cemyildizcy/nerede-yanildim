@@ -903,7 +903,10 @@ function parseStatement(raw: string, r: Reading): Statement {
   }
 
   // |1, 2; 3, 4| is a determinant; its semicolons must not split the line
-  text = text.replace(/\|([^|=\[\]]*;[^|=\[\]]*)\|/g, " det([$1]) ");
+  text = text.replace(/\|([^|=\[\]]*;[^|=\[\]]*)\|/g, (whole, inner: string, at: number) => {
+    const before = text.slice(0, at);
+    return before.split("[").length === before.split("]").length ? ` det([${inner}]) ` : whole;
+  });
 
   let ops: RowOp[] = [];
   let lead: Statement["lead"] = null;
@@ -961,7 +964,9 @@ function parseStatement(raw: string, r: Reading): Statement {
     const isValue = (q: Rel): q is Rel => q.o.length === 1 && q.o[0] === "=" && q.e[0].t === "sym" && !mentions(q.e[1], (q.e[0] as { n: string }).n);
     const base = (q: Rel): string => (q.e[0] as { n: string }).n.replace(/_.*$/, "");
     const filled = rels.map((q, n): Rel => (n > 0 && q.o.length === 0 && isValue(rels[0]) ? { e: [rels[0].e[0], q.e[0]], o: ["="] } : q));
-    if (filled.length > 1 && filled.every((q) => isValue(q)) && new Set(filled.map(base)).size === 1 && !commas.includes("and")) {
+    // y = x^2; y = x + 2 is a system: the right sides still contain unknowns
+    const settled = filled.every((q) => q.e.slice(1).every((n) => !["x", "y", "z", "t"].some((u) => mentions(n, u))));
+    if (filled.length > 1 && settled && filled.every((q) => isValue(q)) && new Set(filled.map(base)).size === 1 && !commas.includes("and")) {
       for (const q of filled) or.push([q]);
     } else or.push(filled);
   }

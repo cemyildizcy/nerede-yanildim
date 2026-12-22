@@ -126,6 +126,9 @@ export function tokenize(raw: string, commaIsList: boolean): Tok[] {
     const c = src[i];
     if (/\s/.test(c) || c === "$") { space = true; i++; continue; }
     if (/[0-9]/.test(c) || (c === "." && /[0-9]/.test(src[i + 1] ?? ""))) {
+      // \frac12 is 1/2
+      const p1 = out[out.length - 1], p2 = out[out.length - 2];
+      if (p1?.k === "frac" || (p2?.k === "frac" && p1.k === "num" && p1.v.length === 1)) { push("num", c, i); i++; continue; }
       let j = i;
       while (/[0-9]/.test(src[j] ?? "")) j++;
       const point = src[j] === "." || (src[j] === "," && !commaIsList && square === 0 && curly === 0 && envs.length === 0);

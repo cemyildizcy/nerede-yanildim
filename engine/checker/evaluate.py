@@ -392,7 +392,9 @@ def same(a, b):
         return a is b
     if isinstance(a, Mat) or isinstance(b, Mat):
         if not (isinstance(a, Mat) and isinstance(b, Mat)):
-            return None if (isinstance(a, Mat) and a.shape == (1, 1)) or (isinstance(b, Mat) and b.shape == (1, 1)) else False
+            # a 1x1 matrix is read as its number
+            a, b = (x.r[0][0] if isinstance(x, Mat) and x.shape == (1, 1) else x for x in (a, b))
+            return False if isinstance(a, Mat) or isinstance(b, Mat) else same(a, b)
         if a.shape != b.shape:
             return False
         out = True

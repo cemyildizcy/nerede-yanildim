@@ -1,0 +1,2 @@
+tests/data/blind-*.json -text
+*.txt text eol=lf

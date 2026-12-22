@@ -15,6 +15,10 @@ from .evaluate import DNE, Mat, Undefined, Unknown, ev, is_inf, same
 from .symbolic import symbol, to_sympy
 
 
+def _mp(v):
+    return mpf(sp.Float(sp.re(v), 50)._mpf_)
+
+
 @dataclass
 class Cand:
     value: mpf
@@ -162,11 +166,11 @@ def poly_roots(poly):
             for r in exact:
                 v = sp.N(r, 50)
                 if abs(sp.im(v)) < sp.Float("1e-30"):
-                    out.append(Cand(mpf(sp.re(v)._mpf_), sp.nsimplify(r) if r.is_Rational else r))
+                    out.append(Cand(_mp(v), sp.nsimplify(r) if r.is_Rational else r))
         else:
             for v in f.nroots(n=50, maxsteps=200):
                 if abs(sp.im(v)) < sp.Float("1e-25"):
-                    out.append(Cand(mpf(sp.re(v)._mpf_)))
+                    out.append(Cand(_mp(v)))
     return out
 
 
@@ -243,9 +247,9 @@ def _scan(f, x, lo=-24, hi=24, steps=480):
 _memo: dict = {}
 
 
-def roots(f, x):
+def roots(f, x, quick=False):
     """(candidates, complete). f = 0 can only hold at the candidates when complete is True."""
-    key = repr((f, x, mp.dps))
+    key = repr((f, x, mp.dps, quick))
     if key in _memo:
         return _memo[key]
     got = attempt(4, norm_polynomial, f, x)
@@ -259,8 +263,10 @@ def roots(f, x):
             cands = attempt(4, poly_roots, poly)
             res = (cands, True) if cands is not None else (_scan(f, x), False)
     else:
-        cands = attempt(6, _scan, f, x, default=[])
-        cands = cands + attempt(2.5, _solve, f, x, default=[])
+        cands = attempt(6, _scan, f, x, -24, 24, 160 if quick else 480, default=[])
+        periodic = any(m["t"] == "fn" and m["n"] in ("sin", "cos", "tan", "cot", "sec", "csc") for m in T.walk(f))
+        if not quick and not (periodic and cands):
+            cands = cands + attempt(2.5, _solve, f, x, default=[])
         res = (cands, False)
     if len(_memo) > 500:
         _memo.clear()
@@ -276,11 +282,11 @@ def _solve(f, x):
             continue
         v = sp.N(r, 50)
         if v.is_real or abs(sp.im(v)) < sp.Float("1e-30"):
-            out.append(Cand(mpf(sp.re(v)._mpf_), r))
+            out.append(Cand(_mp(v), r))
     return out
 
 
-def candidates(stmt, x):
+def candidates(stmt, x, quick=False):
     """Every point where the statement could be true, as far as we can tell: (list, complete, always)"""
     out, complete, always = [], True, False
     for alt in stmt["or"]:
@@ -296,7 +302,7 @@ def candidates(stmt, x):
                 f = T.sub(a, b)
                 if x not in T.free(f):
                     continue
-                c, full = roots(f, x)
+                c, full = roots(f, x, quick)
                 if c == "all":
                     continue
                 alt_always = False
@@ -370,7 +376,7 @@ def system_points(stmt, names):
                     if v.free_symbols or not (v.is_real or abs(sp.im(v)) < sp.Float("1e-30")):
                         point = None
                         break
-                    point[s.name] = Cand(mpf(sp.re(v)._mpf_), sp.radsimp(e))
+                    point[s.name] = Cand(_mp(v), sp.radsimp(e))
                 if point:
                     pts.append(point)
     return pts, complete
