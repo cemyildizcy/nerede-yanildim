@@ -1,15 +1,18 @@
 // The maths keyboard on the page. #@ takes what is selected or stands before, #? is an empty box.
 import type { Lang } from "./kinds.ts";
 
-export type Key = { show: string; put?: string; run?: string; say?: Record<Lang, string>; tex?: boolean; tone?: "digit" | "act" };
+export type Key = { show: string; put?: string; /** at the start of an empty line */ start?: string; /** a function: its argument starts as the usual letter */ fill?: boolean; run?: string; say?: Record<Lang, string>; tex?: boolean; tone?: "digit" | "act" };
 export type Pane = { id: string; name: Record<Lang, string>; rows: Key[][] };
 
 const d = (n: string): Key => ({ show: n, put: n, tone: "digit" });
 const m = (show: string, put: string, tr: string, en: string): Key => ({ show, put, tex: true, say: { tr, en } });
+const fn = (show: string, name: string, tr: string, en: string): Key => ({ ...m(show, `${name}\\left(#0\\right)`, tr, en), fill: true });
+/** most lines begin with what they work out, so the equals sign comes along */
+const says = (k: Key, start = `${k.put}=`): Key => ({ ...k, start });
 const plain = (show: string, put = show): Key => ({ show, put, tex: true, say: { tr: show, en: show } });
 
 const LEFT: Key = { show: "←", run: "moveToPreviousChar", say: { tr: "sola git", en: "move left" }, tone: "act" };
-const RIGHT: Key = { show: "→", run: "moveToNextChar", say: { tr: "sağa git", en: "move right" }, tone: "act" };
+const RIGHT: Key = { show: "→", run: "jump", say: { tr: "sağa git", en: "move right" }, tone: "act" };
 
 export const PANES: Pane[] = [
   { id: "temel", name: { tr: "Sayılar", en: "123" }, rows: [
@@ -20,13 +23,13 @@ export const PANES: Pane[] = [
   ] },
   { id: "analiz", name: { tr: "Analiz", en: "Calculus" }, rows: [
     [m("\\int", "\\int #?\\,dx", "integral", "integral"), m("\\int_a^b", "\\int_{#?}^{#?}#?\\,dx", "belirli integral", "definite integral"), m("[\\,]_a^b", "\\left[#?\\right]_{#?}^{#?}", "sınırları yaz", "put in the bounds"), m("\\frac{d}{dx}", "\\frac{d}{dx}\\left(#0\\right)", "türev", "derivative"), m("f'(x)", "f'(x)", "f üssü x", "f prime of x"), m("\\lim", "\\lim_{x\\to #?}#?", "limit", "limit"), m("\\infty", "\\infty", "sonsuz", "infinity")],
-    [m("\\sin", "\\sin\\left(#0\\right)", "sinüs", "sine"), m("\\cos", "\\cos\\left(#0\\right)", "kosinüs", "cosine"), m("\\tan", "\\tan\\left(#0\\right)", "tanjant", "tangent"), m("\\cot", "\\cot\\left(#0\\right)", "kotanjant", "cotangent"), m("\\ln", "\\ln\\left(#0\\right)", "ln", "ln"), m("\\log_a", "\\log_{#?}\\left(#?\\right)", "logaritma", "logarithm"), m("+C", "+C", "artı C", "plus C")],
-    [m("\\footnotesize\\arcsin", "\\arcsin\\left(#0\\right)", "arksinüs", "arcsine"), m("\\footnotesize\\arccos", "\\arccos\\left(#0\\right)", "arkkosinüs", "arccosine"), m("\\footnotesize\\arctan", "\\arctan\\left(#0\\right)", "arktanjant", "arctangent"), plain("u"), plain("v"), plain("t"), plain("y'")],
+    [fn("\\sin", "\\sin", "sinüs", "sine"), fn("\\cos", "\\cos", "kosinüs", "cosine"), fn("\\tan", "\\tan", "tanjant", "tangent"), fn("\\cot", "\\cot", "kotanjant", "cotangent"), fn("\\ln", "\\ln", "ln", "ln"), m("\\log_a", "\\log_{#?}\\left(#?\\right)", "logaritma", "logarithm"), m("+C", "+C", "artı C", "plus C")],
+    [fn("\\footnotesize\\arcsin", "\\arcsin", "arksinüs", "arcsine"), fn("\\footnotesize\\arccos", "\\arccos", "arkkosinüs", "arccosine"), fn("\\footnotesize\\arctan", "\\arctan", "arktanjant", "arctangent"), plain("u"), plain("v"), plain("t"), plain("y'")],
     [plain("dx", "\\,dx"), plain("du", "\\,du"), plain("dv", "\\,dv"), plain("dt", "\\,dt"), m(",", ",", "virgül", "comma"), LEFT, RIGHT],
   ] },
   { id: "vektor", name: { tr: "Vektör", en: "Vectors" }, rows: [
-    [plain("t"), m("\\scriptsize(a,b,c)", "\\left(#?,#?,#?\\right)", "üç bileşenli vektör", "vector with three components"), m("|v|", "\\left|#0\\right|", "boy", "length"), m("\\cdot", "\\cdot", "iç çarpım", "dot product"), m("\\times", "\\times", "vektörel çarpım", "cross product"), m("r(t)", "r(t)", "r t", "r of t"), m("r'(t)", "r'(t)", "r’nin türevi", "derivative of r")],
-    [plain("T(t)"), plain("N(t)"), plain("B(t)"), m("\\kappa(t)", "\\kappa(t)", "eğrilik", "curvature"), m("\\sin", "\\sin\\left(#0\\right)", "sinüs", "sine"), m("\\cos", "\\cos\\left(#0\\right)", "kosinüs", "cosine"), m("\\sqrt{x}", "\\sqrt{#0}", "karekök", "square root")],
+    [plain("t"), m("\\scriptsize(a,b,c)", "\\left(#?,#?,#?\\right)", "üç bileşenli vektör", "vector with three components"), says(m("|v|", "\\left|#0\\right|", "boy", "length"), "\\left|#?\\right|=#?"), m("\\cdot", "\\cdot", "iç çarpım", "dot product"), m("\\times", "\\times", "vektörel çarpım", "cross product"), m("r(t)", "r(t)", "r t", "r of t"), says(m("r'(t)", "r'(t)", "r’nin türevi", "derivative of r"))],
+    [says(plain("T(t)")), says(plain("N(t)")), says(plain("B(t)")), says(m("\\kappa(t)", "\\kappa(t)", "eğrilik", "curvature")), fn("\\sin", "\\sin", "sinüs", "sine"), fn("\\cos", "\\cos", "kosinüs", "cosine"), m("\\sqrt{x}", "\\sqrt{#0}", "karekök", "square root")],
     [plain("x"), plain("y"), plain("z"), m("\\lambda", "\\lambda", "lambda", "lambda"), m("\\nabla f", "\\nabla f", "gradyan", "gradient"), m("f_x", "f_x", "x’e göre kısmi türev", "partial derivative by x"), m("f_y", "f_y", "y’ye göre kısmi türev", "partial derivative by y")],
     [m("-", "-", "eksi", "minus"), m("+", "+", "artı", "plus"), m("=", "=", "eşittir", "equals"), m("\\frac{a}{b}", "\\frac{#@}{#?}", "kesir", "fraction"), m("x^{n}", "#@^{#?}", "kuvvet", "power"), plain("s"), m("\\pi", "\\pi", "pi", "pi")],
     [d("1"), d("2"), plain("f"), { show: "max", put: "\\max", say: { tr: "en büyük değer", en: "largest value" } }, { show: "min", put: "\\min", say: { tr: "en küçük değer", en: "smallest value" } }, LEFT, RIGHT],
@@ -34,8 +37,8 @@ export const PANES: Pane[] = [
   { id: "grup", name: { tr: "Grup", en: "Groups" }, rows: [
     [d("1"), d("2"), d("3"), d("4"), d("5"), d("6"), d("7")],
     [d("8"), d("9"), d("0"), m(",", ",", "virgül", "comma"), m("=", "=", "eşittir", "equals"), m("(\\,)", "\\left(#0\\right)", "parantez, döngü", "brackets, cycle"), m("\\{\\,\\}", "\\left\\{#0\\right\\}", "küme", "set")],
-    [m("\\mathbb{Z}_n", "\\mathbb{Z}_{#?}", "Z n", "Z n"), m("\\langle a\\rangle", "\\left\\langle #?\\right\\rangle", "üretilen alt grup", "generated subgroup"), { show: "ord", put: "\\operatorname{ord}\\left(#?\\right)", say: { tr: "mertebe", en: "order" } }, { show: "ebob", put: "\\operatorname{ebob}\\left(#?,#?\\right)", say: { tr: "en büyük ortak bölen", en: "greatest common divisor" } }, { show: "ekok", put: "\\operatorname{ekok}\\left(#?,#?\\right)", say: { tr: "en küçük ortak kat", en: "least common multiple" } }, m("\\varphi", "\\varphi\\left(#?\\right)", "Euler fi", "Euler phi"), m("|G|", "\\left|#0\\right|", "eleman sayısı", "number of elements")],
-    [m("a^n", "#@^{#?}", "kuvvet", "power"), m("\\ker f", "\\ker f", "çekirdek", "kernel"), m("\\scriptsize[G\\!:\\!H]", "[#?:#?]", "indeks", "index"), m("\\cong", "\\cong ", "izomorf", "isomorphic"), m("\\trianglelefteq", "\\trianglelefteq ", "normal alt grup", "normal subgroup"), m("\\equiv", "\\equiv #?\\pmod{#?}", "mod n denk", "congruent modulo n"), m("\\sigma", "\\sigma ", "sigma", "sigma")],
+    [m("\\mathbb{Z}_n", "\\mathbb{Z}_{#?}", "Z n", "Z n"), m("\\langle a\\rangle", "\\left\\langle #?\\right\\rangle", "üretilen alt grup", "generated subgroup"), says({ show: "ord", put: "\\operatorname{ord}\\left(#?\\right)", say: { tr: "mertebe", en: "order" } }, "\\operatorname{ord}\\left(#?\\right)=#?"), { show: "ebob", put: "\\operatorname{ebob}\\left(#?,#?\\right)", say: { tr: "en büyük ortak bölen", en: "greatest common divisor" } }, { show: "ekok", put: "\\operatorname{ekok}\\left(#?,#?\\right)", say: { tr: "en küçük ortak kat", en: "least common multiple" } }, says(m("\\varphi", "\\varphi\\left(#?\\right)", "Euler fi", "Euler phi"), "\\varphi\\left(#?\\right)=#?"), says(m("|G|", "\\left|#0\\right|", "eleman sayısı", "number of elements"), "\\left|#?\\right|=#?")],
+    [m("a^n", "#@^{#?}", "kuvvet", "power"), says(m("\\ker f", "\\ker f", "çekirdek", "kernel")), says(m("\\scriptsize[G\\!:\\!H]", "[#?:#?]", "indeks", "index"), "[#?:#?]=#?"), m("\\cong", "\\cong ", "izomorf", "isomorphic"), m("\\trianglelefteq", "\\trianglelefteq ", "normal alt grup", "normal subgroup"), m("\\equiv", "\\equiv #?\\pmod{#?}", "mod n denk", "congruent modulo n"), m("\\sigma", "\\sigma ", "sigma", "sigma")],
     [plain("e"), plain("a"), plain("H"), { show: "devirli", put: "\\text{ devirli}", say: { tr: "devirli", en: "cyclic" } }, { show: "değil", put: "\\text{ değil}", say: { tr: "değil", en: "not" } }, LEFT, RIGHT],
   ] },
   { id: "seri", name: { tr: "Seri", en: "Series" }, rows: [

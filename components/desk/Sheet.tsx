@@ -10,7 +10,8 @@ import type { Key } from "../../lib/keys.ts";
 import type { Lang } from "../../lib/kinds.ts";
 import { penMarks } from "../../lib/marks.ts";
 import type { Marks } from "../../lib/math/diff.ts";
-import { editLatex, markedLatex } from "../../lib/math/latex.ts";
+import type { Statement } from "../../lib/math/ast.ts";
+import { editLatex, markedLatex, toLatex } from "../../lib/math/latex.ts";
 import { courseOf, parseLine, parseLines } from "../../lib/math/parse.ts";
 import { lineLatex, noteText, parseText, unsureText, WORDS } from "../../lib/messages.ts";
 import type { Verdict } from "../../lib/messages.ts";
@@ -18,6 +19,7 @@ import { T } from "../../lib/words.ts";
 import { Maths, Rich } from "../Maths.tsx";
 import { Correction } from "./Correction.tsx";
 import { Keyboard } from "./Keyboard.tsx";
+import type { Piece } from "./Keyboard.tsx";
 import { loadEditor, MathField } from "./MathField.tsx";
 import type { FieldHandle } from "./MathField.tsx";
 import { Pen } from "./Pen.tsx";
@@ -135,11 +137,20 @@ export function Sheet({ lang, start, task, title, onFinish, children }: { lang: 
     forget(i, list);
     setActive(added[added.length - 1].id);
   };
-  const copyAbove = (): void => {
+  // what the open line can take over: the line above and its sides, or the parts of the question
+  const pieces = useMemo((): Piece[] => {
     const i = lines.findIndex((l) => l.id === active);
-    if (i < 1) return;
-    const above = parsed.get(lines[i - 1].id);
-    if (above?.ok) change(lines[i].id, editLatex({ ...above.stmt, ops: [], lead: above.stmt.or[0]?.[0]?.o.length ? null : "=" }, WORDS[lang]));
+    const above = i > 0 ? parsed.get(lines[i - 1].id) : null;
+    const from: Statement[] = above?.ok ? [above.stmt] : [];
+    const given = task && !task.story ? parseLines(task.given, fixed).flatMap((p) => (p.ok ? [p.stmt] : [])) : [];
+    const parts = (list: Statement[]): string[] => list.flatMap((s) => s.or.flat().flatMap((r) => r.e)).filter((e) => !["num", "sym", "dne", "conv"].includes(e.t) && !(e.t === "g" && e.k === "claim")).map(toLatex);
+    // in a word problem the question's equations stay hidden: finding them is the exercise
+    const begin = task?.story && i === 0 && /^[A-Z]\([a-z,]+\)/.exec(task.solution[0]);
+    const tex = [...(begin ? [`${begin[0]}=`] : []), ...parts(from).reverse(), ...parts(given)];
+    return [...from.map((s) => ({ whole: true, tex: editLatex({ ...s, ops: [], lead: s.or[0]?.[0]?.o.length ? null : "=" }, WORDS[lang]) })), ...[...new Set(tex)].slice(0, 8).map((q) => ({ tex: q }))];
+  }, [lines, active, parsed, task, fixed, lang]);
+  const take = (q: Piece): void => {
+    if (q.whole && active !== null) change(active, q.tex); else field.current?.insert(q.tex);
     field.current?.focus();
   };
 
@@ -180,7 +191,13 @@ export function Sheet({ lang, start, task, title, onFinish, children }: { lang: 
   }, [active, keys]);
 
   const verify = useCallback<Verify>((texts) => engine.current!.check(parseLines(texts)), []);
-  const press = (k: Key): void => { if (k.run) field.current?.command(k.run); else if (k.put) field.current?.insert(k.put); };
+  const press = (k: Key): void => {
+    if (k.run) { field.current?.command(k.run); return; }
+    if (!k.put) return;
+    const line = latest.current.find((l) => l.id === active);
+    const usual = course === "space" && [...(task?.given ?? []), ...lines.map((l) => l.text)].some((s) => /(?<![a-z])t(?![a-z])/i.test(s.replace(/\\[a-z]+/g, " "))) ? "t" : "x";
+    field.current?.insert(k.start && !line?.text.trim() ? k.start : k.put, k.fill ? usual : undefined);
+  };
   const word = (v: Verdict): string => (v.status === "given" ? (v.code === "definition" ? t.definition : v.code === "assumption" ? t.assumption : ["expression", "path"].includes(v.code) ? t.sideNote : t.given) : t[v.status]);
   const perfect = finished && !finished.wrong && !finished.doubt && finished.steps > 0;
   const label = (n: number): string => (task ? t.line(n) : t.lineLabel(n));
@@ -221,7 +238,14 @@ export function Sheet({ lang, start, task, title, onFinish, children }: { lang: 
                 {v?.status === "wrong" && m && (
                   <div className={written ? "answer shown" : "answer"}>
                     <Correction key={run} v={v} trap={v.trap !== undefined ? task?.traps?.[v.trap]?.[lang] : undefined} marks={m} n={i + 1} lead={p?.ok ? p.stmt.lead : null} lang={lang}
-                      onFix={() => { setActive(l.id); setKeys(true); }}
+                      onFix={() => {
+                        setActive(l.id);
+                        setKeys(true);
+                        // when the whole side is wrong it is selected, so the next key replaces it
+                        const r = p?.ok && p.stmt.or.length === 1 && p.stmt.or[0].length === 1 ? p.stmt.or[0][0] : null;
+                        const side = r && r.e.length > 1 ? r.e[r.e.length - 1] : null;
+                        if (side && m.parts.has(side)) window.setTimeout(() => field.current?.select(toLatex(side)), 350);
+                      }}
                       onWrite={(tex) => { change(l.id, tex); setActive(l.id); window.setTimeout(() => void check(), 60); }} />
                   </div>
                 )}
@@ -236,7 +260,7 @@ export function Sheet({ lang, start, task, title, onFinish, children }: { lang: 
 
       <div className="dock">
         <p className="status" role="status" aria-live="polite">{busy ? (state === "loading" ? `${t.preparing}…` : slow ? t.slow : `${t.checking}…`) : message}</p>
-        {keys && active !== null && <Keyboard key={course ?? "usual"} course={course} lang={lang} onKey={press} onDelete={() => field.current?.command("deleteBackward")} onUndo={() => field.current?.command("undo")} onEnter={() => enter(active)} onCopy={copyAbove} canCopy={at > 0 && !!parsed.get(lines[at - 1]?.id)?.ok} />}
+        {keys && active !== null && <Keyboard key={course ?? "usual"} course={course} lang={lang} onKey={press} onDelete={() => field.current?.command("deleteBackward")} onUndo={() => field.current?.command("undo")} onEnter={() => enter(active)} pieces={pieces} onPiece={take} first={at === 0} />}
         <div className="bar">
           {!busy && active !== null && <button type="button" className="toggle" aria-expanded={keys} onClick={() => setKeys(!keys)}>{keys ? t.hideKeys : t.showKeys}</button>}
           {busy ? <button type="button" onClick={() => engine.current?.stop()}>{t.stop}</button>

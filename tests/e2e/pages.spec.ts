@@ -41,8 +41,7 @@ test("a group question with the group keyboard", async ({ page }) => {
   const key = (name: string) => page.locator(".keys button").filter({ hasText: name }).first();
   await key("mertebe").click();
   await key("5").click();
-  await page.keyboard.press("ArrowRight");
-  await key("eşittir").click();
+  await key("sağa git").click();
   for (const d of ["1", "2"]) await page.locator(".keys button.digit", { hasText: new RegExp(`^${d}$`) }).click();
   await check(page);
   await expect(page.locator(".praise")).toBeVisible({ timeout: READY });

@@ -114,6 +114,7 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .panes { display: flex; gap: 6px; margin-bottom: 8px; }
 .panes button { flex: 1; min-height: 40px; padding: 2px 6px; background: transparent; border-color: transparent; border-radius: 6px; color: #fff; font-size: 1rem; }
 .panes button:hover { background: #26356e; }
+.pieces { overflow-x: auto; scrollbar-width: none; } .pieces button { flex: none; max-width: 78vw; overflow: hidden; padding: 2px 12px; border-color: #7785b4; background: #26356e; } .pieces .katex { white-space: nowrap; }
 .panes button[aria-pressed="true"] { border-color: var(--desk); }
 .keys { --key: 46px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-rows: var(--key); align-content: end; gap: 5px; min-height: calc(var(--rows) * (var(--key) + 5px) - 5px); }
 .keys .katex { white-space: nowrap; }

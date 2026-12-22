@@ -146,21 +146,44 @@ test("the helix with the screen keys only: keys stay where they are, erasing get
   for (let k = 0; k < 6 && (await value()); k++) await key("Sil");
   expect(await value()).toBe("");
   taps = 0;
-  for (const k of ["r nin türevi".replace(" nin", "’nin"), "eşittir", "üç bileşenli vektör", "eksi", "sinüs", "t", "sağa git", "sağa git", "kosinüs", "t", "sağa git", "sağa git", "1"]) await key(k);
+  // the equals sign comes with r'(t), sine starts with t, and one step goes to the next empty box
+  for (const k of ["r’nin türevi", "üç bileşenli vektör", "eksi", "sinüs", "sağa git", "kosinüs", "sağa git", "1"]) await key(k);
   await key("Yeni satır");
   const place = async (): Promise<number> => (await page.locator(".keyboard").getByRole("button", { name: "eşittir", exact: true }).boundingBox())!.y;
-  for (const k of ["boy", "r’nin türevi", "sağa git", "eşittir", "1"]) await key(k);
+  for (const k of ["boy", "r’nin türevi", "sağa git", "1"]) await key(k);
   await check(page);
   await expect(page.locator(".answer.shown")).toContainText("doğru değer");
   await page.getByRole("button", { name: "Düzelt ve devam et" }).click();
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(800);
   const before = await place();
-  await key("Sil");
-  await key("karekök");
+  await key("karekök"); // the wrong side is selected, so this replaces it
   if (info.project.name === "phone") expect(Math.abs((await place()) - before)).toBeLessThan(2);
   await key("2");
+  expect(await value()).toMatch(/=\\sqrt\{?2\}?$/);
   await check(page);
   await expect(page.locator(".praise")).toBeVisible({ timeout: READY });
+  taps += 3; // check, correct, check
   console.log(`${info.project.name}: ${taps} taps for the helix, mistake and correction included`);
-  expect(taps).toBeLessThan(32);
+  expect(taps).toBeLessThan(20);
+});
+
+test("sine takes its letter along, and parts of the line above can be taken over", async ({ page }) => {
+  await openPage(page, "/yaz?soru=analiz3-egri-3");
+  await page.locator("math-field").click();
+  const key = (name: string): Promise<void> => page.locator(".keyboard").getByRole("button", { name, exact: true }).click();
+  const value = (): Promise<string> => page.locator("math-field").evaluate((m) => (m as unknown as { value: string }).value.replace(/\\(?:left|right)|[\s{}]/g, ""));
+  for (const k of ["sinüs", "artı", "kosinüs", "2"]) await key(k);
+  expect(await value()).toBe("\\sin(t)+\\cos(2t)");
+  while (await value()) await key("Geri al");
+  await paste(page, "r'(t) = (-sin t, cos t, 1)");
+  await key("Yeni satır");
+  await expect(page.locator(".is-open .number")).toHaveText("2");
+  await key("T(t)");
+  await key("Üst satırdan al");
+  await page.locator(".pieces button").nth(1).click();
+  expect(await value()).toContain("T(t)=(-\\sint,\\;\\cost,\\;1)");
+  await page.goto("/yaz?soru=analiz3-soz-1");
+  await page.locator("math-field").waitFor();
+  await key("Sorudan al");
+  await expect(page.locator(".pieces button")).toHaveCount(1); // the constraint would give the set-up away
 });

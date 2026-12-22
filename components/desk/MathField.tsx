@@ -8,7 +8,7 @@ import { editLatex } from "../../lib/math/latex.ts";
 import type { Course } from "../../lib/math/ast.ts";
 import { parseLine } from "../../lib/math/parse.ts";
 
-export type FieldHandle = { insert: (tex: string) => void; command: (name: string) => void; focus: () => void };
+export type FieldHandle = { insert: (tex: string, fill?: string) => void; /** selects a side of the line so that the next key replaces it */ select: (tex: string) => void; command: (name: string) => void; focus: () => void };
 type Props = {
   value: string; course?: Course; label: string; lang: Lang; describedBy?: string; ownKeys: boolean; placeholder: string; autoFocus: boolean;
   onChange: (v: string) => void; onEnter: () => void; onMove: (d: -1 | 1) => void; onEmptyDelete: () => void; onPasteLines: (lines: string[]) => void; onCheck: () => void;
@@ -24,6 +24,10 @@ export function loadEditor(): Promise<typeof import("mathlive")> {
   });
   return loading;
 }
+
+/** the letter is only waiting while it is still selected; after a tap somewhere else it is an ordinary letter */
+const waiting = (mf: MathfieldElement, letter: string | null): string | null => (letter && !mf.selectionIsCollapsed && mf.getValue(mf.selection, "latex") === letter ? letter : null);
+const end = (mf: MathfieldElement): number => Math.max(...mf.selection.ranges.flat());
 
 /** What a line opens with: typed syntax is turned into maths, LaTeX stays as it is. */
 export function toEditor(text: string, lang: Lang, course?: Course): string {
@@ -42,6 +46,10 @@ export function MathField(p: Props) {
   const field = useRef<MathfieldElement | null>(null);
   const text = useRef<HTMLInputElement>(null);
   const now = useRef(p);
+  /** the letter that was put into sin( ) by itself and is still selected */
+  const filled = useRef<string | null>(null);
+  /** a wrong side is selected: the next key takes its place instead of going around it */
+  const swap = useRef(false);
   now.current = p;
   const [state, setState] = useState<"loading" | "visual" | "text">("loading");
 
@@ -105,15 +113,48 @@ export function MathField(p: Props) {
   }, [state]);
 
   useImperativeHandle(p.ref, () => ({
-    insert(tex) {
+    insert(tex, fill) {
       const mf = field.current;
-      if (mf) { mf.focus(); mf.insert(tex, { selectionMode: "placeholder", focus: true }); now.current.onChange(mf.getValue("latex")); }
-      else now.current.onChange(now.current.value + tex.replace(/#[@?0]/g, ""));
+      if (!mf) { now.current.onChange(now.current.value + tex.replace(/#[@?0]/g, "")); return; }
+      mf.focus();
+      const letter = waiting(mf, filled.current);
+      filled.current = null;
+      if (letter && /^(?:[+=,-]|\\(?:cdot|times|pm|equiv|cong)(?![a-z]))/.test(tex)) { mf.position = end(mf); mf.executeCommand("moveAfterParent"); } // sin t and then +
+      else if (letter && /^\d$/.test(tex)) tex += letter; // sin 2t
+      if (swap.current && !mf.selectionIsCollapsed) tex = tex.replace(/#[@0]/g, "#?");
+      swap.current = false;
+      const empty = mf.selectionIsCollapsed || /^\\placeholder/.test(mf.getValue(mf.selection, "latex"));
+      mf.insert(fill && empty ? tex.replace("#0", "#?") : tex, { selectionMode: "placeholder", focus: true });
+      if (fill && empty) { mf.insert(fill, { selectionMode: "item" }); filled.current = fill; }
+      now.current.onChange(mf.getValue("latex"));
+    },
+    select(tex) {
+      const mf = field.current;
+      if (!mf) return;
+      const same = (s: string): string => s.replace(/\\(?:left|right|mleft|mright)|[\s{}]|\\[,;]/g, "");
+      for (let i = mf.lastOffset - 1; i >= 0; i--) {
+        if (same(mf.getValue(i, mf.lastOffset, "latex")) === same(tex)) { mf.selection = { ranges: [[i, mf.lastOffset]] }; swap.current = true; return; }
+      }
     },
     command(name) {
       const mf = field.current;
       if (!mf) { if (name === "deleteBackward") now.current.onChange(now.current.value.slice(0, -1)); return; }
       mf.focus();
+      const letter = waiting(mf, filled.current);
+      filled.current = null;
+      swap.current = false;
+      if (name === "jump") {
+        // to the next empty box when this place is finished, otherwise one step
+        mf.position = end(mf);
+        const rest = (): string => mf.getValue(mf.position, mf.lastOffset, "latex");
+        const box = (): boolean => mf.getValue("latex").includes("\\placeholder") && rest().includes("\\placeholder");
+        if (letter && box()) { mf.executeCommand("moveToNextPlaceholder"); return; }
+        if (letter) { mf.executeCommand("moveAfterParent"); return; }
+        if (box() && /^\s*[,=]/.test(rest())) { mf.executeCommand("moveToNextPlaceholder"); return; }
+        mf.executeCommand("moveToNextChar");
+        if (box() && /^\s*=/.test(rest())) mf.executeCommand("moveToNextPlaceholder");
+        return;
+      }
       const before = mf.getValue("latex");
       mf.executeCommand(name as "deleteBackward");
       if (name === "deleteBackward") {
