@@ -1,0 +1,132 @@
+[
+ {
+  "id": "ga-028",
+  "topic": "D8 convention",
+  "lines": [
+   "D_8",
+   "|D_8| = 8"
+  ],
+  "wrong_at": null
+ },
+ {
+  "id": "sa-006",
+  "topic": "radius without a>0",
+  "lines": [
+   "r(t) = (a cos t, a sin t, 0)",
+   "r'(t) = (-a sin t, a cos t, 0)",
+   "|r'(t)| = √(a² sin²t + a² cos²t) = a",
+   "κ = 1/a"
+  ],
+  "wrong_at": null
+ },
+ {
+  "id": "sa-007",
+  "topic": "radius without a>0",
+  "lines": [
+   "r(t) = (a cos t, a sin t, bt)",
+   "|r'(t)| = √(a²+b²)",
+   "κ = a/(a²+b²)"
+  ],
+  "wrong_at": null
+ },
+ {
+  "id": "sa-014",
+  "topic": "tangent named r",
+  "lines": [
+   "r(t) = (t, t², t³), t = 1, teğet doğru?",
+   "r'(1) = (1,2,3)",
+   "r(s) = (1,1,1) + s(1,2,3)"
+  ],
+  "wrong_at": null
+ },
+ {
+  "id": "sa-015",
+  "topic": "tangent named T",
+  "lines": [
+   "r(t) = (t, t², t³), t = 1, teğet doğru?",
+   "r'(1) = (1,2,3)",
+   "T(s) = (1,1,1) + s(1,2,3)"
+  ],
+  "wrong_at": null
+ },
+ {
+  "id": "sa-022",
+  "topic": "renamed multiplier",
+  "lines": [
+   "f(x,y) = xy, x² + y² = 8",
+   "y = λx, x = λy",
+   "λ² = 1",
+   "x² = y²"
+  ],
+  "wrong_at": null
+ },
+ {
+  "id": "sa-029",
+  "topic": "partial integral",
+  "lines": [
+   "r(t) = (cos³t, sin³t), 0 ≤ t ≤ 2π, yay uzunluğu?",
+   "|r'(t)| = 3|sin t cos t|",
+   "∫_0^{π/2} 3 sin t cos t dt",
+   "= 3/2",
+   "L = 4·3/2 = 6"
+  ],
+  "wrong_at": null
+ },
+ {
+  "id": "sa-031",
+  "topic": "arc length function",
+  "lines": [
+   "r(t) = (3cos t, 3sin t, 4t)",
+   "s(t) = ∫_0^t 5 du = 5t",
+   "t = s/5",
+   "r(s) = (3cos(s/5), 3sin(s/5), 4s/5)"
+  ],
+  "wrong_at": null
+ },
+ {
+  "id": "sa-033",
+  "topic": "at point chain",
+  "lines": [
+   "f(x,y) = x²y",
+   "f_x = 2xy = 4",
+   "f_x(1,2) = 2·1·2 = 4"
+  ],
+  "wrong_at": null
+ },
+ {
+  "id": "no-021",
+  "topic": "lagrange three var",
+  "lines": [
+   "f(x,y,z) = xyz, x + y + z = 6",
+   "yz = λ, xz = λ, xy = λ",
+   "yz = xz",
+   "xy = xz",
+   "x = y = z",
+   "3x = 6",
+   "x = y = z = 2",
+   "f(2,2,2) = 8"
+  ],
+  "wrong_at": null
+ },
+ {
+  "id": "mi-007",
+  "topic": "extra solutions then check",
+  "lines": [
+   "Z_12, 4x = 8",
+   "x = 2, 3, 5, 8, 11",
+   "4·2 = 8"
+  ],
+  "wrong_at": null
+ },
+ {
+  "id": "mi-008",
+  "topic": "extra solutions then check",
+  "lines": [
+   "√(2x+3) = x",
+   "2x+3 = x²",
+   "x = 3, x = -1",
+   "√9 = 3"
+  ],
+  "wrong_at": null
+ }
+]

@@ -2,7 +2,7 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 
-const files = ["own-cases.txt", "own-cases-2.txt", "hard-truths.txt", "blind-a.json", "blind-b.json", "review-right.txt", "review-wrong.txt", "blind-c.json", "blind-an3.json", "blind-an3b.json", "blind-an3c.json", "blind-alg.json", "blind-algb.json", "blind-algc.json", "blind-algd.json"].map((f) => "tests/data/" + f).filter((f) => { try { readFileSync(f); return true; } catch { return false; } });
+const files = ["own-cases.txt", "own-cases-2.txt", "hard-truths.txt", "blind-a.json", "blind-b.json", "review-right.txt", "review-wrong.txt", "blind-c.json", "blind-an3.json", "blind-an3b.json", "blind-an3c.json", "blind-alg.json", "blind-algb.json", "blind-algc.json", "blind-algd.json", "review2-right.json", "review2-wrong.json", "review2-attack.json", "review2-disputed.json"].map((f) => "tests/data/" + f).filter((f) => { try { readFileSync(f); return true; } catch { return false; } });
 const r = spawnSync(process.execPath, ["tools/cases.ts", "--show", "--json", ".cache/gate.json", ...files], { stdio: "inherit" });
 if (r.status) process.exit(r.status);
 const sets = JSON.parse(readFileSync(".cache/gate.json", "utf8"));

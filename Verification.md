@@ -29,6 +29,8 @@ Write the result of each gate here, with numbers and dates. A failed gate is a v
 
 **Gate 1: passed, for the topics below.** On the shipped engine (`npm run gate`, `docs/gate1.json`): 4498 right steps, 0 called wrong, 76 not sure; 791 mistakes, 785 found, 6 not sure, 0 called right. That number contains sets that were used for fixing. What counts is the first run on new cases by an author who saw only the rules (`docs/blind-runs.json`):
 
+**Second review, 23 December.** `tests/data/review2-*.json` (305 right solutions, 101 with one mistake, 108 hostile inputs, 12 with disputed conventions) first showed 80 right steps called wrong and 10 mistakes called right. The causes were fixed; many of the fixes answer "not sure" where the line can be read in two ways. These cases are known now, so they no longer count as blind. A new blind set is still to be written.
+
 | Topic | First runs, right steps called wrong | Deciding set |
 |---|---|---|
 | Inequalities, series, improper integrals | 0 | set C |

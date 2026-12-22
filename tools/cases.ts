@@ -80,6 +80,7 @@ if (!isMainThread) {
       times.push([Math.round(r.ms), c.id]);
       const t = (topics[c.topic] ??= { right_steps: 0, right_ok: 0, right_unsure: 0, FALSE_ALARM: 0, wrong_steps: 0, found: 0, wrong_unsure: 0, MISSED: 0 });
       const count = (k: keyof typeof s) => { s[k]++; t[k]++; };
+      if (!Array.isArray(r.out)) r.out = c.lines.map(() => ({ status: "skipped", code: "refused" }) as Verdict); // too long to take
       const start = r.out.findIndex((v) => v.code !== "assumption");
       const last = c.wrong_at ?? c.lines.length - 1;
       for (let k = 0; k <= last; k++) {

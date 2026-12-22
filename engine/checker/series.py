@@ -90,6 +90,8 @@ def _exact(n, lo):
     s = sp.Sum(body, (x, lo, sp.oo))
     c = s.is_convergent()
     if c == False:  # noqa: E712  (a SymPy boolean)
+        if body.has(sp.sin, sp.cos):
+            return None  # SymPy calls sin(n)/n divergent; it converges
         return "diverges", None
     if c != True:  # noqa: E712
         return None

@@ -1,0 +1,1447 @@
+[
+ {
+  "id": "x-001",
+  "topic": "html",
+  "lines": [
+   "<script>alert(1)</script>",
+   "<img src=x onerror=alert(1)>",
+   "x = 1"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-002",
+  "topic": "html",
+  "lines": [
+   "x^2 = 4",
+   "\\href{javascript:alert(1)}{x} = 2"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-003",
+  "topic": "html",
+  "lines": [
+   "x^2 = 4",
+   "\\htmlClass{evil}{x} = 2",
+   "\\url{http://a.b}",
+   "\\includegraphics{x}"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-004",
+  "topic": "html",
+  "lines": [
+   "\\htmlData{a=b}{x} = 1",
+   "\\htmlStyle{color:red}{x} = 1"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-005",
+  "topic": "html",
+  "lines": [
+   "Z_12, H = <img src=x onerror=alert(1)>",
+   "<script>alert(1)</script>"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-006",
+  "topic": "code",
+  "lines": [
+   "__import__('os').system('dir')",
+   "eval('1+1')",
+   "x = 1"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-007",
+  "topic": "code",
+  "lines": [
+   "x = 1; import os",
+   "exec(\"print(1)\")"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-008",
+  "topic": "code",
+  "lines": [
+   "lambda x: x**10**10",
+   "f = open('/etc/passwd')"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-009",
+  "topic": "proto",
+  "lines": [
+   "__proto__ = 1",
+   "constructor = 2",
+   "toString = 3"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-010",
+  "topic": "proto",
+  "lines": [
+   "x.__proto__.y = 1",
+   "hasOwnProperty(x) = 2"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-011",
+  "topic": "proto",
+  "lines": [
+   "f(x) = __proto__",
+   "constructor(x) = 1"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-012",
+  "topic": "proto",
+  "lines": [
+   "Z_12",
+   "__proto__ \u2208 Z_12",
+   "constructor(3) = 4",
+   "ord(constructor) = 1"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-013",
+  "topic": "proto",
+  "lines": [
+   "\\constructor{x}",
+   "\\__proto__",
+   "\\toString"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-014",
+  "topic": "proto",
+  "lines": [
+   "Z_12",
+   "\\constructor",
+   "\\toString{3} = 3",
+   "\\hasOwnProperty"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-015",
+  "topic": "proto",
+  "lines": [
+   "\\begin{constructor}1\\end{constructor}"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-016",
+  "topic": "power",
+  "lines": [
+   "9^9^9^9 = x"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-017",
+  "topic": "power",
+  "lines": [
+   "x = 10^(10^10)",
+   "x = 2^(2^(2^(2^(2^2))))"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-018",
+  "topic": "power",
+  "lines": [
+   "(x+1)^1000000 = 0",
+   "x = -1"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-019",
+  "topic": "power",
+  "lines": [
+   "(x+y+z+1)^99 = 0"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-020",
+  "topic": "power",
+  "lines": [
+   "int (x+1)^500 dx",
+   "= (x+1)^501/501 + C"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-021",
+  "topic": "power",
+  "lines": [
+   "e^(e^(e^(e^(e^x)))) = 1"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-022",
+  "topic": "power",
+  "lines": [
+   "U(4999)",
+   "2^(10^18) = 1",
+   "3^99999999999999999999 = 1"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-023",
+  "topic": "power",
+  "lines": [
+   "Z_12",
+   "2^(2^(2^(2^2))) = 4",
+   "(2^4000)^4000 = 4"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-024",
+  "topic": "power",
+  "lines": [
+   "Z_12",
+   "((2^4000)^4000)^4000 = 4"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-025",
+  "topic": "nested",
+  "lines": [
+   "((((((((((((((((((((((((((((((x)))))))))))))))))))))))))))))) = 1"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-026",
+  "topic": "nested",
+  "lines": [
+   "((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((x)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) = 1"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-027",
+  "topic": "nested",
+  "lines": [
+   "sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(x)))))))))))))))))))))))))))))) = 1",
+   "x = 1"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-028",
+  "topic": "nested",
+  "lines": [
+   "Z_12",
+   "((((((((((((((((((((((((((((((3)))))))))))))))))))))))))))))) = 3"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-029",
+  "topic": "nested",
+  "lines": [
+   "Z_12",
+   "<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<3>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-030",
+  "topic": "nested",
+  "lines": [
+   "{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-031",
+  "topic": "nested",
+  "lines": [
+   "\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{1}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}}{2}"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-032",
+  "topic": "nested",
+  "lines": [
+   "\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{x}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-033",
+  "topic": "long",
+  "lines": [
+   "x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x = 1"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-034",
+  "topic": "long",
+  "lines": [
+   "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-035",
+  "topic": "long",
+  "lines": [
+   "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111 = x"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-036",
+  "topic": "long",
+  "lines": [
+   "x = 9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-037",
+  "topic": "long",
+  "lines": [
+   "----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------x = 1"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-038",
+  "topic": "long",
+  "lines": [
+   "x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^x^2"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-039",
+  "topic": "long",
+  "lines": [
+   "Z_12",
+   "3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3+3 = 0"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-040",
+  "topic": "long",
+  "lines": [
+   "sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin sin x"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-041",
+  "topic": "long",
+  "lines": [
+   "||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||x||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-042",
+  "topic": "unbal",
+  "lines": [
+   "((x+1)",
+   "x+1))",
+   "[1,2;3",
+   "{1,2",
+   "\u27e83"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-043",
+  "topic": "unbal",
+  "lines": [
+   "Z_12",
+   ")",
+   "<3",
+   "ord(",
+   "(1 2",
+   "{0,3",
+   "[G:H",
+   "f("
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-044",
+  "topic": "unbal",
+  "lines": [
+   "\\frac{1}{",
+   "\\left(",
+   "\\right)",
+   "\\begin{pmatrix}1&2\\\\",
+   "}{"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-045",
+  "topic": "emoji",
+  "lines": [
+   "\ud83d\ude00 + 1 = 2",
+   "x = \ud83d\udc4d",
+   "\ud83e\uddee"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-046",
+  "topic": "emoji",
+  "lines": [
+   "Z_12",
+   "ord(\ud83d\ude00) = 3",
+   "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u200d\ud83d\udc66 \u2208 H"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-047",
+  "topic": "rtl",
+  "lines": [
+   "\u202ex^2 = 4\u202c",
+   "\u0633 = 2",
+   "x = \u0663"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-048",
+  "topic": "rtl",
+  "lines": [
+   "\u05e9^2 = 4",
+   "Z_12, \u200fH = <4>"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-049",
+  "topic": "null",
+  "lines": [
+   "x\u0000 = 1",
+   "\u0000\u0000\u0000",
+   "x = 1\u0000"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-050",
+  "topic": "null",
+  "lines": [
+   "Z_12\u0000",
+   "ord(3\u0000) = 4"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-051",
+  "topic": "ctrl",
+  "lines": [
+   "\u0007\u001b[31mx = 1",
+   "x\u2028= 1",
+   "x\ufeff = 1"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-052",
+  "topic": "surrogate",
+  "lines": [
+   "\ud800 = 1",
+   "x = \udfff"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-053",
+  "topic": "fact",
+  "lines": [
+   "100000! = x",
+   "170! = x",
+   "(10^9)! = 1"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-054",
+  "topic": "fact",
+  "lines": [
+   "x = 1000!",
+   "x = 5!!"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-055",
+  "topic": "fact",
+  "lines": [
+   "S_4",
+   "|S_4| = 4! = 24",
+   "999999!=1"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-056",
+  "topic": "bigS",
+  "lines": [
+   "S_9",
+   "|S_9| = 362880",
+   "ord((1 2 3 4 5 6 7 8 9)) = 9",
+   "S_9 de\u011fi\u015fmeli de\u011fil",
+   "A_9 \u22b2 S_9",
+   "alt gruplar: {e}"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-057",
+  "topic": "bigS",
+  "lines": [
+   "S_6",
+   "S_6 de\u011fi\u015fmeli de\u011fil",
+   "A_6 \u22b2 S_6",
+   "S_6 devirli de\u011fil",
+   "S_6/A_6 \u2245 Z_2"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-058",
+  "topic": "bigS",
+  "lines": [
+   "S_6",
+   "S_6 \u2245 Z_720",
+   "xy = yx",
+   "alt gruplar: {e}, S_6",
+   "\u00fcrete\u00e7ler: e"
+  ],
+  "wrong_at": 1,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-059",
+  "topic": "bigS",
+  "lines": [
+   "S_6, H = <(1 2)>",
+   "kosetler: H",
+   "H \u22b2 S_6",
+   "S_6 \u2245 S_5 \u00d7 Z_6",
+   "A_6 \u00d7 Z_2 \u2245 S_6"
+  ],
+  "wrong_at": 1,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-060",
+  "topic": "bigS",
+  "lines": [
+   "S_7",
+   "|S_7| = 5040",
+   "(1 2 3 4 5 6 7)^3 = (1 4 7 3 6 2 5)",
+   "S_7 abelyen de\u011fil",
+   "<(1 2),(1 2 3 4 5 6 7)> = S_7"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-061",
+  "topic": "bigS",
+  "lines": [
+   "A_7",
+   "|A_7| = 2520",
+   "(1 2 3) \u2208 A_7"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-062",
+  "topic": "bigU",
+  "lines": [
+   "U(4999)",
+   "|U(4999)| = 4998",
+   "ord(2) = 357",
+   "U(4999) devirli",
+   "\u03c6(4999) = 4998",
+   "\u00fcrete\u00e7ler: 3"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-063",
+  "topic": "bigZ",
+  "lines": [
+   "Z_5000",
+   "ord(1234) = 2500",
+   "<2> = <4>",
+   "alt gruplar: <0>",
+   "Z_5000 devirli",
+   "\u00fcrete\u00e7ler: 1",
+   "\u03c6(5000) = 2000",
+   "H = <1250>",
+   "Z_5000/H \u2245 Z_1250"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-064",
+  "topic": "bigZ",
+  "lines": [
+   "Z_800, H = <2>",
+   "alt gruplar: <0>",
+   "Z_800/H \u2245 Z_2",
+   "kosetler: H, 1+H",
+   "\u00fcrete\u00e7ler: 1"
+  ],
+  "wrong_at": 4,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-065",
+  "topic": "bigZ",
+  "lines": [
+   "Z_800 \u00d7 Z_800",
+   "ord((1,1)) = 800",
+   "Z_20 \u00d7 Z_20 \u2245 Z_400"
+  ],
+  "wrong_at": 2,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-066",
+  "topic": "bigZ",
+  "lines": [
+   "f: Z_800 -> Z_800, f(x) = 3x",
+   "f homomorfizma",
+   "f(x+y) = f(x)+f(y)",
+   "f izomorfizma"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-067",
+  "topic": "bigZ",
+  "lines": [
+   "Z_999999999999",
+   "ord(3) = 5",
+   "Z_0",
+   "Z_{-5}",
+   "Z_{1/2}"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-068",
+  "topic": "bigD",
+  "lines": [
+   "D_400",
+   "D_400 de\u011fi\u015fmeli de\u011fil",
+   "<r> \u22b2 D_400",
+   "D_400 \u2245 Z_800",
+   "alt gruplar: <r>"
+  ],
+  "wrong_at": 3,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-069",
+  "topic": "bigD",
+  "lines": [
+   "D_30",
+   "alt gruplar: <r>",
+   "D_30 \u2245 D_15 \u00d7 Z_2",
+   "D_30 \u2245 Z_60"
+  ],
+  "wrong_at": 1,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-070",
+  "topic": "iso",
+  "lines": [
+   "Z_2\u00d7Z_2\u00d7Z_2\u00d7Z_2\u00d7Z_2",
+   "Z_2\u00d7Z_2\u00d7Z_2\u00d7Z_2\u00d7Z_2 \u2245 Z_32",
+   "alt gruplar: <(1,0,0,0,0)>"
+  ],
+  "wrong_at": 1,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-071",
+  "topic": "iso",
+  "lines": [
+   "D_4\u00d7Z_2\u00d7Z_2",
+   "D_4\u00d7Z_2\u00d7Z_2 \u2245 Q_8\u00d7Z_2\u00d7Z_2",
+   "D_4\u00d7Z_2\u00d7Z_2 \u2245 D_4\u00d7Z_4"
+  ],
+  "wrong_at": 1,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-072",
+  "topic": "iso",
+  "lines": [
+   "D_4\u00d7Z_2\u00d7Z_2",
+   "alt gruplar: {e}"
+  ],
+  "wrong_at": 1,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-073",
+  "topic": "slow-int",
+  "lines": [
+   "int e^(x^2) sin(x^3) ln(x) dx",
+   "= x + C"
+  ],
+  "wrong_at": 1,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-074",
+  "topic": "slow-int",
+  "lines": [
+   "int_0^inf sin(x^2) dx",
+   "= sqrt(pi/8)"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-075",
+  "topic": "slow-int",
+  "lines": [
+   "int_0^1 x^x dx",
+   "= 0.7834305107"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-076",
+  "topic": "slow-int",
+  "lines": [
+   "int_0^inf sin(x)/x dx",
+   "= pi/2"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-077",
+  "topic": "slow-int",
+  "lines": [
+   "int_0^100 sin(1000x^2) dx",
+   "= 0.02"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-078",
+  "topic": "slow-int",
+  "lines": [
+   "int_0^inf e^(-x) sin(100x) cos(200x) ln(x) dx",
+   "= 0"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-079",
+  "topic": "slow-lim",
+  "lines": [
+   "lim_(x->0) (sin(tan x) - tan(sin x))/x^7",
+   "= -1/30"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-080",
+  "topic": "slow-lim",
+  "lines": [
+   "lim_(x->inf) x^(1/x)^x",
+   "= 1"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-081",
+  "topic": "slow-sum",
+  "lines": [
+   "sum_(n=1)^inf sin(n)/n",
+   "= (pi-1)/2"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-082",
+  "topic": "slow-sum",
+  "lines": [
+   "sum_(n=1)^(10^9) 1/n",
+   "= 21.3"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-083",
+  "topic": "slow-sum",
+  "lines": [
+   "sum_(n=1)^inf 1/(n^2 sin(n)^2)",
+   "yak\u0131nsak"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-084",
+  "topic": "slow-space",
+  "lines": [
+   "r(t) = (e^(t^2) sin(t^3), ln(1+t^4) cos(e^t), t^t), t > 0",
+   "\u03c4 = 1",
+   "\u03ba = 2",
+   "B = (1,0,0)"
+  ],
+  "wrong_at": 1,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-085",
+  "topic": "slow-space",
+  "lines": [
+   "r(t) = (sin(sin(sin t)), cos(cos t), e^(sin t))",
+   "|r''' \u00d7 r''| = 1",
+   "\u03c4 = 0",
+   "T' = N",
+   "B' = -\u03c4 N"
+  ],
+  "wrong_at": 1,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-086",
+  "topic": "slow-space",
+  "lines": [
+   "f(x,y) = x^7 y^5 + x^3 y^9 - x y, x^6 + y^6 = 1",
+   "x = 1, y = 0",
+   "max = 4",
+   "\u03bb = 1"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-087",
+  "topic": "slow-space",
+  "lines": [
+   "f(x,y,z) = x^3 y^2 z + x y z^4, x^4 + y^4 + z^4 = 3",
+   "x = 1, y = 1, z = 1",
+   "max = 2"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-088",
+  "topic": "slow-space",
+  "lines": [
+   "lim_((x,y)->(0,0)) sin(1/x) y + cos(1/y) x",
+   "= 0"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-089",
+  "topic": "slow-space",
+  "lines": [
+   "r(t) = (cos(t^3), sin(t^5), t^7), 0 \u2264 t \u2264 100, yay uzunlu\u011fu?",
+   "L = 5",
+   "L = int_0^100 sqrt(1+t^14) dt"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-090",
+  "topic": "slow-eq",
+  "lines": [
+   "sin(x^2) + cos(e^x) = tan(x)",
+   "x = 1"
+  ],
+  "wrong_at": 1,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-091",
+  "topic": "slow-eq",
+  "lines": [
+   "x^50 - x^49 + x^17 - 3 = 0",
+   "x = 1"
+  ],
+  "wrong_at": 1,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-092",
+  "topic": "slow-eq",
+  "lines": [
+   "a^2+b^2+c^2+d^2 = 1; a b c d = 2; a+b = c^d",
+   "a = 1, b = 2, c = 3, d = 4"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-093",
+  "topic": "matrix",
+  "lines": [
+   "[x+1,x+1,x+1,x+1,x+1,x+1,x+1,x+1;x+1,x+1,x+1,x+1,x+1,x+1,x+1,x+1;x+1,x+1,x+1,x+1,x+1,x+1,x+1,x+1;x+1,x+1,x+1,x+1,x+1,x+1,x+1,x+1;x+1,x+1,x+1,x+1,x+1,x+1,x+1,x+1;x+1,x+1,x+1,x+1,x+1,x+1,x+1,x+1;x+1,x+1,x+1,x+1,x+1,x+1,x+1,x+1;x+1,x+1,x+1,x+1,x+1,x+1,x+1,x+1]"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-094",
+  "topic": "matrix",
+  "lines": [
+   "det([x+0, x+0, x+0, x+0, x+0, x+0; x+0, x+1, x+2, x+3, x+4, x+5; x+0, x+2, x+4, x+6, x+8, x+10; x+0, x+3, x+6, x+9, x+12, x+15; x+0, x+4, x+8, x+12, x+16, x+20; x+0, x+5, x+10, x+15, x+20, x+25])",
+   "= 0"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-095",
+  "topic": "matrix",
+  "lines": [
+   "A = [1,2;3,4]",
+   "A^1000000 = 1",
+   "A^(-1000) = 2"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-096",
+  "topic": "matrix",
+  "lines": [
+   "\\begin{pmatrix}1&2\\\\3\\end{pmatrix}",
+   "[;;;]",
+   "[|||]"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-097",
+  "topic": "zero",
+  "lines": [
+   "1/0 = x",
+   "0/0",
+   "ln 0 = x",
+   "0^0 = 1"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-098",
+  "topic": "zero",
+  "lines": [
+   "Z_12",
+   "1/0 = 3",
+   "ebob(0,0) = 0",
+   "\u03c6(0) = 0",
+   "ekok() = 1",
+   "ord() = 1"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-099",
+  "topic": "words",
+  "lines": [
+   "merhaba d\u00fcnya",
+   "bu bir test",
+   "asdf qwer"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-100",
+  "topic": "empty",
+  "lines": [
+   "",
+   "   ",
+   "\t"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-101",
+  "topic": "only",
+  "lines": [
+   "=",
+   "==",
+   "= =",
+   "+",
+   "\\",
+   "_",
+   "^",
+   "'"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-102",
+  "topic": "many",
+  "lines": [
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4",
+   "x^2 = 4"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-103",
+  "topic": "many",
+  "lines": [
+   "Z_12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12",
+   "ord(5) = 12"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-104",
+  "topic": "latexmacro",
+  "lines": [
+   "\\def\\a{\\a\\a}\\a",
+   "\\newcommand{\\x}{y}\\x = 1",
+   "\\input{/etc/passwd}"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-105",
+  "topic": "regex",
+  "lines": [
+   "((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "\u00fcrete\u00e7ler                                                                                                                                                                                                                                                                                                                                                                                            x"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-106",
+  "topic": "regex",
+  "lines": [
+   "Z_12",
+   "\u00fcrete\u00e7ler a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a !",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa devirli !",
+   "mertebesi                                                                                                                                                                                                                                                                                                                                                               3"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-107",
+  "topic": "regex",
+  "lines": [
+   "Z_12",
+   " de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de de devirli",
+   "{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}",
+   "\\frac{{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}}{b}"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ },
+ {
+  "id": "x-108",
+  "topic": "regex",
+  "lines": [
+   "x = 1",
+   "\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{",
+   "\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{\\operatorname{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}"
+  ],
+  "wrong_at": null,
+  "expect": "answers or refuses, never crashes; wrong_at only set where the engine decides"
+ }
+]

@@ -1,0 +1,967 @@
+[
+ {
+  "id": "w1-001",
+  "topic": "curves",
+  "lines": [
+   "r(t) = (2cos t, 2sin t, t)",
+   "r'(t) = (-2sin t, 2cos t, 1)",
+   "|r'(t)| = √(4+1) = 5"
+  ],
+  "wrong_at": 2
+ },
+ {
+  "id": "w1-002",
+  "topic": "curves",
+  "lines": [
+   "r(t) = (t, t², t³)",
+   "r'(t) = (1,2t,3t²), r''(t) = (0,2,6t)",
+   "r' × r'' = (6t², 6t, 2)"
+  ],
+  "wrong_at": 2
+ },
+ {
+  "id": "w1-003",
+  "topic": "curves",
+  "lines": [
+   "r(t) = (cos t, sin t, t)",
+   "r'(t) = (-sin t, cos t, 1)",
+   "T(t) = (-sin t, cos t, 1)"
+  ],
+  "wrong_at": 2
+ },
+ {
+  "id": "w1-004",
+  "topic": "curves",
+  "lines": [
+   "r(t) = (3cos t, 3sin t, 4t)",
+   "|r'(t)| = 5",
+   "κ = 3/5"
+  ],
+  "wrong_at": 2
+ },
+ {
+  "id": "w1-005",
+  "topic": "curves",
+  "lines": [
+   "r(t) = (t, t², 2t³/3)",
+   "|r'| = 1 + 2t²",
+   "κ = 2/(1+2t²)²",
+   "τ = -2/(1+2t²)²"
+  ],
+  "wrong_at": 3
+ },
+ {
+  "id": "w1-006",
+  "topic": "arc length",
+  "lines": [
+   "r(t) = (cos³t, sin³t), 0 ≤ t ≤ π/2, yay uzunluğu?",
+   "r'(t) = (-3cos²t sin t, 3sin²t cos t)",
+   "|r'(t)| = 3 sin t cos t",
+   "L = ∫_0^(π/2) 3 sin t cos t dt",
+   "L = 3"
+  ],
+  "wrong_at": 4
+ },
+ {
+  "id": "w1-007",
+  "topic": "arc length",
+  "lines": [
+   "r(t) = (2t, t^2, ln t), 1 ≤ t ≤ e, yay uzunluğu?",
+   "r'(t) = (2, 2t, 1/t)",
+   "|r'(t)| = 2 + 2t + 1/t"
+  ],
+  "wrong_at": 2
+ },
+ {
+  "id": "w1-008",
+  "topic": "tangent line",
+  "lines": [
+   "r(t) = (t^2, 1/t, ln t), t = 1, teğet doğru?",
+   "r(1) = (1,1,0)",
+   "r'(t) = (2t, -1/t², 1/t)",
+   "r'(1) = (2,-1,1)",
+   "x = 1 + 2s, y = 1 + s, z = s"
+  ],
+  "wrong_at": 4
+ },
+ {
+  "id": "w1-009",
+  "topic": "tangent plane",
+  "lines": [
+   "z = xy, P(2,3,6), teğet düzlem?",
+   "f_x = y, f_y = x",
+   "z - 6 = 2(x-2) + 3(y-3)"
+  ],
+  "wrong_at": 2
+ },
+ {
+  "id": "w1-010",
+  "topic": "tangent plane",
+  "lines": [
+   "x² + y² + z² = 9, P(1,2,2), teğet düzlem?",
+   "∇F = (2x,2y,2z)",
+   "x + 2y + 2z = 5"
+  ],
+  "wrong_at": 2
+ },
+ {
+  "id": "w1-011",
+  "topic": "partial derivatives",
+  "lines": [
+   "f(x,y) = x² sin(xy)",
+   "f_x = 2x sin(xy) + x² cos(xy)"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "w1-012",
+  "topic": "partial derivatives",
+  "lines": [
+   "f(x,y) = x/y",
+   "f_x = 1/y",
+   "f_y = x/y²"
+  ],
+  "wrong_at": 2
+ },
+ {
+  "id": "w1-013",
+  "topic": "partial derivatives",
+  "lines": [
+   "f(x,y) = e^{x²y}",
+   "f_x = 2xy e^{x²y}",
+   "f_xy = 2x e^{x²y} + 2x³y e^{x²y}",
+   "f_yy = x² e^{x²y}"
+  ],
+  "wrong_at": 3
+ },
+ {
+  "id": "w1-014",
+  "topic": "gradient",
+  "lines": [
+   "f(x,y) = x² - 3xy",
+   "∇f = (2x - 3y, -3x)",
+   "∇f(1,1) = (-1, 3)"
+  ],
+  "wrong_at": 2
+ },
+ {
+  "id": "w1-015",
+  "topic": "directional derivative",
+  "lines": [
+   "f(x,y) = x² + y², u = (3,4)",
+   "∇f(1,1) = (2,2)",
+   "D_u f(1,1) = 14"
+  ],
+  "wrong_at": 2
+ },
+ {
+  "id": "w1-016",
+  "topic": "limits",
+  "lines": [
+   "lim_((x,y)->(0,0)) xy/(x²+y²)",
+   "= 0"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "w1-017",
+  "topic": "limits",
+  "lines": [
+   "lim_((x,y)->(0,0)) (x²y²)/(x²+y²)",
+   "yok"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "w1-018",
+  "topic": "lagrange",
+  "lines": [
+   "f(x,y) = x²y, x² + y² = 3",
+   "2xy = 2λx",
+   "x² = 2λy",
+   "y = λ"
+  ],
+  "wrong_at": 3
+ },
+ {
+  "id": "w1-019",
+  "topic": "lagrange",
+  "lines": [
+   "f(x,y) = xy, x² + y² = 8",
+   "y = 2λx, x = 2λy",
+   "x² = y²",
+   "x = y"
+  ],
+  "wrong_at": 3
+ },
+ {
+  "id": "w1-020",
+  "topic": "lagrange",
+  "lines": [
+   "f(x,y) = x + y, x² + y² = 2, en büyük ve en küçük değer?",
+   "x = y",
+   "x = ±1",
+   "max = 2, min = 0"
+  ],
+  "wrong_at": 3
+ },
+ {
+  "id": "w1-021",
+  "topic": "critical points",
+  "lines": [
+   "f(x,y) = x³ - 3x + y²",
+   "f_x = 3x² - 3 = 0",
+   "x² = 1",
+   "x = 1"
+  ],
+  "wrong_at": 3
+ },
+ {
+  "id": "w1-022",
+  "topic": "critical points",
+  "lines": [
+   "f(x,y) = x³ - 3x + y²",
+   "x = ±1, y = 0",
+   "f_xx = 6x, f_yy = 2, f_xy = 0",
+   "(-1,0) yerel maksimum"
+  ],
+  "wrong_at": 3
+ },
+ {
+  "id": "w1-023",
+  "topic": "critical points",
+  "lines": [
+   "f(x,y) = x^4 + y^4 - 4xy",
+   "4x³ = 4y, 4y³ = 4x",
+   "kritik noktalar: (0,0), (1,1)"
+  ],
+  "wrong_at": 2
+ },
+ {
+  "id": "w1-024",
+  "topic": "curves",
+  "lines": [
+   "r(t) = (sin t, cos t, t)",
+   "T = (cos t, -sin t, 1)/√2",
+   "N = (-sin t, -cos t, 0)",
+   "B = (cos t, sin t, -1)/√2"
+  ],
+  "wrong_at": 3
+ },
+ {
+  "id": "w1-025",
+  "topic": "vectors",
+  "lines": [
+   "u = (1,0,2), v = (2,1,-1)",
+   "u · v = 0",
+   "u × v = (-2, -5, 1)"
+  ],
+  "wrong_at": 2
+ },
+ {
+  "id": "w1-026",
+  "topic": "normal plane",
+  "lines": [
+   "r(t) = (t, t², t³), t = 1, normal düzlem?",
+   "r'(1) = (1,2,3)",
+   "x + 2y + 3z = 0"
+  ],
+  "wrong_at": 2
+ },
+ {
+  "id": "w1-027",
+  "topic": "osculating plane",
+  "lines": [
+   "r(t) = (t, t², t³), t = 1, oskülatör düzlem?",
+   "r'(1) × r''(1) = (6,-6,2)",
+   "3x - 3y + z = 0"
+  ],
+  "wrong_at": 2
+ },
+ {
+  "id": "w2-001",
+  "topic": "orders",
+  "lines": [
+   "Z_18",
+   "ord(12) = 6"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "w2-002",
+  "topic": "orders",
+  "lines": [
+   "Z_20",
+   "ord(8) = 20/ebob(20,8) = 5",
+   "<8> = {0,8,16,4}"
+  ],
+  "wrong_at": 2
+ },
+ {
+  "id": "w2-003",
+  "topic": "generators",
+  "lines": [
+   "Z_10",
+   "üreteçler: 1, 3, 5, 7, 9"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "w2-004",
+  "topic": "units",
+  "lines": [
+   "U(12)",
+   "U(12) = {1,5,7,11}",
+   "5² = 25 = 1",
+   "U(12) devirli"
+  ],
+  "wrong_at": 3
+ },
+ {
+  "id": "w2-005",
+  "topic": "units",
+  "lines": [
+   "U(14)",
+   "U(14) = {1,3,5,7,9,11,13}"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "w2-006",
+  "topic": "phi",
+  "lines": [
+   "φ(12) = φ(2)φ(6) = 2"
+  ],
+  "wrong_at": 0
+ },
+ {
+  "id": "w2-007",
+  "topic": "phi",
+  "lines": [
+   "φ(9) = 9 - 3 = 6",
+   "φ(27) = 26"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "w2-008",
+  "topic": "subgroups",
+  "lines": [
+   "Z_12",
+   "alt gruplar: <0>, <1>, <2>, <3>, <4>"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "w2-009",
+  "topic": "cosets",
+  "lines": [
+   "Z_12, H = <3>",
+   "H = {0,3,6,9}",
+   "[G:H] = 4"
+  ],
+  "wrong_at": 2
+ },
+ {
+  "id": "w2-010",
+  "topic": "cosets",
+  "lines": [
+   "Z_15, H = <5>",
+   "2+H = {2,7,13}"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "w2-011",
+  "topic": "permutations",
+  "lines": [
+   "S_4",
+   "ord((1 2)(3 4)) = 4"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "w2-012",
+  "topic": "permutations",
+  "lines": [
+   "S_5, σ = (1 2 3 4)(2 5)",
+   "sgn(σ) = -1"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "w2-013",
+  "topic": "permutations",
+  "lines": [
+   "(1 2 3)(1 2), sağdan sola",
+   "= (2 3)"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "w2-014",
+  "topic": "permutations",
+  "lines": [
+   "S_7, σ = (1 2 3)(4 5 6 7)",
+   "ord(σ) = 7"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "w2-015",
+  "topic": "permutations",
+  "lines": [
+   "S_5, σ = (1 3 5 2)",
+   "σ^{-1} = (1 5 3 2)"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "w2-016",
+  "topic": "homomorphisms",
+  "lines": [
+   "f: Z_12 -> Z_6, f(x) = 2x",
+   "ker f = {0,6}"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "w2-017",
+  "topic": "homomorphisms",
+  "lines": [
+   "f: Z_12 -> Z_12, f(x) = x + 1",
+   "f homomorfizma"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "w2-018",
+  "topic": "homomorphisms",
+  "lines": [
+   "f: Z_4 -> Z_8, f(x) = 2x",
+   "f homomorfizma",
+   "f örten"
+  ],
+  "wrong_at": 2
+ },
+ {
+  "id": "w2-019",
+  "topic": "normal",
+  "lines": [
+   "S_3, H = {e, (1 3)}",
+   "[S_3:H] = 3",
+   "H normal"
+  ],
+  "wrong_at": 2
+ },
+ {
+  "id": "w2-020",
+  "topic": "quotient",
+  "lines": [
+   "Z_2 × Z_4, H = <(0,2)>",
+   "|H| = 2",
+   "G/H ≅ Z_4"
+  ],
+  "wrong_at": 2
+ },
+ {
+  "id": "w2-021",
+  "topic": "isomorphic",
+  "lines": [
+   "Z_2 × Z_6",
+   "Z_2 × Z_6 ≅ Z_12"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "w2-022",
+  "topic": "equations",
+  "lines": [
+   "Z_12, 3x = 9",
+   "x = 3"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "w2-023",
+  "topic": "equations",
+  "lines": [
+   "Z_10, 7x = 3",
+   "x = 3·7 = 21 = 1"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "w2-024",
+  "topic": "dihedral",
+  "lines": [
+   "D_4",
+   "rs = sr"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "w2-025",
+  "topic": "dihedral",
+  "lines": [
+   "D_4, H = {e, s}",
+   "H ⊲ G"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "w2-026",
+  "topic": "quaternion",
+  "lines": [
+   "Q_8",
+   "ij = k",
+   "ji = k"
+  ],
+  "wrong_at": 2
+ },
+ {
+  "id": "w2-027",
+  "topic": "cyclic",
+  "lines": [
+   "G = <a>, |G| = 15",
+   "ord(a^6) = 5",
+   "ord(a^10) = 5"
+  ],
+  "wrong_at": 2
+ },
+ {
+  "id": "w2-028",
+  "topic": "lagrange",
+  "lines": [
+   "|G| = 30",
+   "|H| = 4"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "w2-029",
+  "topic": "alternating",
+  "lines": [
+   "A_4",
+   "(1 2) ∈ A_4"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "w2-030",
+  "topic": "product",
+  "lines": [
+   "Z_4 × Z_6",
+   "ord((1,1)) = 24"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "w2-031",
+  "topic": "product",
+  "lines": [
+   "Z_2 × Z_2",
+   "2. mertebeden elemanlar: (0,1), (1,0)"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "w3-001",
+  "topic": "equations",
+  "lines": [
+   "x² = 5x",
+   "x = 5"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "w3-002",
+  "topic": "equations",
+  "lines": [
+   "√(2x+3) = x",
+   "2x + 3 = x²",
+   "x = 3, x = -1"
+  ],
+  "wrong_at": 2
+ },
+ {
+  "id": "w3-003",
+  "topic": "integrals",
+  "lines": [
+   "∫ x sin x dx",
+   "= -x cos x - sin x + C"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "w3-004",
+  "topic": "derivatives",
+  "lines": [
+   "f(x) = sin²(3x)",
+   "f'(x) = 2 sin(3x) cos(3x)"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "w3-005",
+  "topic": "limits",
+  "lines": [
+   "lim_(x->0) (e^x - 1 - x)/x²",
+   "= 1"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "w3-006",
+  "topic": "inequality",
+  "lines": [
+   "-2x < 6",
+   "x < -3"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "w3-007",
+  "topic": "matrices",
+  "lines": [
+   "A = [1, 2; 3, 4], B = [0, 1; 1, 0]",
+   "AB = [3, 4; 1, 2]"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "w3-008",
+  "topic": "eigenvalues",
+  "lines": [
+   "A = [4, 1; 2, 3]",
+   "λ² - 7λ + 10 = 0",
+   "λ = 2, λ = -5"
+  ],
+  "wrong_at": 2
+ },
+ {
+  "id": "w3-009",
+  "topic": "integrals",
+  "lines": [
+   "∫_1^e ln x dx",
+   "= [x ln x - x]_1^e",
+   "= e - 1"
+  ],
+  "wrong_at": 2
+ },
+ {
+  "id": "w3-010",
+  "topic": "series",
+  "lines": [
+   "sum_(n=1)^inf 1/sqrt(n)",
+   "yakınsak"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "w3-011",
+  "topic": "simplify",
+  "lines": [
+   "(a+b)²",
+   "= a² + b²"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "w3-012",
+  "topic": "logs",
+  "lines": [
+   "ln(x) + ln(x-2) = ln 3",
+   "x² - 2x = 3",
+   "x = 3, x = -1"
+  ],
+  "wrong_at": 2
+ },
+ {
+  "id": "mi-001",
+  "topic": "unchecked critical point",
+  "lines": [
+   "f(x,y) = x² + y² - 2x",
+   "x = 2, y = 0"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "mi-002",
+  "topic": "unchecked D",
+  "lines": [
+   "f(x,y) = x³ + y³ - 3xy",
+   "f_xx = 6x, f_yy = 6y, f_xy = -3",
+   "D = 36xy + 9"
+  ],
+  "wrong_at": 2
+ },
+ {
+  "id": "mi-003",
+  "topic": "unchecked D",
+  "lines": [
+   "f(x,y) = x² + 3xy + y²",
+   "D = 13"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "mi-004",
+  "topic": "unchecked v",
+  "lines": [
+   "r(t) = (cos t, sin t, t)",
+   "v = (sin t, cos t, 1)"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "mi-005",
+  "topic": "unchecked v",
+  "lines": [
+   "r(t) = (t, t², t³)",
+   "v = r' = (1, 2t, t²)"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "mi-006",
+  "topic": "limit y^4",
+  "lines": [
+   "lim_((x,y)->(0,0)) xy⁴/(x²+y⁸)",
+   "= 0"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "mi-009",
+  "topic": "left cosets",
+  "lines": [
+   "S_3, H = <(1 2)>",
+   "sol kosetler: H, H(1 3), H(2 3)"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "mi-010",
+  "topic": "groups equal",
+  "lines": [
+   "Z_6",
+   "Z_2 × Z_3 = Z_3 × Z_2"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "mi-011",
+  "topic": "lagrange violated",
+  "lines": [
+   "|G| = 24",
+   "|H| = 5"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "mi-012",
+  "topic": "def not subgroup",
+  "lines": [
+   "Z_12",
+   "H = {0,3,6} alt grup"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "mi-013",
+  "topic": "named wrong",
+  "lines": [
+   "r(t) = (3cos t, 3sin t, 4t)",
+   "|r'(t)| = 5",
+   "ρ = 1/κ = 3/25"
+  ],
+  "wrong_at": 2
+ },
+ {
+  "id": "mi-014",
+  "topic": "wrong a_T",
+  "lines": [
+   "r(t) = (t, t², 0)",
+   "v = √(1+4t²)",
+   "a_T = 4t"
+  ],
+  "wrong_at": 2
+ },
+ {
+  "id": "mi-015",
+  "topic": "wrong acceleration",
+  "lines": [
+   "r(t) = (t², t³, t)",
+   "a(t) = (2, 3t, 0)"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "mi-016",
+  "topic": "wrong kernel via generator",
+  "lines": [
+   "f: Z_12 -> Z_18, f(x) = 3x",
+   "ker f = <3>"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "mi-017",
+  "topic": "well definedness",
+  "lines": [
+   "f: Z_4 -> Z_6, f(x) = x",
+   "f homomorfizma"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "mi-018",
+  "topic": "wrong order chain",
+  "lines": [
+   "Z_12",
+   "ord(8)",
+   "= 12/4",
+   "= 15"
+  ],
+  "wrong_at": 3
+ },
+ {
+  "id": "mi-019",
+  "topic": "wrong sign",
+  "lines": [
+   "S_4, σ = (1 2 3 4)",
+   "σ çift permütasyon"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "mi-020",
+  "topic": "wrong extremum list",
+  "lines": [
+   "f(x,y) = xy, x² + y² = 8, en büyük ve en küçük değer?",
+   "x = ±2, y = ±2",
+   "max = 4, min = 0"
+  ],
+  "wrong_at": 2
+ },
+ {
+  "id": "mi-021",
+  "topic": "lost",
+  "lines": [
+   "f(x,y) = x²y, x² + y² = 3",
+   "2xy = 2λx, x² = 2λy",
+   "λ = y"
+  ],
+  "wrong_at": 2
+ },
+ {
+  "id": "mi-022",
+  "topic": "D at point sign",
+  "lines": [
+   "f(x,y) = x³ + y³ - 3xy",
+   "(0,0) yerel minimum"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "mi-023",
+  "topic": "wrong plane const",
+  "lines": [
+   "z = 4 - x² - y², P(1,1,2), teğet düzlem?",
+   "z_x = -2, z_y = -2",
+   "2x + 2y - z = 6"
+  ],
+  "wrong_at": 2
+ },
+ {
+  "id": "mi-024",
+  "topic": "parts sign",
+  "lines": [
+   "∫ x cos x dx",
+   "= x sin x + cos x"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "mi-025",
+  "topic": "eigen",
+  "lines": [
+   "A = [2, 0; 1, 3]",
+   "λ = 2, λ = -3"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "m4-001",
+  "topic": "iso same profile",
+  "lines": [
+   "Q_8 × Z_2",
+   "Q_8 × Z_2 ≅ Z_4 × Z_4"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "m4-002",
+  "topic": "improper hint",
+  "lines": [
+   "int_1^inf 1/x dx",
+   "= 1"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "m4-003",
+  "topic": "osc hint",
+  "lines": [
+   "r(t) = (t, t², t³), t = 1, oskülatör düzlem?",
+   "x + 2y + 3z = 6"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "m4-004",
+  "topic": "normal line hint",
+  "lines": [
+   "z = x² + y², P(1,1,2), normal doğru?",
+   "x = 1 + s, y = 1 + s, z = 2 + s"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "m4-005",
+  "topic": "series",
+  "lines": [
+   "sum_(n=1)^inf (-1)^n",
+   "= -1/2"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "m4-006",
+  "topic": "series",
+  "lines": [
+   "sum_(n=2)^inf 1/(n ln n)",
+   "yakınsak"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "m4-007",
+  "topic": "lists noncyclic",
+  "lines": [
+   "S_3",
+   "alt gruplar: {e}, <(1 2)>, <(1 2 3)>, S_3"
+  ],
+  "wrong_at": 1
+ },
+ {
+  "id": "m4-008",
+  "topic": "cancelled",
+  "lines": [
+   "Z_12, 4x = 8",
+   "x = 2"
+  ],
+  "wrong_at": 1
+ }
+]

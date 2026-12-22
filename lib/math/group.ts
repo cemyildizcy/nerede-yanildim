@@ -30,7 +30,7 @@ function plain(raw: string): string {
   for (let k = 0; k < 4; k++) s = s.replace(/\\[dt]?frac\s*(\{(?:[^{}]|\{[^{}]*\})*\})\s*(\{(?:[^{}]|\{[^{}]*\})*\})/g, "{$1/$2}").replace(/\\[dt]?frac\s*(\d)\s*(\d)/g, "{$1/$2}");
   s = s.replace(/\\begin\s*\{[pb]matrix\}([\s\S]*?)\\end\s*\{[pb]matrix\}/g, (_, m: string) => `⟦${m.replace(/&/g, " ").replace(/\\\\/g, ";")}⟧`);
   s = s.replace(/\\([{}])/g, (_, c: string) => (c === "{" ? "❴" : "❵"));
-  s = s.replace(/\\([A-Za-z]+)/g, (all, name: string) => (name === "lbrace" ? "❴" : name === "rbrace" ? "❵" : name in LATEX ? ` ${LATEX[name]} ` : ` ${name} `));
+  s = s.replace(/\\([A-Za-z]+)/g, (all, name: string) => (name === "lbrace" ? "❴" : name === "rbrace" ? "❵" : Object.hasOwn(LATEX, name) ? ` ${LATEX[name]} ` : ` ${name} `));
   s = s.replace(/ℤ/g, "Z").replace(/[−–]/g, "-").replace(/[⋅∙*•]/g, "·").replace(/[⊴◁]/g, "⊲").replace(/⊆/g, "⊂").replace(/[〈⟪]/g, "⟨").replace(/[〉⟫]/g, "⟩").replace(/->/g, "→").replace(/=>/g, "⇒").replace(/!=/g, "≠").replace(/<=/g, "≤").replace(/~=/g, "≅").replace(/φ|ϕ|varphi/g, " phi ").replace(/[ₙ]/g, "_n").replace(/\*(?=\s*$)/, "·");
   s = s.replace(/[₀-₉]+/g, (r) => "_" + [...r].map((c) => SUB.indexOf(c)).join("")).replace(/(⁻?)([⁰¹²³⁴-⁹]+)/g, (_, m: string, r: string) => `^{${m ? "-" : ""}${[...r].map((c) => SUP.indexOf(c)).join("")}}`);
   return s.replace(/[αβγστρπθλμψ]/g, (c) => ` ${GREEK_SIGN[c]} `);
@@ -53,7 +53,7 @@ function tokens(src: string): Tok[] {
     const w = /^\p{L}+/u.exec(src.slice(i));
     if (w) {
       const v = w[0];
-      if (v.toLowerCase() in FUNCTIONS && !(v.length === 1 && !/^\s*[({]/.test(src.slice(i + 1)))) push("word", FUNCTIONS[v.toLowerCase()], v.length);
+      if (Object.hasOwn(FUNCTIONS, v.toLowerCase()) && !(v.length === 1 && !/^\s*[({]/.test(src.slice(i + 1)))) push("word", FUNCTIONS[v.toLowerCase()], v.length);
       else if (v === "mod" || GREEK.includes(v)) push(v === "mod" ? "word" : "id", v, v.length);
       else if (/^[A-Za-zε]+$/.test(v) && v.length <= 4) { for (const q of v) push("id", q === "ε" ? "e" : q, 1); }
       else throw new ParseError("unknown_word", i, v);
@@ -292,7 +292,8 @@ const WORDS: [string, RegExp][] = [
 ];
 const LISTS: [string, RegExp][] = [
   ["generators", /(?:üreteçler(?:i)?|üreticiler(?:i)?|generators)/iu], ["subgroups", /(?:alt\s*gruplar(?:ı)?|subgroups)/iu],
-  ["cosets", /(?:(?:sol\s+|sağ\s+)?(?:kosetler(?:i)?|kalan\s+sınıflar(?:ı)?|yan\s+kümeler(?:i)?)|cosets)/iu], ["order_elements", /(?:elemanlar(?:ı)?|elements)/iu],
+  ["left_cosets", /(?:(?:sol|left)\s+(?:kosetler(?:i)?|kalan\s+sınıflar(?:ı)?|yan\s+kümeler(?:i)?|cosets))/iu], ["right_cosets", /(?:(?:sağ|right)\s+(?:kosetler(?:i)?|kalan\s+sınıflar(?:ı)?|yan\s+kümeler(?:i)?|cosets))/iu],
+  ["cosets", /(?:(?:kosetler(?:i)?|kalan\s+sınıflar(?:ı)?|yan\s+kümeler(?:i)?)|cosets)/iu], ["order_elements", /(?:elemanlar(?:ı)?|elements)/iu],
 ];
 const NONE = "(?:\\s+değil(?:dir)?)";
 const FILLER = /^(?:o\s+halde|buradan|yani|demek\s+ki|sonuç(?:\s+olarak)?|dolayısıyla|so|then|hence|thus|therefore)\s*[:,]?\s+/iu;
@@ -396,7 +397,7 @@ const CLAIM: Record<string, [string, string]> = {
   isomorphism: ["izomorfizma", "is an isomorphism"], hom: ["homomorfizma", "is a homomorphism"], injective: ["birebir", "is injective"], surjective: ["örten", "is surjective"], cyclic: ["devirli", "is cyclic"], abelian: ["değişmeli", "is abelian"],
   normal: ["normal", "is normal"], subgroup: ["alt grup", "is a subgroup"], even: ["çift", "is even"], odd: ["tek", "is odd"],
 };
-const LIST: Record<string, [string, string]> = { generators: ["üreteçler", "generators"], subgroups: ["alt gruplar", "subgroups"], cosets: ["kosetler", "cosets"], order_elements: ["elemanlar", "elements"] };
+const LIST: Record<string, [string, string]> = { generators: ["üreteçler", "generators"], subgroups: ["alt gruplar", "subgroups"], cosets: ["kosetler", "cosets"], left_cosets: ["sol kosetler", "left cosets"], right_cosets: ["sağ kosetler", "right cosets"], order_elements: ["elemanlar", "elements"] };
 export const GROUP_WORDS = { en: false };
 
 export function groupLatex(n: G, f: (n: Node) => string, tight: (n: Node) => string): string {
@@ -427,7 +428,7 @@ export function groupLatex(n: G, f: (n: Node) => string, tight: (n: Node) => str
       if (v === "left_to_right" || v === "right_to_left") return `\\text{${{ left_to_right: ["soldan sağa", "left to right"], right_to_left: ["sağdan sola", "right to left"] }[v][w]}}`;
       if (v === "cong") return `${all.slice(0, -1).join(" \\equiv ")} \\pmod{${all[all.length - 1]}}`;
       if (v === "order_elements") return w ? `\\text{elements of order }${all[0]}\\text{: }${all.slice(1).join(",\\; ")}` : `${all[0]}\\text{. mertebeden elemanlar: }${all.slice(1).join(",\\; ")}`;
-      if (v in LIST) return `${n.a[0].t === "g" && n.a[0].k === "none" ? "" : `${all[0]}\\;`}\\text{${LIST[v][w]}: }${all.slice(1).join(",\\; ")}`;
+      if (Object.hasOwn(LIST, v)) return `${n.a[0].t === "g" && n.a[0].k === "none" ? "" : `${all[0]}\\;`}\\text{${LIST[v][w]}: }${all.slice(1).join(",\\; ")}`;
       if (n.a.length === 2) return `${all[0]} ${{ iso: no ? "\\ncong" : "\\cong", normal: "\\trianglelefteq", subgroup: "\\le", in: no ? "\\notin" : "\\in", subset: "\\subseteq" }[v]} ${all[1]}`;
       return `${all[0]}\\text{ ${w && no ? CLAIM[v][1].replace("is ", "is not ") : CLAIM[v][w]}${!w && no ? " değil" : ""}}`;
     }

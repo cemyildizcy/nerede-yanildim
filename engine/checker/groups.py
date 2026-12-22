@@ -52,7 +52,7 @@ def same_kind(g, h):
 
 
 class Groups:
-    def __init__(self, lines, hidden=0, model=False, traps=()):
+    def __init__(self, lines, hidden=0, model=False, traps=(), back=False):
         self.lines, self.hidden, self.model, self.traps = lines, hidden, model, list(traps)
         self.G = None
         self.defs = {}
@@ -61,11 +61,13 @@ class Groups:
         self.eqn = None        # (letter, statement): an equation to be solved in the group
         self.prev = None
         self.started = False
-        self.back = False      # products read from left to right
-        self.declared = hidden > 0
+        self.back = back       # products read from left to right
+        self.declared = hidden > 0 or back
         self.turned = False
         self.used_order = False
         self.last_group = None
+        self.chain_counts = False
+        self.counted = False
         biggest = 0
         for s in lines:
             for n in nodes(s):
@@ -168,6 +170,18 @@ class Groups:
                 out = self.plus(out, f(c))
             return out
         if t == "mul":
+            last = n["a"][-1]
+            if len(n["a"]) > 1 and all(c["t"] in ("sym", "pow") for c in n["a"][:-1]) and last["t"] == "g" and last["k"] == "paren" and len(last["a"]) == 1 and last["a"][0]["t"] == "num":
+                maps = [f(c) for c in n["a"][:-1]]
+                if all(isinstance(v, El) and v.g.kind in ("S", "A") for v in maps):
+                    # sigma(3), sigma tau(3): where the point goes, not a product with the cycle (3)
+                    out = maps[0]
+                    for v in maps[1:]:
+                        out = self.times(out, v)
+                    k = int(last["a"][0]["v"])
+                    if not 1 <= k <= len(out.x):
+                        raise Unknown("point")
+                    return Fraction(out.x[k - 1] + 1)
             vals = [f(c) for c in n["a"]]
             out = vals[0]
             for v in vals[1:]:
@@ -525,6 +539,9 @@ class Groups:
                 for k in [k for k in self.sizes if self.sizes[k] == letter]:
                     self.defs[k[1:]] = self.G
                 return given("problem")
+        whole = self.sizes.get("G")
+        if whole is not None and x != "G" and whole % n:
+            raise Unknown("no subgroup of this order")  # not a line to build on
         self.sizes[x] = Fraction(n)
         return given("problem")
 
@@ -577,6 +594,8 @@ class Groups:
                 return (a - b) % self.G.n == 0
             return False
         if isinstance(a, F.Group) and isinstance(b, F.Group):
+            if a.kind == b.kind == "prod" and frozenset(a.elems) != frozenset(b.elems) and F.isomorphic(a, b):
+                raise Unknown("isomorphic, not the same set")  # Z2 x Z3 = Z3 x Z2
             return F.isomorphic(a, b) and (a.kind == b.kind or frozenset(a.elems) == frozenset(b.elems))
         if isinstance(a, (Set, F.Group)) and isinstance(b, (Set, F.Group)):
             g = a.g if isinstance(a, Set) else b.g
@@ -647,10 +666,27 @@ class Groups:
             return right("same", points=1, notes=note)
         if ok is None:
             return unsure("direction")
+        if self._maybe_mod(a, b, u, v, count):
+            return unsure("unknown")
         d = wrong("differs", proof=self.proof(a, u, v), kind="composition" if way == "other_way" else self.diagnose(a, u, v))
         d.d = {k: w for k, w in d.d.items() if w is not None}
         d.d["truth"] = self.show(u)
         return d
+
+    def _maybe_mod(self, a, b, u, v, count):
+        """625 = 1 in U(12), 35 = 11 mod 12: whole numbers that agree for a modulus that is in play."""
+        if not (isinstance(u, Fraction) and isinstance(v, Fraction) and u.denominator == v.denominator == 1):
+            return False
+        written = [n for e in (a, b) for n in walk(e) if n["t"] == "g" and n["k"] == "mod"]
+        if not (count or written or self.homs or self.chain_counts):
+            return False
+        moduli = [number(self.value(n["a"][1])) for n in written]
+        for g in (self.G, *(q for h in self.homs.values() for q in (h.a, h.b))):
+            if g is not None and g.kind in ("Z", "U"):
+                moduli.append(g.n)
+        if count and not (written or self.chain_counts) and any(n["t"] == "g" and n["k"] in ("ord", "phi", "size", "index", "gcd") for e in (a, b) for n in walk(e)):
+            return False  # an order or a count is a plain whole number
+        return any(m > 1 and (u - v) % m == 0 for m in moduli)
 
     def for_all(self, a, b, free, count):
         """x and y run through the whole group."""
@@ -795,11 +831,34 @@ class Groups:
             if k is not None:
                 return wrong("model", trap=k, proof={"type": "model"})
         v = self.judge(s, final)
+        if v.status == "wrong" and self._open_to_reading(s, v):
+            v = unsure("unknown")
+            for alt in s["or"]:
+                for r in alt:
+                    if r["e"][0]["t"] == "sym":
+                        self.defs.pop(r["e"][0]["n"], None)  # which value it has now is not known
         if v.status == "wrong" and self.traps:
             k = self.trapped(s)
             if k is not None:
                 v.d["trap"] = k
         return v
+
+    def _open_to_reading(self, s, v):
+        """The line may mean something else than what was checked."""
+        kind = v.d.get("proof", {}).get("type")
+        if self.G is not None and self.G.kind == "D" and kind == "values":
+            return True  # D_8 of order 8 or of order 16, both are written
+        two = any(h.a.kind != h.b.kind or h.a.n != h.b.n for h in self.homs.values())
+        bare = any(not any(m["t"] == "call" and m["n"] in self.homs for m in walk(e)) for alt in s["or"] for r in alt for e in r["e"])
+        if two and (kind == "order" or kind == "for_all" and bare or any(n["t"] == "g" and n["k"] == "gen" for n in nodes(s))):
+            return True  # which of the two groups is meant is not written
+        for alt in s["or"]:
+            for r in alt:
+                a = r["e"][0]
+                # a letter given a second value: d = gcd(9, 12) after d = gcd(8, 12)
+                if len(r["e"]) > 1 and a["t"] == "sym" and a["n"] in self.defs and r["e"][1]["t"] == "g" and (r["e"][1]["k"] in ("gcd", "lcm", "ord") or r["e"][1]["k"] == "gen" and r["e"][1]["a"][0]["t"] == "num"):
+                    return True
+        return False
 
     def _place(self, s):
         """A claim as the first line still tells which group we are in."""
@@ -855,6 +914,8 @@ class Groups:
                     return got
                 return right("same", points=1, notes=[]) if got.status == "wrong" else wrong("equal", proof={"type": "equal", "left": self.show(self.value(e[0]))})
             return unsure("mixed")
+        if s["lead"] != "=":
+            self.counted = False
         if s["lead"] == "=":
             if self.prev is None:
                 return unsure("unrelated")
@@ -877,7 +938,11 @@ class Groups:
             if len(e) == 2:
                 self.prev = e[1]
                 return given("definition")
-            return self.chain(e[1], e[2:], 1)
+            was = self.back
+            got = self.chain(e[1], e[2:], 1)
+            if self.back != was:
+                self.defs[a["n"]] = self.value(e[1])  # the line itself settled which way products read
+            return got
         return self.chain(a, e[1:], 0)
 
     def _same_safely(self, a, b):
@@ -887,7 +952,9 @@ class Groups:
             return False
 
     def chain(self, a, segments, start):
-        count = self.counting(a, *segments)
+        count = self.counting(a, *segments) or self.counted
+        self.counted = count
+        self.chain_counts = count and (len(segments) > 1 or any(n["t"] == "g" and n["k"] == "mod" for e in (a, *segments) for n in walk(e)))
         last, home = None, self.G
         try:
             return self._chain(a, segments, start, count, last)
@@ -965,6 +1032,9 @@ class Groups:
         v = v.removeprefix("not_")
         if v in ("left_to_right", "right_to_left"):
             return given("assumption")
+        if v in ("left_cosets", "right_cosets"):
+            got = self.listing("cosets" if v == "left_cosets" else v, a) if v == "right_cosets" else self.listing(v, a)
+            return got
         if v in ("generators", "subgroups", "cosets", "order_elements"):
             return self.listing(v, a)
         true, proof, kind = self.holds(v, a)
@@ -1063,6 +1133,7 @@ class Groups:
 
     def listing(self, v, a):
         """üreteçler: 1, 5, 7, 11 : exactly these."""
+        side = v
         about = None if a[0].get("k") == "none" else a[0]
         items = a[1:]
         if v == "order_elements":
@@ -1081,14 +1152,17 @@ class Groups:
                 why = g.closed(bad)
                 return wrong("claim", kind="not_subgroup", proof={"type": "claim", "why": "subgroup", "case": why[0], **({} if why[1] is None else {"a": g.show(why[1]), "b": g.show(why[2]), "left": g.show(why[3])})})
         else:
-            s = self.as_set(self.value(about)) if about else next((d for d in self.defs.values() if isinstance(d, Set) and not d.g.closed(d.s)), None)
+            named = [d for d in self.defs.values() if isinstance(d, Set) and not d.g.closed(d.s)]
+            if not about and len({d.s for d in named}) > 1:
+                raise Unknown("cosets of which subgroup")
+            s = self.as_set(self.value(about)) if about else next(iter(named), None)
             if s is None:
                 raise Unknown("cosets")
             g = s.g
             want = {F.coset(g, x, s.s) for x in g.elems}
             other = {frozenset(g.op(h, x) for h in s.s) for x in g.elems}
             got = {frozenset(self.as_set(self.value(c), g).s) for c in items}
-            if got == other:
+            if side == "right_cosets" or side == "cosets" and got == other:
                 want = other
         if None in got:
             raise Unknown("items")
@@ -1155,8 +1229,8 @@ def worst(verdicts):
     return min(verdicts, key=lambda v: order[v.status])
 
 
-def run(lines, hidden=0, model=False, traps=(), stop=True, seconds=STEP_SECONDS):
-    c = Groups(lines, hidden, model, traps)
+def run(lines, hidden=0, model=False, traps=(), stop=True, seconds=STEP_SECONDS, back=False):
+    c = Groups(lines, hidden, model, traps, back)
     out = []
     for i, s in enumerate(lines):
         if s is None:

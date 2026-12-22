@@ -76,7 +76,7 @@ export function normalise(text: string): string {
   let out = "";
   text = text.replace(/\^\s*\{\s*((?:\\prime\s*|'\s*|\\doubleprime\s*)+)\}|\^\s*\\prime(?![a-z])/g, (all) => "'".repeat((all.match(/\\prime|'/g) ?? []).length + 2 * (all.match(/\\doubleprime/g) ?? []).length));
   for (const ch of text) {
-    if (ch in CHARS) { out += CHARS[ch]; continue; }
+    if (Object.hasOwn(CHARS, ch)) { out += CHARS[ch]; continue; }
     const sup = SUPER.indexOf(ch);
     if (sup >= 0) { out += "\u0001" + sup; continue; }
     if (ch === "⁻") { out += "\u0001-"; continue; }
@@ -215,18 +215,18 @@ export function tokenize(raw: string, commaIsList: boolean, tuples = false): Tok
         space = true;
         continue;
       }
-      if (name in COMMANDS) {
+      if (Object.hasOwn(COMMANDS, name)) {
         const cmd = COMMANDS[name];
         if (cmd) push(cmd[0], cmd[1], at); else space = true;
         continue;
       }
       const d = out[out.length - 1];
       if (name === "theta" && !space && d?.k === "id" && d.v === "d") { d.k = "dvar"; d.v = "theta"; continue; }
-      if (name in WORDS) { push(WORDS[name][0], WORDS[name][1], at); continue; }
+      if (Object.hasOwn(WORDS, name)) { push(WORDS[name][0], WORDS[name][1], at); continue; }
       throw new ParseError("unknown_symbol", at, "\\" + name);
     }
     if (c === "°") { push("deg", "°", i); i++; continue; }
-    if (c in GREEK) {
+    if (Object.hasOwn(GREEK, c)) {
       const last = out[out.length - 1];
       if (GREEK[c][0] === "id" && !space && last?.k === "id" && last.v === "d") { last.k = "dvar"; last.v = GREEK[c][1]; }
       else push(GREEK[c][0], GREEK[c][1], i);
@@ -235,7 +235,7 @@ export function tokenize(raw: string, commaIsList: boolean, tuples = false): Tok
     }
     if (/\p{L}/u.test(c)) {
       let j = i;
-      while (j < src.length && /\p{L}/u.test(src[j]) && !(src[j] in GREEK)) j++;
+      while (j < src.length && /\p{L}/u.test(src[j]) && !(Object.hasOwn(GREEK, src[j]))) j++;
       const n = out.length;
       splitRun(src.slice(i, j), i, space, out);
       if (out.length > n) space = false;

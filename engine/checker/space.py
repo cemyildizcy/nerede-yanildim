@@ -57,7 +57,8 @@ def _in_plane(n, env):
     # straight lines and parabolas, from both sides
     paths = [lambda h, m=m: (h, m * h) for m in (0, 1, -1, 2, mpf(1) / 3)] + [lambda h: (mpf(0), h)]
     paths += [lambda h, m=m: (h, m * h * h) for m in (1, -1, 2)] + [lambda h, m=m: (m * h * h, h) for m in (1, -1, 2)]
-    paths += [lambda h: (h ** 3, h), lambda h: (h, h ** 3)]
+    paths += [lambda h, m=m, k=k: (h, m * h ** k) for m in (1, -1) for k in (3, 4, 5, 6)]
+    paths += [lambda h, m=m, k=k: (m * h ** k, h) for m in (1, -1) for k in (3, 4, 5, 6)]
     ends = []
     for p in paths:
         for s in (1, -1):
@@ -436,6 +437,11 @@ class Space:
         if o and is_condition(r):
             return self._condition(r)
         if not o:
+            left = e[0]
+            if left["t"] == "call" and re.match(r"^[PQAM](_\d)?$", left["n"]) and left["at"]["t"] == "vec" and self.point is None:
+                v = self.value(left["at"])
+                if isinstance(v, list) and not V.free(v):
+                    self.point = v
             self.prev = e[0]
             return given("problem")
         left = e[0]
@@ -589,6 +595,8 @@ class Space:
             return right("same", points=res.points if res else 1, notes=[])
         if state == "unknown":
             return unsure("rounded" if res.why == "rounded" else "unknown")
+        if any(m.get("n") in ("g", "F") and self.lookup(m["n"], own=True) is None for m in T.walk(raw_a)) and self._multiple(a, b):
+            return unsure("unknown")  # x^2 + 4y^2 - 4 for the constraint x^2/4 + y^2 = 1
         if any(m.get("n") in ("g", "F") and self.lookup(m["n"], own=True) is None for m in T.walk(raw_a)) and self.equal(V.neg(a), b)[0] == "same":
             return right("same", points=5, notes=[])  # nobody said whether F is left minus right or right minus left
         names = V.free(a) | V.free(b)
@@ -604,6 +612,13 @@ class Space:
         if fix is not None:
             v.d["fix"] = fix
         return v
+
+    def _multiple(self, a, b):
+        """Is b a constant times a?"""
+        rows = list(zip(a, b)) if isinstance(a, list) and isinstance(b, list) and len(a) == len(b) else [(a, b)]
+        if any(isinstance(p, list) or isinstance(q, list) for p, q in rows):
+            return False
+        return any(self.equal(q, T.mul(p, c))[0] == "same" for c in (T.num(2), T.num(4), T.num(3), T.num(6), T.num(8), T.num(9), T.num(12), T.num(36), T.div(T.num(1), T.num(2)), T.div(T.num(1), T.num(4)), T.num(-1)) for p, q in [rows[0]] if all(self.equal(y, T.mul(x, c))[0] == "same" for x, y in rows))
 
     def proof(self, res, k=None):
         at = [{"name": n, "value": show(q)} for n, q in sorted(res.env.items())]
@@ -1117,6 +1132,8 @@ class Space:
             return right("aim", points=1, notes=[])
         if state == "unknown":
             return unsure("rounded" if res.why == "rounded" else "unknown")
+        if getattr(self, "last_line", None) is not None and self.step_at < self.last_line and any(self.equal(want, T.mul(got, T.num(k)))[0] == "same" for k in (4, 8)):
+            return unsure("unknown")  # one quarter of a symmetric curve, to be multiplied afterwards
         x, lo, hi = self.only
         kind = None
         for name, body in (("length_position", V.norm(self.curve[1])), ("length_no_root", V.square(self.frame()["r1"]))):
@@ -1214,6 +1231,7 @@ class Space:
     def step(self, i, s):
         readable = [k for k, q in enumerate(self.lines) if q]
         self.last_line = readable[-1]
+        self.step_at = i
         if i < self.hidden:
             v = self.problem(s)
             if v is None:
@@ -1239,6 +1257,15 @@ class Space:
                 if k is not None:
                     return wrong("model", trap=k, proof={"type": "model"})
         v = self.judge(i, s)
+        if v.status == "wrong" and "trap" not in v.d and self._open_to_reading(i, s, v):
+            v = unsure("unknown")
+            for r in (r for alt in s["or"] for r in alt):
+                if r["e"][0]["t"] == "sym" and r["e"][0]["n"] in self.vals:
+                    del self.vals[r["e"][0]["n"]]  # it has a new value we did not check
+            if s["lead"] == "=":
+                self.prev = None
+        if v.status in ("given", "right") and self._not_what_the_name_says(s):
+            v = unsure("unknown")
         if v.status == "wrong" and self.traps and "trap" not in v.d and s["or"]:
             for alt in s["or"]:
                 for r in alt:
@@ -1246,6 +1273,178 @@ class Space:
                     if k is not None:
                         v.d["trap"] = k
         return v
+
+    def _open_to_reading(self, i, s, v):
+        """True when the line is right under a reading we did not try, so it must not be called wrong."""
+        try:
+            return self._readings(i, s, v)
+        except (Unknown, Undefined, V.Shape, TypeError, ValueError, ZeroDivisionError, KeyError, IndexError):
+            return True
+
+    def _given_point(self):
+        put = {}
+        if self.point is not None:
+            put.update(zip(COORDS, self.point))
+        if self.t0 is not None:
+            put[self.curve[0] if self.curve else "t"] = self.t0
+        if self.curve and self.t0 is not None and self.point is None:
+            for c, e in zip(COORDS, self.curve[1]):
+                if self.curve[0] not in COORDS:
+                    put[c] = T.substitute(e, {self.curve[0]: self.t0})
+        if self.main in self.funcs and "x" in put and "y" in put and self.funcs[self.main][0] == ["x", "y"]:
+            put.setdefault("z", T.substitute(self.funcs[self.main][1], put))
+        return put
+
+    def _substitutions(self, i):
+        """x = 5 - 2y written by the student: from then on things hold on the constraint."""
+        put = dict(self.known)
+        for q in self.lines[self.hidden: i]:
+            for r in (r for alt in (q or {"or": []})["or"] for r in alt):
+                left = r["e"][0]
+                if r["o"] == ["="] and left["t"] == "sym" and left["n"] in COORDS:
+                    try:
+                        body = self.value(r["e"][1])
+                    except (Unknown, Undefined, V.Shape):
+                        continue
+                    if not isinstance(body, list) and V.free(body) and left["n"] not in V.free(body):
+                        put[left["n"]] = body
+        return put if self.conds else {}
+
+    def _same(self, p, q):
+        return self.equal(p, q)[0] == "same"
+
+    def _link(self, a, b, point, puts):
+        """Is a = b right: as it stands, at the given point, or on the constraint?"""
+        a, b = self.value(a), self.value(b)
+        rows = list(zip(a, b)) if isinstance(a, list) and isinstance(b, list) and len(a) == len(b) else [(a, b)]
+        for p, q in rows:
+            if isinstance(p, list) or isinstance(q, list):
+                return False
+            if self._same(p, q):
+                continue
+            # a formula set equal to its value at the given point
+            if point and (not V.free(p) or not V.free(q)) and self._same(T.substitute(p, point), T.substitute(q, point)):
+                continue
+            if puts and self._same(T.substitute(p, puts), T.substitute(q, puts)):
+                continue
+            return False
+        return True
+
+    def _readings(self, i, s, v):
+        proof = v.d.get("proof") or {}
+        kind = proof.get("type")
+        rels = [r for alt in s["or"] for r in alt]
+        point = self._given_point()
+        if (self.point is not None or self.t0 is not None) and self.goal is None and kind in ("point_fails", "lost_point", "not_critical"):
+            return True  # a question about one point, not a search for extrema
+        if kind == "off_constraint" and i != self.last_line and any(str(q["value"]) == "0" for q in proof["at"]):
+            return True  # x = 0 => y = 0: a case being ruled out
+        if any(e["t"] == "call" and self.main and e["n"] == self.main and not V.free(self.value(r["e"][-1])) for r in rels for e in r["e"][:1]) and kind == "point_fails":
+            return True  # f(x, y) = 0 is a level set, not a claim about the extrema
+        if s["lead"] == "=" and any(T.has(e, "int", "lim") for r in rels for e in r["e"]) and self.prev is not None and not T.has(self.prev, "int", "lim", "lim2"):
+            return True  # the line before was a substitution, not the start of this chain
+        if any(e["t"] == "add" and any(m["t"] == "lim2" for m in e["a"]) for e in ([self.prev] if self.prev is not None else []) + [e for r in rels for e in r["e"]]):
+            return True  # lim x^2 + y^2: how far the limit reaches
+        puts = self._substitutions(i)
+        equalities = bool(rels) and all(r["o"] and set(r["o"]) == {"="} for r in rels)
+        if equalities and (point or puts) and not (s.get("label") and kind in ("direction", "normal", "off_plane", "off_line")):
+            try:
+                if all(self._link(a, b, point, puts) for r in rels for a, b in zip(r["e"], r["e"][1:])):
+                    return True
+            except (Unknown, Undefined, V.Shape):
+                pass
+        if (self.point is not None or self.t0 is not None) and kind in ("direction", "normal") and not s.get("label") and self._restates(rels, point):
+            return True  # x = 1, y = 1, z = 1 is the point itself
+        if self.curve and any(r["e"][0]["t"] == "call" and r["e"][0]["n"] in ("r", "T", "N") and r["e"][0]["at"]["t"] == "sym" and r["e"][0]["at"]["n"] != self.curve[0] for r in rels):
+            return True  # r(s) = ...: a line or a new parameter under an old name
+        if kind == "lost_point" and self.conds and any(len(r["e"]) > 2 and all(c["t"] == "sym" and c["n"] in COORDS for c in r["e"]) for q in self.lines[: i + 1] for alt in (q or {"or": []})["or"] for r in alt) and any(str(q["value"]) == "0" for q in proof["at"]):
+            return True  # the points with a zero coordinate are often excluded without saying so
+        parameters = {m for r in rels for c in r["e"] for m in T.free(c)} & {"a", "b", "c", "R"}
+        if parameters and all(r["o"] and set(r["o"]) == {"="} for r in rels) and all(self.equal(self.value(a), self.value(b), positive=tuple(sorted(V.free(self.value(a)) | V.free(self.value(b)))))[0] == "same" for r in rels for a, b in zip(r["e"], r["e"][1:])):
+            return True  # sqrt(a^2) = a for a radius
+        # z - 3 = 4(x - 2) - 2(y - 1): a plane or surface through the given point, nobody said which was asked
+        if point and self.goal is None and "z" in point and len(rels) == 1 and rels[0]["o"] == ["="]:
+            a, b = (self.value(c) for c in rels[0]["e"])
+            if not isinstance(a, list) and not isinstance(b, list) and "z" in V.free(a) | V.free(b) and V.free(a) | V.free(b) & {"x", "y"} and self._same(T.substitute(a, point), T.substitute(b, point)):
+                return True
+        for r in rels:
+            cut = next((k for k, o in enumerate(r["o"]) if o != "="), len(r["o"]))
+            e = r["e"][: cut + 1]
+            name = e[0].get("n") if e[0]["t"] in ("sym", "call") else None
+            if len(e) < 2:
+                continue
+            # A = f_xx(1, 1) = 6 after A = f_xx(0, 0) = 0, or N = r'(1) as the name of a plane's normal
+            if len(e) > 2 and name and (name in self.vals and name in ("A", "B", "C", "D", "H", "Delta") or name in AUTO and self.goal in LINES + PLANES):
+                if all(self._link(a, b, point, puts) for a, b in zip(e[1:], e[2:])):
+                    return True
+            # u = (3, 4) and later u = (3/5, 4/5)
+            if name in self.vals and isinstance(self.vals[name], list):
+                new = self.value(e[-1])
+                if isinstance(new, list) and len(new) == len(self.vals[name]) and self._same(V.dot(new, new), ONE) and _parallel(self._numbers(new), self._numbers(self.vals[name])):
+                    return True
+        if self.conds and (len(rels) > 1 or any(m["t"] == "pow" and MULTIPLIER in T.free(m["a"]) for r in rels for c in r["e"] for m in T.walk(c))) and MULTIPLIER in {n for r in rels for c in r["e"] for n in T.free(c)}:
+            return self._other_multiplier(rels)
+        return False
+
+    def _restates(self, rels, point):
+        try:
+            return bool(rels) and all(r["o"] == ["="] and r["e"][0]["t"] == "sym" and r["e"][0]["n"] in point and self._same(self.value(r["e"][1]), point[r["e"][0]["n"]]) for r in rels)
+        except (Unknown, Undefined):
+            return False
+
+    def _other_multiplier(self, rels):
+        """The constraint was divided by a number first, so lambda is that many times ours."""
+        pts = self.points()
+        if not pts:
+            return True
+        ratios = []
+        for p in pts:
+            env = self._env(p, self.flips[0])
+            theirs = None
+            for r in rels:
+                for a, b in zip(r["e"], r["e"][1:]):
+                    d = V.sub(self.value(a), self.value(b))
+                    try:
+                        at0, at1, at2 = (ev(d, {**env, MULTIPLIER: mpf(k)}) for k in (0, 1, 2))
+                    except (Undefined, ZeroDivisionError):
+                        return False  # x = 1/lambda: nothing to rescale
+                    if abs(at2 - 2 * at1 + at0) > mpf(10) ** -20:
+                        return True  # lambda^2 = 1: not linear, and whose lambda is not known
+                    if abs(at1 - at0) < mpf(10) ** -20:
+                        if abs(at0) > mpf(10) ** -20:
+                            return False
+                        continue
+                    root = -at0 / (at1 - at0)
+                    if theirs is not None and abs(root - theirs) > mpf(10) ** -20 * (1 + abs(root)):
+                        return False
+                    theirs = root
+            if theirs is not None and abs(env[MULTIPLIER]) > mpf(10) ** -20:
+                ratios.append(theirs / env[MULTIPLIER])
+        return all(abs(q - ratios[0]) < mpf(10) ** -15 * (1 + abs(q)) for q in ratios[1:])
+
+    def _not_what_the_name_says(self, s):
+        """D = 13 for the Hessian test, v = (...) for the velocity, when the value is something else."""
+        for r in (r for alt in s["or"] for r in alt):
+            e = r["e"]
+            if len(e) != 2 or e[0]["t"] != "sym" or r["o"] != ["="]:
+                continue
+            name = e[0]["n"]
+            try:
+                new = self.value(e[1])
+                if name == "D" and self.main in self.funcs and self.funcs[self.main][0] == ["x", "y"]:
+                    f = self.funcs[self.main][1]
+                    fxx, fyy, fxy = V.diff(V.diff(f, "x"), "x"), V.diff(V.diff(f, "y"), "y"), V.diff(V.diff(f, "x"), "y")
+                    hess = T.sub(T.mul(fxx, fyy), T.mul(fxy, fxy))
+                    point = self._given_point()
+                    if not self._same(new, hess) and not (point and self._same(new, T.substitute(hess, point))):
+                        return V.free(new) != set() or not V.free(hess)
+                if name == "v" and self.curve and isinstance(new, list) and V.free(new) == {self.curve[0]}:
+                    speed = [V.diff(c, self.curve[0]) for c in self.curve[1]]
+                    if len(speed) == len(new) and not all(self._same(p, q) for p, q in zip(new, speed)):
+                        return True
+            except (Unknown, Undefined, V.Shape, TypeError, ValueError):
+                continue
+        return False
 
     def _adds(self, s):
         """A later line that still belongs to the problem: a range, a point, a constraint, the first function."""

@@ -1031,7 +1031,7 @@ function parseRelation(toks: Tok[], r: Reading, end: number): Rel {
   for (const t of toks) {
     if ("([{".includes(t.k) || t.k === "begin") d++;
     if (")]}".includes(t.k) || t.k === "end") d--;
-    if (d === 0 && t.k in RELS) {
+    if (d === 0 && Object.hasOwn(RELS, t.k)) {
       e.push(parseTokens(cur, r, t.p));
       o.push(RELS[t.k]);
       cur = [];
@@ -1186,7 +1186,7 @@ function splitLine(text: string, r: Reading, start: Statement["lead"] = null): S
   if (toks[0].k === "empty" && toks.length === 1) return { lead: null, or: [], empty: true, ops: [] };
 
   // \begin{cases} a \\ b \end{cases}
-  if (toks[0].k === "begin" && /^(cases|aligned|align|array)/.test(toks[0].v) && toks[toks.length - 1].k === "end" && toks.some((t) => t.k in RELS)) {
+  if (toks[0].k === "begin" && /^(cases|aligned|align|array)/.test(toks[0].v) && toks[toks.length - 1].k === "end" && toks.some((t) => Object.hasOwn(RELS, t.k))) {
     toks = toks.slice(1, -1).filter((t) => t.k !== "cell").map((t) => (t.k === "row" ? { ...t, k: ";" } : t));
     if (toks[toks.length - 1]?.k === ";") toks.pop();
   }

@@ -208,6 +208,10 @@ class Checker:
     def _step(self, i):
         s = self.lines[i]
         first = self.prev is None and self.eq is None and self.rows is None and not self.defs and self.implicit is None
+        if i == 0 and s["or"] and len(s["or"]) == 1:
+            beside = [r for r in s["or"][0] if is_condition(r)]
+            if 0 < len(beside) < len(s["or"][0]):
+                self.assumptions.extend(beside)
         if self.ranges is not None:
             return self._inequality(i, s)
         if s["or"] and all(is_condition(r) for r in relations(s)):
@@ -1192,6 +1196,8 @@ class Checker:
             env = {**base, x: c.value}
             if any(rel_truth(r, env)[0] is False for r in self.assumptions if _names(r) <= set(env)):
                 continue
+            if any(rel_truth(r, env)[0] is False for q in self.lines[: i] if q and len(q["or"]) == 1 for r in q["or"][0] if is_condition(r) and _names(r) <= set(env)):
+                continue  # outside what the problem allows: 0 <= x <= pi, x != 0
             to, _ = truth(orig, env)
             tp, why_p = (to, _) if prev is orig else truth(prev, env)
             tn, why_n = truth(cur, env)

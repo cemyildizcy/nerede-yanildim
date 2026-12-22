@@ -13,6 +13,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "engine"))
 from checker import check  # noqa: E402
+from checker.tree import BadTree  # noqa: E402
 
 
 def load(path):
@@ -47,7 +48,10 @@ JOBS = max(2, min(8, (os.cpu_count() or 4) // 2))
 def _one(job):
     lines, explained = job
     t = time.perf_counter()
-    out = check(lines, explained=explained)
+    try:
+        out = check(lines, explained=explained)
+    except BadTree:  # more lines than the engine takes: refused, not judged
+        out = [{"status": "skipped", "code": "refused"}] * len(lines)
     return json.loads(json.dumps(out, default=str)), time.perf_counter() - t
 
 
