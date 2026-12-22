@@ -52,6 +52,7 @@ class _Conv:
 
 
 CONV = _Conv()
+INDEX = "#index"
 DNE = _Dne()
 INF = mp.inf
 
@@ -236,6 +237,8 @@ def power(n, env):
             return mpf(0)
         raise Undefined("zero", n["a"])
     if a < 0:
+        if INDEX in env and b == mp.nint(b):  # (-1)^n inside a sum, n runs through whole numbers
+            return a ** int(b)
         if q is not None and q.denominator % 2 == 1:
             r = mp.exp(mp.log(-a) * mpf(q.numerator) / q.denominator)
             return r if q.numerator % 2 == 0 else -r
@@ -332,6 +335,10 @@ def function(n, env):
         if name == "tanh":
             return mpf(1) if a > 0 else mpf(-1)
         raise Undefined("inf", n)
+    if name == "fact":
+        if a != mp.nint(a) or a < 0 or a > 400:
+            raise Unknown("factorial")
+        return mp.factorial(a)
     if name == "abs":
         return abs(a)
     if name == "sqrt":

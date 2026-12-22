@@ -28,10 +28,23 @@ node scripts/check.mjs --batch solutions.jsonl
 
 ## Read the answer
 
+The output is always one JSON object (one per row with `--batch`):
+
+```json
+{"verdict": "wrong", "first_wrong_line": 2, "unsure_lines": [],
+ "proof": ["$x=0$ solves the problem but not this line.", "..."],
+ "mistake": {"kind": "divided_by_zero", "name": "...", "hint": "..."},
+ "correction": "x \\left(x^{2}-4\\right) = 0",
+ "lines": [{"line": 1, "text": "x^3 = 4x", "read_as": "x^{3} = 4x", "status": "given"}, "..."]}
+```
+
 - `verdict`: `right`, `wrong`, `unsure` or `invalid`. Exit codes 0, 1, 2, 3.
 - `first_wrong_line` (counted from 1), `proof` (sentences that can be checked by hand), `mistake` (name and hint, or null when it can't be established), `correction` (LaTeX, may be null).
 - `lines[].read_as` shows how each line was understood. Look at it before you trust any verdict; if it is not what was meant, add brackets and run again.
+- `lines[].status`: `given` (the problem or a definition), `right`, `wrong`, `unsure`, `unread` (could not be parsed, `note` says why), `skipped`.
 - Lines after the first mistake are `skipped`. Fix the line and run again to check the rest.
+
+A limit or an integral is compared by its value, so a step can be `right` although a rule was used where it doesn't apply. Whether L'Hôpital was allowed is for you to say.
 
 `unsure` is not `right`. Say that the step could not be confirmed, or split it into smaller steps and run again.
 
@@ -43,6 +56,7 @@ node scripts/check.mjs --batch solutions.jsonl
 - Several roots: `x = 2 or x = -2`. A system on one line: `x + y = 3; x - y = 1`.
 - Row operation: `R2 -> R2 - 3R1 : [1, 2; 0, -2]`.
 - A definition or substitution gets its own line: `u = x^2`, then `du = 2x dx`.
+- Inequalities `x^2 < 4`, `-2 < x < 2`, `x < 1 or x > 3`; series `sum_(n=1)^inf 1/n^2` with `converges` or `diverges`; eigenvalues `A = [2, 1; 1, 2]`, then `det(A - λ I) = 0`.
 - An assumption goes first: `x > 0`.
 - `log` is base 10 and angles are radians. Write `ln` for the natural logarithm.
 

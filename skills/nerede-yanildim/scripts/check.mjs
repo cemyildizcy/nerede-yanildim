@@ -715,7 +715,7 @@ from . import tree as T
 from .calculus import clear_cache, derivative
 from .clock import TimeUp, attempt, limit
 from .compare import NICE, ROUGH, compare, environments, is_exact, rounded, show, to_mpf
-from .evaluate import DNE, DPS, Mat, Undefined, Unknown, determinant, ev, is_inf, only_variable, same
+from .evaluate import CONV, DNE, DPS, Mat, Undefined, Unknown, determinant, ev, is_inf, only_variable, same
 from .rows import judge_rows, matrix_rows
 from .solve import (
     Cand, candidates, linear_rows, map_statement, norm_polynomial, rel_truth, relations, statement_names,
@@ -1345,6 +1345,9 @@ class Checker:
                 return unsure("shape")
             if res.why == "shape":
                 return wrong("shape", proof={"type": "shape"}, pair=(a, b))
+            if res.b is CONV and a["t"] == "sum":
+                from .series import partial_sums
+                return wrong("differs", proof={"type": "series", "sums": partial_sums(a)}, pair=(a, b), env=res.env, kind="diverges")
             return wrong("differs", proof=self._value_proof(res), pair=(a, b), env=res.env)
         if res.kind == "shrinks":
             if res.why == "log" and any(m["t"] == "fn" and m["n"] in ("ln", "log") and m["a"][0]["t"] in ("mul", "div") for m in T.walk(a)):
@@ -2855,6 +2858,7 @@ class _Conv:
 
 
 CONV = _Conv()
+INDEX = "#index"
 DNE = _Dne()
 INF = mp.inf
 
@@ -3039,6 +3043,8 @@ def power(n, env):
             return mpf(0)
         raise Undefined("zero", n["a"])
     if a < 0:
+        if INDEX in env and b == mp.nint(b):  # (-1)^n inside a sum, n runs through whole numbers
+            return a ** int(b)
         if q is not None and q.denominator % 2 == 1:
             r = mp.exp(mp.log(-a) * mpf(q.numerator) / q.denominator)
             return r if q.numerator % 2 == 0 else -r
@@ -3135,6 +3141,10 @@ def function(n, env):
         if name == "tanh":
             return mpf(1) if a > 0 else mpf(-1)
         raise Undefined("inf", n)
+    if name == "fact":
+        if a != mp.nint(a) or a < 0 or a > 400:
+            raise Unknown("factorial")
+        return mp.factorial(a)
     if name == "abs":
         return abs(a)
     if name == "sqrt":
@@ -4975,7 +4985,7 @@ from mpmath import mp, mpf
 
 from . import tree as T
 from .clock import attempt
-from .evaluate import DNE, Mat, Unknown, ev, is_inf
+from .evaluate import DNE, INDEX, Mat, Unknown, ev, is_inf
 from .symbolic import symbol, to_sympy
 
 LONGEST = 400
@@ -4985,7 +4995,7 @@ def sum_value(n, env):
     lo, hi = ev(n["lo"], env), ev(n["hi"], env)
     if isinstance(lo, Mat) or isinstance(hi, Mat) or is_inf(lo) or lo != mp.nint(lo):
         raise Unknown("sum")
-    term = lambda k: ev(n["a"], {**env, n["x"]: mpf(k)})  # noqa: E731
+    term = lambda k: ev(n["a"], {**env, INDEX: 1, n["x"]: mpf(k)})  # noqa: E731
     lo = int(lo)
     if not is_inf(hi):
         if hi != mp.nint(hi) or hi - lo > LONGEST:
@@ -4997,6 +5007,8 @@ def sum_value(n, env):
     if got is None:
         raise Unknown("series")
     kind, value = got
+    if kind == "converges" and value is None:
+        value = _alternating(term, lo)
     # the partial sums have to tell the same story
     steps = [10, 30, 90, 270]
     parts, s, k = [], mpf(0), lo
@@ -5010,8 +5022,8 @@ def sum_value(n, env):
         if gaps[-1] > mpf(10) ** -25 and not (gaps[-1] < gaps[1] and gaps[-1] < mpf("0.6") * (abs(value) + 1)):
             raise Unknown("series")
         return value
-    grow = [abs(b - a) for a, b in zip(parts, parts[1:])]
-    if grow[-1] < mpf(10) ** -3:
+    grow = max(abs(parts[-1] - parts[-2]), abs(term(k)))
+    if grow < mpf(10) ** -3:
         raise Unknown("series")
     if all(b > a for a, b in zip(parts, parts[1:])):
         return mp.inf
@@ -5029,6 +5041,8 @@ def _exact(n, lo):
         return "diverges", None
     if c != True:  # noqa: E712
         return None
+    if _signs(body, x):
+        return "converges", None
     v = s.doit()
     if v.has(sp.Sum) or v.free_symbols or not v.is_finite:
         v = s.evalf(40)
@@ -5036,6 +5050,41 @@ def _exact(n, lo):
     if not f.is_Float and not f.is_Integer and not f.is_Rational or not f.is_real:
         return None
     return "converges", mpf(sp.Float(f, 40)._mpf_)
+
+
+
+def _signs(body, x):
+    return any(p.base.is_negative and p.exp.has(x) for p in body.atoms(sp.Pow))
+
+
+def _alternating(term, lo):
+    """Cohen, Rodriguez Villegas, Zagier: sum of terms with alternating signs and falling size."""
+    size = 60
+    a = [term(lo + k) for k in range(size)]
+    if any(p * q >= 0 for p, q in zip(a, a[1:])) or any(abs(q) > abs(p) for p, q in zip(a[4:], a[5:])):
+        raise Unknown("series")
+    head = mp.fsum(a[:6])
+    b = [abs(t) for t in a[6:]]
+    m = len(b)
+    d = (3 + mp.sqrt(8)) ** m
+    d = (d + 1 / d) / 2
+    p, c, s = mpf(-1), -d, mpf(0)
+    for k in range(m):
+        c = p - c
+        s += c * b[k]
+        p = (k + m) * (k - m) * p / ((k + mpf(1) / 2) * (k + 1))
+    return head + mp.sign(a[6]) * s / d
+
+
+def partial_sums(n):
+    """[how many terms, their sum] for a divergent series, to watch it grow or jump."""
+    lo = int(ev(n["lo"], {}))
+    s, sums = mpf(0), {}
+    for k in range(1, 1001):
+        s += ev(n["a"], {INDEX: 1, n["x"]: mpf(lo + k - 1)})
+        sums[k] = +s
+    grows = abs(sums[1000]) > 1.2 * abs(sums[10])
+    return [[m, mp.nstr(sums[m], 5)] for m in ((10, 100, 1000) if grows else (9, 10, 11))]
 `, "solve.py": `"""Statements (equations joined by and/or) and the points where they could be true."""
 
 from __future__ import annotations
@@ -5446,7 +5495,7 @@ def symbol(name):
 _F = {
     "sin": sp.sin, "cos": sp.cos, "tan": sp.tan, "cot": sp.cot, "sec": sp.sec, "csc": sp.csc,
     "arcsin": sp.asin, "arccos": sp.acos, "arctan": sp.atan, "arccot": lambda u: sp.pi / 2 - sp.atan(u),
-    "sinh": sp.sinh, "cosh": sp.cosh, "tanh": sp.tanh, "ln": sp.log, "exp": sp.exp, "sqrt": sp.sqrt, "abs": sp.Abs,
+    "sinh": sp.sinh, "cosh": sp.cosh, "tanh": sp.tanh, "ln": sp.log, "exp": sp.exp, "sqrt": sp.sqrt, "abs": sp.Abs, "fact": sp.factorial,
 }
 
 
@@ -5620,7 +5669,7 @@ from fractions import Fraction
 
 FUNCTIONS = {
     "sin", "cos", "tan", "cot", "sec", "csc", "arcsin", "arccos", "arctan", "arccot",
-    "sinh", "cosh", "tanh", "ln", "log", "exp", "sqrt", "root", "abs", "det", "transpose",
+    "sinh", "cosh", "tanh", "ln", "log", "exp", "sqrt", "root", "abs", "det", "transpose", "fact",
 }
 CONSTANTS = {"pi", "e", "inf", "i"}
 MAX_NODES = 2500
@@ -5966,7 +6015,7 @@ function level(n) {
     case "pow":
       return 4;
     case "fn":
-      return n.n === "abs" || n.n === "sqrt" || n.n === "root" ? 5 : 3;
+      return n.n === "abs" || n.n === "sqrt" || n.n === "root" || n.n === "fact" ? 5 : 3;
     case "num":
       return n.v.startsWith("-") ? 1 : 5;
     default:
@@ -6002,9 +6051,9 @@ function print(n) {
     case "div":
       return n.b.t === "num" && n.b.v === "180" && n.a.t === "mul" && n.a.a.length === 2 && n.a.a[0].t === "num" && n.a.a[1].t === "const" && n.a.a[1].n === "pi" ? `${n.a.a[0].v}^{\\circ}` : `\\frac{${toLatex(n.a)}}{${toLatex(n.b)}}`;
     case "pow":
-      return n.a.t === "fn" && !["abs", "sqrt", "root", "det", "transpose", "exp"].includes(n.a.n) && n.a.a.length === 1 && n.b.t === "num" ? `\\${opName(n.a.n)}^{${toLatex(n.b)}}${arg(n.a.a[0])}` : `${level(n.a) < 5 ? wrap(toLatex(n.a)) : toLatex(n.a)}^{${toLatex(n.b)}}`;
+      return n.a.t === "fn" && !["abs", "sqrt", "root", "det", "transpose", "exp", "fact"].includes(n.a.n) && n.a.a.length === 1 && n.b.t === "num" ? `\\${opName(n.a.n)}^{${toLatex(n.b)}}${arg(n.a.a[0])}` : `${level(n.a) < 5 ? wrap(toLatex(n.a)) : toLatex(n.a)}^{${toLatex(n.b)}}`;
     case "fn":
-      return n.n === "sqrt" ? `\\sqrt{${toLatex(n.a[0])}}` : n.n === "root" ? `\\sqrt[${toLatex(n.a[1])}]{${toLatex(n.a[0])}}` : n.n === "abs" ? `\\left|${toLatex(n.a[0])}\\right|` : n.n === "exp" ? `e^{${toLatex(n.a[0])}}` : n.n === "transpose" ? `${at(n.a[0], 5)}^{T}` : n.n === "det" ? n.a[0].t === "mat" ? matrix(n.a[0], "vmatrix") : `\\det${wrap(toLatex(n.a[0]))}` : n.n === "log" && n.a.length === 2 ? `\\log_{${toLatex(n.a[1])}}${arg(n.a[0])}` : `\\${opName(n.n)}${arg(n.a[0])}`;
+      return n.n === "sqrt" ? `\\sqrt{${toLatex(n.a[0])}}` : n.n === "root" ? `\\sqrt[${toLatex(n.a[1])}]{${toLatex(n.a[0])}}` : n.n === "abs" ? `\\left|${toLatex(n.a[0])}\\right|` : n.n === "fact" ? `${at(n.a[0], 5)}!` : n.n === "exp" ? `e^{${toLatex(n.a[0])}}` : n.n === "transpose" ? `${at(n.a[0], 5)}^{T}` : n.n === "det" ? n.a[0].t === "mat" ? matrix(n.a[0], "vmatrix") : `\\det${wrap(toLatex(n.a[0]))}` : n.n === "log" && n.a.length === 2 ? `\\log_{${toLatex(n.a[1])}}${arg(n.a[0])}` : `\\${opName(n.n)}${arg(n.a[0])}`;
     case "diff": {
       if (n.x === null) return `${wrap(toLatex(n.a))}${"'".repeat(n.k)}`;
       let k = n.k > 1 ? `^{${n.k}}` : "";
@@ -6502,6 +6551,10 @@ function tokenize(raw, commaIsList) {
       push(two === "==" ? "=" : two, two, i), i += 2;
       continue;
     }
+    if (c === "!") {
+      push("!", "!", i), i++;
+      continue;
+    }
     if ("+-*/^_=<>()[]{}|,;:~&'".includes(c)) {
       c === "[" && square++, c === "]" && square--, c === "{" && curly++, c === "}" && curly--, push(c === "&" ? "cell" : c, c, i), i++;
       continue;
@@ -6649,7 +6702,7 @@ var RELS = { "=": "=", "!=": "!=", "<": "<", ">": ">", "<=": "<=", ">=": ">=" },
   }
   postfix() {
     let a = this.primes(this.atom());
-    return this.is("deg") || this.is("^") && (this.is("deg", 1) || this.is("{", 1) && this.is("deg", 2) && this.is("}", 3)) ? (this.i += this.is("deg") ? 1 : this.is("deg", 1) ? 2 : 4, { t: "div", a: { t: "mul", a: [a, { t: "const", n: "pi" }] }, b: num(180) }) : a;
+    return this.is("!") && (this.take(), a = { t: "fn", n: "fact", a: [a] }), this.is("deg") || this.is("^") && (this.is("deg", 1) || this.is("{", 1) && this.is("deg", 2) && this.is("}", 3)) ? (this.i += this.is("deg") ? 1 : this.is("deg", 1) ? 2 : 4, { t: "div", a: { t: "mul", a: [a, { t: "const", n: "pi" }] }, b: num(180) }) : a;
   }
   // ---- atoms ---------------------------------------------------------------
   atom() {
@@ -7429,6 +7482,7 @@ var KINDS = {
   inequality_flip: { tr: ["Eşitsizliğin yönü çevrilmemiş", "İki tarafı negatif bir sayıyla çarpınca ya da bölünce işaret yön değiştirir."], en: ["The inequality was not turned around", "Multiplying or dividing both sides by a negative number turns the sign around."] },
   inequality_square: { tr: ["Karekök alırken negatif taraf unutulmuş", "$x^2<a^2$ demek $-a<x<a$ demektir."], en: ["The negative side was forgotten when taking the root", "$x^2<a^2$ means $-a<x<a$."] },
   inequality_times: { tr: ["İşareti bilinmeyen bir ifadeyle çarpılmış", "Payda negatifse eşitsizlik yön değiştirir. Her şeyi bir yana topla ve işaret tablosu yap."], en: ["Multiplied by something whose sign is unknown", "If the denominator is negative the inequality turns around. Bring everything to one side and study the sign."] },
+  diverges: { tr: ["Seri yakınsak değil", "Terimlerin sıfıra gitmesi yetmez; gitmiyorsa seri kesin ıraksaktır. $\\sum\\frac{1}{n^p}$ yalnız $p>1$ iken yakınsar."], en: ["The series does not converge", "Terms going to zero is not enough, and if they don't the series surely diverges. $\\sum\\frac{1}{n^p}$ converges only for $p>1$."] },
   sides_differ: { tr: ["Soldan ve sağdan limit farklı", "Soldan ve sağdan ayrı ayrı yaklaş."], en: ["The one-sided limits differ", "Approach from the left and from the right separately."] }
 };
 
@@ -7458,6 +7512,10 @@ function proofSentences(v, prevNumber, lang) {
   switch (p.type) {
     case "values":
       return p.sides ? [t(`${at2} noktasında bu satırın sol tarafı $${p.left}$, sağ tarafı $${p.right}$.`, `At ${at2} the left side of this line is $${p.left}$ and the right side is $${p.right}$.`)] : v.sides ? [t(`Soldan yaklaşınca $${v.sides[0]}$, sağdan yaklaşınca $${v.sides[1]}$. İkisi farklı, limit yok.`, `From the left it is $${v.sides[0]}$, from the right $${v.sides[1]}$. They differ, so the limit does not exist.`)] : at2 ? [t(`${at2} koy: önceki satır $${p.left}$, bu satır $${p.right}$.`, `Put ${at2}: the previous line gives $${p.left}$, this line $${p.right}$.`)] : [t(`Önceki satırın değeri $${p.left}$, bu satırın değeri $${p.right}$.`, `The previous line is worth $${p.left}$, this line $${p.right}$.`)];
+    case "series": {
+      let sums = (p.sums ?? []).map(([m, s]) => t(`ilk ${m} terim: $${s}$`, `first ${m} terms: $${s}$`)).join(", ");
+      return [t(`Terimleri topla: ${sums}.`, `Add up the terms: ${sums}.`), t("Toplam bir sayıya yerleşmiyor.", "The sum never settles on a number.")];
+    }
     case "differential":
       return [
         t(`$${symbol(p.u)}=${toLatex(p.body)}$ ifadesinin türevi $${toLatex(p.slope)}$.`, `The derivative of $${symbol(p.u)}=${toLatex(p.body)}$ is $${toLatex(p.slope)}$.`),
@@ -7548,7 +7606,7 @@ var UNSURE = {
   coincidence: ["Değer tutuyor ama köşeli parantezin içi integralin ters türevi değil. Rastlantı olabilir.", "The value matches, but the bracket isn't an antiderivative of the integrand. It may be luck."],
   claim_or_question: ["Bu bir sonuç mu, yoksa çözmek istediğin bir denklem mi, anlayamadım.", "I can't tell whether this is a result or an equation you want to solve."],
   unrelated: ["Bu satırı öncekilere bağlayamadım.", "I couldn't connect this line to the ones before it."],
-  inequality: ["Eşitsizlikler henüz kapsamda değil.", "Inequalities are not covered yet."],
+  inequality: ["İki bilinmeyenli eşitsizlikler henüz kapsamda değil.", "Inequalities with two unknowns are not covered yet."],
   complex: ["Karmaşık sayılar henüz kapsamda değil.", "Complex numbers are not covered yet."],
   row_which: ["Bu matris satır işlemleriyle elde edilebilir ama hangi işlemi yaptığını göremedim. Yazarsan bakarım: $R_2 \\to R_2-3R_1$.", "This matrix can be reached by row operations, but I can't see which one you used. Write it and I will check: $R_2 \\to R_2-3R_1$."],
   row_lost: ["Bu işlem satırın kendisini hiç kullanmıyor, bilgi kaybolur. İşlemi yeniden yaz.", "This operation doesn't use the row itself, so information is lost. Rewrite the operation."],
@@ -7646,7 +7704,7 @@ function fail(message) {
 `), process.exit(3);
 }
 async function engine() {
-  let base = process.env.NEREDE_YANILDIM_CACHE ?? path.join(process.env.XDG_CACHE_HOME ?? (process.platform === "win32" ? process.env.LOCALAPPDATA ?? tmpdir() : path.join(homedir(), ".cache")), "nerede-yanildim"), dir = path.join(base, `${define_PINNED_default.version}-25f43c851202`), files = path.join(base, define_PINNED_default.version);
+  let base = process.env.NEREDE_YANILDIM_CACHE ?? path.join(process.env.XDG_CACHE_HOME ?? (process.platform === "win32" ? process.env.LOCALAPPDATA ?? tmpdir() : path.join(homedir(), ".cache")), "nerede-yanildim"), dir = path.join(base, `${define_PINNED_default.version}-9fa6c1729b77`), files = path.join(base, define_PINNED_default.version);
   mkdirSync(files, { recursive: !0 });
   let good = (f) => {
     let p = path.join(files, f.name);

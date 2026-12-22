@@ -19,7 +19,7 @@ function level(n: Node): number {
     case "mul": case "int": case "lim": case "sum": case "diff": return 2;
     case "div": return 4;
     case "pow": return 4;
-    case "fn": return n.n === "abs" || n.n === "sqrt" || n.n === "root" ? 5 : 3;
+    case "fn": return n.n === "abs" || n.n === "sqrt" || n.n === "root" || n.n === "fact" ? 5 : 3;
     case "num": return n.v.startsWith("-") ? 1 : 5;
     default: return 5;
   }
@@ -62,7 +62,7 @@ function print(n: Node): string {
       if (n.b.t === "num" && n.b.v === "180" && n.a.t === "mul" && n.a.a.length === 2 && n.a.a[0].t === "num" && n.a.a[1].t === "const" && n.a.a[1].n === "pi") return `${n.a.a[0].v}^{\\circ}`;
       return `\\frac{${toLatex(n.a)}}{${toLatex(n.b)}}`;
     case "pow": {
-      if (n.a.t === "fn" && !["abs", "sqrt", "root", "det", "transpose", "exp"].includes(n.a.n) && n.a.a.length === 1 && n.b.t === "num") {
+      if (n.a.t === "fn" && !["abs", "sqrt", "root", "det", "transpose", "exp", "fact"].includes(n.a.n) && n.a.a.length === 1 && n.b.t === "num") {
         return `\\${opName(n.a.n)}^{${toLatex(n.b)}}${arg(n.a.a[0])}`;
       }
       const base = level(n.a) < 5 ? wrap(toLatex(n.a)) : toLatex(n.a);
@@ -72,6 +72,7 @@ function print(n: Node): string {
       if (n.n === "sqrt") return `\\sqrt{${toLatex(n.a[0])}}`;
       if (n.n === "root") return `\\sqrt[${toLatex(n.a[1])}]{${toLatex(n.a[0])}}`;
       if (n.n === "abs") return `\\left|${toLatex(n.a[0])}\\right|`;
+      if (n.n === "fact") return `${at(n.a[0], 5)}!`;
       if (n.n === "exp") return `e^{${toLatex(n.a[0])}}`;
       if (n.n === "transpose") return `${at(n.a[0], 5)}^{T}`;
       if (n.n === "det") return n.a[0].t === "mat" ? matrix(n.a[0], "vmatrix") : `\\det${wrap(toLatex(n.a[0]))}`;

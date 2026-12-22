@@ -9,7 +9,7 @@ from fractions import Fraction
 
 FUNCTIONS = {
     "sin", "cos", "tan", "cot", "sec", "csc", "arcsin", "arccos", "arctan", "arccot",
-    "sinh", "cosh", "tanh", "ln", "log", "exp", "sqrt", "root", "abs", "det", "transpose",
+    "sinh", "cosh", "tanh", "ln", "log", "exp", "sqrt", "root", "abs", "det", "transpose", "fact",
 }
 CONSTANTS = {"pi", "e", "inf", "i"}
 MAX_NODES = 2500

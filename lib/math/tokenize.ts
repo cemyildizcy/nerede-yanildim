@@ -243,6 +243,7 @@ export function tokenize(raw: string, commaIsList: boolean): Tok[] {
     if (three === "+/-") { push("pm", "+", i); i += 3; continue; }
     if (two === "+-" && (out.length === 0 || out[out.length - 1].k === "=")) { push("pm", "+", i); i += 2; continue; }
     if (["->", "=>", "<=", ">=", "!=", "=="].includes(two)) { push(two === "==" ? "=" : two, two, i); i += 2; continue; }
+    if (c === "!") { push("!", "!", i); i++; continue; }
     if ("+-*/^_=<>()[]{}|,;:~&'".includes(c)) {
       if (c === "[") square++;
       if (c === "]") square--;

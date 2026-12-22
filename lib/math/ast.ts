@@ -29,7 +29,7 @@ export const FUNCTIONS = [
   "sin", "cos", "tan", "cot", "sec", "csc",
   "arcsin", "arccos", "arctan", "arccot",
   "sinh", "cosh", "tanh",
-  "ln", "log", "exp", "sqrt", "root", "abs", "det", "transpose",
+  "ln", "log", "exp", "sqrt", "root", "abs", "det", "transpose", "fact",
 ] as const;
 export type FnName = (typeof FUNCTIONS)[number];
 

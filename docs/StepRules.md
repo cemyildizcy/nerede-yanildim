@@ -16,6 +16,8 @@ One step per line. The first line is the problem and is taken as given. Plain te
 | Integral | `int x^2 dx`, `int_0^1 x^2 dx`, `int_(0)^(pi/2) sin x dx` | `\int_{0}^{1}` |
 | Bounds put in | `[x^3/3]_0^1` | `\left[ \frac{x^3}{3} \right]_0^1` |
 | Limit | `lim_(x->0) sin(x)/x`, `lim_(x->0^+) ln x`, `lim_(x->inf) 1/x` | `\lim_{x \to 0}` |
+| Series, finite sum | `sum_(n=1)^inf 1/n^2`, `sum_(n=1)^10 n`; the claims `yakınsak` / `converges`, `ıraksak` / `diverges` | `\sum_{n=1}^{\infty}` |
+| Inequality, interval | `x^2 < 4`, `-2 < x < 2`, `x < 1 veya x > 3`, `x ∈ (-2, 1]`, `x ∈ (-∞, 2) ∪ [3, ∞)` | `\le`, `\cup` |
 | Matrix | `[1, 2; 3, 4]`, augmented `[1, 2 \| 5; 3, 4 \| 6]` | `\begin{pmatrix}1&2\\3&4\end{pmatrix}` |
 | Determinant, transpose, inverse | `det([1, 2; 3, 4])`, `[1, 2; 3, 4]^T`, `[1, 2; 3, 4]^-1` | `\begin{vmatrix}` |
 | Row operation | `R2 -> R2 - 3R1 : [1, 2; 0, -2]` or `~ [1, 2; 0, -2]`, swap `R1 <-> R2 : [...]` | |
@@ -74,6 +76,18 @@ A step is judged against the lines before it, not on its own.
 14. With the operation written, the matrix has to be exactly the result of that operation.
 15. Without it, the matrix has to be reachable from the previous one by row operations.
 
+**Inequalities in one unknown**
+
+16. Right: the new line has exactly the same solutions as the problem.
+17. Wrong: some number solves the problem but not the new line, or the new line but not the problem. End points count: `x < 2` and `x <= 2` differ.
+18. A line that also accepts numbers where the problem is undefined (`sqrt(x) < 3`, then `x < 9`) is right with a warning, but wrong on the last line.
+
+**Series, improper integrals, eigenvalues**
+
+19. A series has the value of its sum. `yakınsak` is right when it converges, `ıraksak`, `inf` or `yok` when it doesn't.
+20. Improper integrals are compared by value; a divergent one has the value `inf` or `yok`.
+21. With a matrix A defined, `det(A - λI) = 0` is an equation for λ, and `I` is the identity matrix.
+
 **Not sure**
 
-16. Whatever the checker can't establish is "emin değilim" (not sure). That is never counted as a right answer in the tests when the step was wrong.
+22. Whatever the checker can't establish is "emin değilim" (not sure). That is never counted as a right answer in the tests when the step was wrong.

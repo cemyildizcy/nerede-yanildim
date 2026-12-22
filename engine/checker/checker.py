@@ -12,7 +12,7 @@ from . import tree as T
 from .calculus import clear_cache, derivative
 from .clock import TimeUp, attempt, limit
 from .compare import NICE, ROUGH, compare, environments, is_exact, rounded, show, to_mpf
-from .evaluate import DNE, DPS, Mat, Undefined, Unknown, determinant, ev, is_inf, only_variable, same
+from .evaluate import CONV, DNE, DPS, Mat, Undefined, Unknown, determinant, ev, is_inf, only_variable, same
 from .rows import judge_rows, matrix_rows
 from .solve import (
     Cand, candidates, linear_rows, map_statement, norm_polynomial, rel_truth, relations, statement_names,
@@ -642,6 +642,9 @@ class Checker:
                 return unsure("shape")
             if res.why == "shape":
                 return wrong("shape", proof={"type": "shape"}, pair=(a, b))
+            if res.b is CONV and a["t"] == "sum":
+                from .series import partial_sums
+                return wrong("differs", proof={"type": "series", "sums": partial_sums(a)}, pair=(a, b), env=res.env, kind="diverges")
             return wrong("differs", proof=self._value_proof(res), pair=(a, b), env=res.env)
         if res.kind == "shrinks":
             if res.why == "log" and any(m["t"] == "fn" and m["n"] in ("ln", "log") and m["a"][0]["t"] in ("mul", "div") for m in T.walk(a)):

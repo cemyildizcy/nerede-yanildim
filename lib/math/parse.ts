@@ -164,7 +164,8 @@ class Parser {
   }
 
   postfix(): Node {
-    const a = this.primes(this.atom());
+    let a = this.primes(this.atom());
+    if (this.is("!")) { this.take(); a = { t: "fn", n: "fact", a: [a] }; }
     if (this.is("deg") || (this.is("^") && (this.is("deg", 1) || (this.is("{", 1) && this.is("deg", 2) && this.is("}", 3))))) {
       this.i += this.is("deg") ? 1 : this.is("deg", 1) ? 2 : 4;
       return { t: "div", a: { t: "mul", a: [a, { t: "const", n: "pi" }] }, b: num(180) };
