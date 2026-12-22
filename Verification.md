@@ -16,3 +16,11 @@ Write the result of each gate here, with numbers and dates. A failed gate is a v
 - [ ] Unit tests, end-to-end tests on desktop and phone.
 - [ ] A first-time visitor can go from an empty page to a found mistake in under a minute with typed input.
 - [ ] Independent review by a fresh subagent that has not seen the work, including an attempt to break the parser; findings fixed.
+
+## Gate 4: is it useful?
+- [ ] A fresh subagent plays a second-year student on a 390 px phone screen, with no instructions. It finds the mistake in a five-line integral solution in under two minutes and can say why it was wrong. Everywhere it got stuck is written down here and fixed.
+- [ ] A line can be written with the on-screen keyboard only, without knowing any syntax.
+- [ ] Every generated question is solved by the engine before it is shown, and its own model solution passes line by line.
+- [ ] The frames of every animation have been looked at, and each one shows the reason, not only the rule.
+- [ ] The skill and the command-line tool work from a clean folder outside this repository.
+- [ ] New topics: zero right steps called wrong on new cases by a subagent that hasn't seen the checker.
