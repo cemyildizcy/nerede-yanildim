@@ -11,7 +11,7 @@ from mpmath import mp, mpf
 from . import tree as T
 from .calculus import clear_cache, derivative
 from .clock import TimeUp, attempt, limit
-from .compare import NICE, ROUGH, compare, environments, rounded, show, to_mpf
+from .compare import NICE, ROUGH, compare, environments, is_exact, rounded, show, to_mpf
 from .evaluate import DNE, DPS, Mat, Undefined, Unknown, determinant, ev, is_inf, only_variable, same
 from .rows import judge_rows, matrix_rows
 from .solve import (
@@ -83,6 +83,11 @@ class Checker:
         self.implicit = None
         self.side = None                   # right side of the definition on the line just before
         self.cases = []                    # lines that treat one branch of an equation
+        self.gap = False                   # a line since the last trusted matrix could not be read
+        self.solved = {}                   # A, B, ... of a decomposition, worked out by us
+        self.squared = False
+        self.loosened = None
+        self._starts_with_expression = False
         self.primes = set()
         for s in lines:
             if s:
@@ -91,6 +96,8 @@ class Checker:
                         for m in T.walk(e):
                             if m["t"] == "prime":
                                 self.primes.add(m["n"])
+                                if m["x"]:
+                                    self.primes.add(m["x"])
                             if m["t"] == "dvar":
                                 self.primes.add(m["n"])
         readable = [i for i, s in enumerate(lines) if s]
@@ -149,8 +156,16 @@ class Checker:
         if name in self.defs:
             x, body = self.defs[name]
             body = f(body)
-            x = x or n["x"] or only_variable(body)
-            if n["x"] and n["x"] != x and n["x"] in self.defs:
+            if x is None and n["x"] in self.defs and not n.get("at") and self.defs[n["x"]][0] is None:
+                # x = x(t), y = y(t)
+                other = f(self.defs[n["x"]][1])
+                base = only_variable(T.add(body, other))
+                out = body
+                for _ in range(n["k"]):
+                    out = T.div(derivative(out, base), derivative(other, base))
+                return out
+            x = x or (n["x"] if n["x"] in T.free(body) else None) or only_variable(body)
+            if n["x"] and n["x"] != x:
                 raise Unknown("inverse derivative")
             d = derivative(body, x, n["k"])
             return T.substitute(d, {x: f(n["at"])}) if n.get("at") else d
@@ -171,6 +186,12 @@ class Checker:
     # ---- the document ------------------------------------------------------------------
 
     def step(self, i):
+        v = self._step(i)
+        if v.status == "unsure":
+            self.gap = True
+        return v
+
+    def _step(self, i):
         s = self.lines[i]
         first = self.prev is None and self.eq is None and self.rows is None and not self.defs and self.implicit is None
         if s["or"] and all(is_condition(r) for r in relations(s)):
@@ -187,6 +208,7 @@ class Checker:
             if kept and len(kept) < len(s["or"][0]):
                 s = {**s, "or": [kept]}
         v = self._judge(i, s, first)
+        self.squared = self.squared or "squared" in v.d.get("notes", ())
         self._see(s)
         return v
 
@@ -242,10 +264,25 @@ class Checker:
         """u = x, dv = e^x dx, f(x) = ..., A = [..]. None when the line isn't made of definitions."""
         verdicts = []
         plan = []
+        bounds = self._bounds(rels)
+        if bounds is not None:
+            return bounds
         for r in rels:
             left = r["e"][0]
             body = r["e"][1]
             name = left.get("n")
+            if len(r["e"]) == 2 and not first and body["t"] == "sym" and left["t"] != "sym" and self._new_name(body["n"], left):
+                # x^2 = t is t = x^2
+                r = {"e": [body, left], "o": ["="]}
+                left, body, name = body, left, body["n"]
+                plan.append(("def", name, None, r))
+                continue
+            if self.solved and left["t"] == "sym" and name in self.solved or self.solved and not T.free(self._try_expand(left)) and T.free(left) & set(self.solved):
+                plan.append(("known", name, None, r))
+                continue
+            if self._inverse(left, body):
+                plan.append(("known", name, None, r))
+                continue
             if left["t"] == "call" and name not in self.defs and left["at"]["t"] == "sym":
                 plan.append(("def", name, left["at"]["n"], r))
             elif left["t"] == "dvar" or any(m["t"] == "dvar" for e in r["e"] for m in T.walk(e)):
@@ -257,8 +294,16 @@ class Checker:
             else:
                 return None
         # differentials are read before the functions that need them
-        plan.sort(key=lambda p: {"def": 0, "dvar": 1, "anti": 2}[p[0]])
+        plan.sort(key=lambda p: {"def": 0, "dvar": 1, "anti": 2, "known": 3}[p[0]])
         for kind, name, var, r in plan:
+            if kind == "known":
+                verdicts.append(self._known(i, r))
+                continue
+            if kind == "def" and not first and body_is_number(r["e"][1]) and self.origin is not None and self.origin["t"] != "mat" and len(r["e"]) == 2:
+                # A = 1 out of nowhere: remembered, but nothing vouches for it
+                self.defs[name] = (var, r["e"][1])
+                verdicts.append(unsure("new_symbol"))
+                continue
             if kind == "def":
                 self.defs[name] = (var, r["e"][1])
                 v = given("definition") if len(r["e"]) == 2 else self._chain(i, r["e"][1:], None)
@@ -275,6 +320,75 @@ class Checker:
             else:
                 verdicts.append(self._antiderivative_line(name, r))
         return _worst(verdicts)
+
+    def _try_expand(self, n):
+        try:
+            return self.expand(n)
+        except (Unknown, Undefined):
+            return n
+
+    def _known(self, i, r):
+        """Checks a line whose letters all have a value already; the domain may differ."""
+        points = 0
+        for a, b in zip(r["e"], r["e"][1:]):
+            try:
+                p, q = self.expand(a), self.expand(b)
+            except (Unknown, Undefined):
+                return unsure("new_symbol")
+            only, positive = self._range(T.free(p) | T.free(q))
+            res = compare(p, q, self.assumptions, only, positive, strict_domain=False)
+            if res.kind == "differs":
+                return wrong("differs", proof=self._value_proof(res), pair=(p, q), env=res.env)
+            if res.kind != "same":
+                return unsure("unknown")
+            points += res.points
+        return right("same", points=points, notes=[])
+
+    def _inverse(self, left, body):
+        """x = u^2 after u = sqrt(x)"""
+        if left["t"] != "sym" or left["n"] in self.defs:
+            return False
+        used = T.free(body) & set(self.defs)
+        return bool(used) and T.free(body) <= set(self.defs) and all(left["n"] in T.free(self._try_expand(self.defs[n][1])) for n in used)
+
+    def _new_name(self, name, left):
+        if name in self.seen or name in self.defs or name in T.free(left) or not T.free(left):
+            return False
+        if self.eq:
+            return bool(T.free(left) & self.eq["names"]) and name not in PARAMETERS
+        return self.origin is not None and bool(T.free(left) & (self._letters_of_origin() | {m["x"] for m in T.walk(self.origin) if m["t"] in ("int", "lim")}))
+
+    def _bounds(self, rels):
+        """x = 0 => u = 0, or u(0) = 0, after u = x^2"""
+        pairs = []
+        if len(rels) == 1 and rels[0]["e"][0]["t"] == "call" and rels[0]["e"][0]["n"] in "uvwt" and rels[0]["e"][0]["n"] in self.defs and self.defs[rels[0]["e"][0]["n"]][0] is None:
+            r = rels[0]
+            if len(r["e"]) == 2:
+                pairs = [(r["e"][0]["n"], r["e"][0]["at"], r["e"][1])]
+        elif len(rels) == 2 and all(len(r["e"]) == 2 and r["e"][0]["t"] == "sym" and not T.free(r["e"][1]) and not T.has(r["e"][1], *SPECIAL) for r in rels):
+            (a, b) = rels
+            for x, u in ((a, b), (b, a)):
+                n = u["e"][0]["n"]
+                if n in self.solved and x["e"][0]["n"] in self._letters_of_origin():
+                    return self._known(-1, u)  # x = 0 => A = -1
+                if n in self.defs and x["e"][0]["n"] in T.free(self._try_expand(self.defs[n][1])):
+                    pairs = [(n, x["e"][1], u["e"][1])]
+                    break
+        if not pairs:
+            return None
+        n, at, value = pairs[0]
+        try:
+            body = self.expand(self.defs[n][1])
+            x = only_variable(body)
+            want = T.substitute(body, {x: at})
+            res = compare(want, value, self.assumptions)
+        except (Unknown, Undefined):
+            return unsure("unknown")
+        if res.kind == "same":
+            return right("bounds", points=1, notes=[])
+        if res.kind == "differs":
+            return wrong("differs", proof=self._value_proof(res), pair=(want, value))
+        return unsure("unknown")
 
     def _defines(self, i, name, body, first, count):
         if self.rows is not None and body["t"] != "mat" and not T.free(body):
@@ -318,15 +432,36 @@ class Checker:
 
     def _differential_line(self, i, r):
         left, body = r["e"][0], r["e"][1]
-        if left["t"] == "dvar" and left["n"] not in self.defs and left["n"] not in self.dvdefs:
-            ds = [m["n"] for m in T.walk(body) if m["t"] == "dvar"]
-            if len(ds) != 1 or left["n"] == ds[0]:
+        ds = [m["n"] for e in r["e"] for m in T.walk(e) if m["t"] == "dvar"]
+        bases = set()
+        for n, (_, d) in self.defs.items():
+            if d["t"] != "mat":
+                bases |= T.free(self._try_expand(d))
+        inner = [m["n"] for m in T.walk(body) if m["t"] == "dvar"]
+        if left["t"] == "dvar" and left["n"] not in self.defs and left["n"] not in self.dvdefs and left["n"] not in bases:
+            if len(inner) != 1 or left["n"] == inner[0] or len(r["e"]) != 2:
                 return unsure("differential")
-            self.dvdefs[left["n"]] = (ds[0], _drop_dvar(body))
+            self.dvdefs[left["n"]] = (inner[0], _drop_dvar(body))
             return given("definition")
-        if not (set(self.defs) & {m["n"] for e in r["e"] for m in T.walk(e) if m["t"] == "dvar"}):
+        if not all(d in self.defs or d in self.dvdefs or d in bases for d in ds) or not set(ds) & (set(self.defs) | set(self.dvdefs)):
             return unsure("differential")
-        return self._identity(i, r["e"], code="differential")
+        v = self._known(i, r)
+        if v.status == "right":
+            v.d["code"] = "differential"
+        if v.status == "wrong" and left["t"] == "dvar" and left["n"] in self.defs and len(r["e"]) == 2:
+            g = self._try_expand(self.defs[left["n"]][1])
+            try:
+                x = only_variable(g)
+                slope, other = derivative(g, x), v.d["pair"][1]
+                for q in NICE[:9]:
+                    env = {x: to_mpf(q), "d_" + x: mpf(1)}
+                    p, w = ev(slope, env), ev(other, env)
+                    if same(p, w) is False:
+                        v.d["proof"] = {"type": "differential", "u": left["n"], "x": x, "body": self.defs[left["n"]][1], "slope": slope, "at": [{"name": x, "value": show(q)}], "left": show(p), "right": show(w)}
+                        break
+            except (Unknown, Undefined):
+                pass
+        return v
 
     def _antiderivative_line(self, name, r):
         base, d = self.dvdefs[name]
@@ -341,7 +476,7 @@ class Checker:
             return right("antiderivative")
         if res.kind == "differs":
             del self.defs[name]
-            return wrong("antiderivative", proof=self._derivative_proof(res, b), pair=(a, b))
+            return wrong("antiderivative", proof=self._derivative_proof(res, b), pair=(a, b), env=res.env, answer=(d, body, base))
         return unsure("unknown")
 
     # ---- expressions ---------------------------------------------------------------------------
@@ -349,6 +484,7 @@ class Checker:
     def _expression(self, i, s, e, first):
         if first or (self.prev is None and not self.eq and not self.implicit):
             self.prev, self.prev_line, self.origin = e, i, e
+            self._starts_with_expression = True
             if e["t"] == "mat":
                 self.rows = e if self._row_document(i) else None
             return given()
@@ -370,11 +506,15 @@ class Checker:
         if self.side is not None and prev is self.prev:
             side, self.side = self.side, None
             keep = self.prev, self.prev_line
+            main = self._chain(i, segments, keep[0])
+            if main.status == "right":
+                return main
             v = self._chain(i, segments, side)
-            if v.status == "right":
-                self.side = segments[-1]
-                self.prev, self.prev_line = keep
-                return v
+            self.prev, self.prev_line = keep
+            if v.status == "right" and not (T.has(segments[0], "int") and self.origin is not None and T.has(self.origin, "int")):
+                # it goes on from the definition just above, or it is a slip in the main line: we can't know
+                return unsure("side")
+            return main
         notes, evidence = set(), []
         for k, b in enumerate(segments):
             if prev is None:
@@ -428,7 +568,10 @@ class Checker:
             return self._family(i, raw_a, raw_b, a, b, last_segment)
         fa, fb = T.free(a), T.free(b)
         only, positive = self._range(fa | fb)
-        fresh = fb - fa - self.seen
+        known = self._letters_of_origin() | fa
+        fresh = fb - known
+        if self._matrix_unknown(raw_a, raw_b):
+            return unsure("new_symbol")
         if (fb - fa) and not fa and raw_a["t"] != "sym":
             bound = {m["x"] for m in T.walk(raw_a) if m["t"] in ("lim", "int") and m.get("x")}
             if fb & bound:
@@ -438,6 +581,18 @@ class Checker:
             return unsure("new_symbol", name=sorted(fresh)[0])
         res = compare(a, b, self.assumptions, only, positive)
         return self._from_result(res, a, b, raw_a, raw_b)
+
+    def _letters_of_origin(self):
+        try:
+            return T.free(self.expand(self.origin)) if self.origin else set()
+        except (Unknown, Undefined):
+            return set()
+
+    def _matrix_unknown(self, a, b):
+        """A X = b with X never defined is an equation for X, not a claim."""
+        if not (T.has(a, "mat") or T.has(b, "mat") or any(self.defs.get(n, (0, T.num(0)))[1]["t"] == "mat" for n in T.free(a) | T.free(b))):
+            return False
+        return any(n[0].isupper() and n != "I" and n not in self.defs for n in T.free(a) | T.free(b))
 
     def _origin_is_family(self):
         try:
@@ -468,9 +623,11 @@ class Checker:
                 return unsure("shape")
             if res.why == "shape":
                 return wrong("shape", proof={"type": "shape"}, pair=(a, b))
-            return wrong("differs", proof=self._value_proof(res), pair=(a, b))
+            return wrong("differs", proof=self._value_proof(res), pair=(a, b), env=res.env)
         if res.kind == "shrinks":
-            return wrong("domain", proof={"type": "domain", "at": self._at(res.env), "left": show(res.a), "part": res.part, "why": res.why}, pair=(a, b))
+            if res.why == "log" and any(m["t"] == "fn" and m["n"] in ("ln", "log") and m["a"][0]["t"] in ("mul", "div") for m in T.walk(a)):
+                return unsure("log_split")
+            return wrong("domain", proof={"type": "domain", "at": self._at(res.env), "left": show(res.a), "part": res.part, "why": res.why}, pair=(a, b), env=res.env)
         code = {"rounded": "rounded", "indeterminate": "indeterminate", "shape": "shape"}.get(res.why, "unknown")
         # limits and integrals that our own arithmetic can't settle
         if code == "unknown" and not (T.free(a) | T.free(b)):
@@ -501,8 +658,8 @@ class Checker:
             xs = [m["x"] for m in T.walk(origin) if m["t"] == "int" and not m["lo"]]
         x = xs[0]
         is_const = self._constants()
-        known = T.free(a) | {x}
-        fresh = {n for n in T.free(b) - known - self.seen if not is_const(n)}
+        known = T.free(a) | {x} | self._letters_of_origin()
+        fresh = {n for n in T.free(b) - known if not is_const(n)}
         if fresh:
             return unsure("new_symbol", name=sorted(fresh)[0])
         if any(m["t"] == "int" and not m["lo"] and m["x"] != x for m in [*T.walk(a), *T.walk(b)]):
@@ -516,7 +673,7 @@ class Checker:
         only, _ = self._range(T.free(da) | T.free(db))
         res = compare(da, db, self.assumptions, only)
         if res.kind == "differs":
-            return wrong("derivative", proof=self._derivative_proof(res, db), pair=(da, db), family=(a, b))
+            return wrong("derivative", proof=self._derivative_proof(res, db), pair=(da, db), family=(a, b), env=res.env)
         if res.kind == "shrinks":
             return wrong("derivative_domain", proof={"type": "domain", "at": self._at(res.env), "left": show(res.a), "part": res.part, "why": res.why}, pair=(da, db), family=(a, b))
         if res.kind != "same":
@@ -569,7 +726,7 @@ class Checker:
                     first = (env, va, part)
             else:
                 env, va, part = first
-                return wrong("absolute_value", proof={"type": "domain", "at": self._at(env), "left": show(va), "part": part, "why": "log"}, pair=(da, b), fix=fixed(b))
+                return wrong("absolute_value", proof={"type": "domain", "at": self._at(env), "left": show(va), "part": part, "why": "log"}, pair=(da, b), env=env, fix=fixed(b))
         return None
 
     # ---- lines with an equals sign -------------------------------------------------------------------
@@ -579,6 +736,17 @@ class Checker:
         segs = r["e"]
         if set(r["o"]) != {"="}:
             return None
+        split = self._decomposition(segs)
+        if split is not None:
+            return split
+        if len(segs) > 2 and not first and not self.eq and T.free(segs[0]) | {m["n"] for m in T.walk(segs[0]) if m["t"] in ("prime", "call")} and not T.free(segs[-1]) and not T.has(segs[-1], *SPECIAL) and self._varies(segs[-2]):
+            # f'(x) = 2x - 4 = 0 : a claim and then the equation to solve
+            v = self._relation(i, {**s, "or": [[{"e": segs[:-1], "o": r["o"][:-1]}]]}, {"e": segs[:-1], "o": r["o"][:-1]}, first)
+            if v is None or v.status not in ("right", "given"):
+                return v if v is not None else unsure("unknown")
+            self.eq = None
+            self._equation(i, {**s, "or": [[{"e": segs[-2:], "o": ["="]}]]})
+            return v
         special = any(T.has(e, *SPECIAL) or any(m["t"] == "fn" and m["n"] == "det" for m in T.walk(e)) for e in segs)
         names = {m["n"] for e in segs for m in T.walk(e) if m["t"] in ("sym", "call", "prime")}
         defined = names & set(self.defs)
@@ -601,8 +769,10 @@ class Checker:
                 self.prev, self.prev_line, self.origin = segs[-1], i, segs[0]
                 return right("same", points=14, notes=[])
             return None
-        if self.eq and not (special or defined - self.eq["aliases"]):
+        if self.eq and (segs[0]["t"] == "sym" and segs[0]["n"].split("_")[0] in self.eq["names"] or not (special or defined - self.eq["aliases"])):
             return None
+        if self._other_line(segs, defined):
+            return unsure("unrelated")
         if defined and len(segs) == 2 and self._is_question(segs, defined):
             return None
         if len(segs) == 2 and segs[0]["t"] == "prime" and not segs[0].get("at") or len(segs) == 2 and segs[0]["t"] == "prime" and T.free(segs[0]["at"]):
@@ -629,9 +799,43 @@ class Checker:
             return v
         if len(segs) >= 2 and segs[0]["t"] == "sym" and segs[0]["n"] in self.defs:
             pass
-        start = segs[0]
-        v = self._chain(i, segs[1:], start)
+        keep = self.prev, self.prev_line
+        v = self._chain(i, segs[1:], segs[0])
+        if self._starts_with_expression and keep[0] is not None and (v.status != "right" or self._pair(i, keep[0], segs[0], False).status != "right"):
+            # a calculation beside the main line: the main line stays where it was
+            self.prev, self.prev_line = keep
         return v
+
+    def _other_line(self, segs, defined):
+        """y = x^2 and later y - 4 = 4(x - 2): the equation of a tangent, not a claim about y."""
+        plain = [n for n in defined if self.defs[n][0] is None and self.defs[n][1]["t"] != "mat"]
+        if len(segs) != 2 or len(plain) != 1 or any(T.has(e, *SPECIAL) or T.has(e, "call", "dvar", "fn") for e in segs):
+            return False
+        n = plain[0]
+        try:
+            body = self.expand(self.defs[n][1])
+            x = only_variable(body)
+            f = T.sub(*segs)
+            flat = all(T.free(derivative(f, v)) & {x, n} == set() for v in (x, n))
+            return flat and bool(T.free(derivative(body, x)) & {x}) and x in T.free(f)
+        except (Unknown, Undefined):
+            return False
+
+    def _decomposition(self, segs):
+        """N/(x(x+1)) = A/x + B/(x+1): we work out A and B ourselves and test later lines with them."""
+        if len(segs) != 2:
+            return None
+        names = {n for n in T.free(segs[1]) if re.match(r"^[A-F](_\d)?$", n) and n not in self.defs and n not in T.free(segs[0])}
+        others = (T.free(segs[0]) | T.free(segs[1])) - names
+        if not names or names & self.seen or len(others) != 1 or self.eq or T.has(segs[0], *SPECIAL) or T.has(segs[1], *SPECIAL):
+            return None
+        got = attempt(3, _unknown_constants, segs[0], segs[1], next(iter(others)), sorted(names))
+        if not got:
+            return unsure("new_symbol")
+        for n, v in got.items():
+            self.defs[n] = (None, v)
+            self.solved[n] = v
+        return right("decomposition", points=0, notes=[])
 
     def _varies(self, n):
         """Takes at least two different values."""
@@ -700,7 +904,7 @@ class Checker:
             segs = [inline(e) for e in r["e"]]
         except Unknown:
             return unsure("implicit")
-        good = 0
+        good, bad = 0, []
         for q in NICE + ROUGH:
             x0 = to_mpf(q)
             for c in candidates({"or": [[{"e": [T.substitute(F, {"x": _const(q)}), T.num(0)], "o": ["="]}]], "empty": False}, "y", quick=True)[0][:2]:
@@ -712,12 +916,19 @@ class Checker:
                 for a, b in zip(vals, vals[1:]):
                     t = same(a, b)
                     if t is False:
-                        at = [{"name": "x", "value": show(q)}, {"name": "y", "value": show(c.value)}, {"name": "y'", "value": show(ev(slope, env))}]
-                        return wrong("implicit", proof={"type": "values", "at": at, "left": show(a), "right": show(b), "sides": True}, pair=None)
+                        try:
+                            m = ev(slope, env)
+                        except (Undefined, Unknown):
+                            continue
+                        bad.append((sum(len(show(v)) if is_exact(v) else 30 for v in (c.value, m, a, b)), q, c.value, m, a, b))
                     if t:
                         good += 1
-            if good >= 10:
+            if good >= 10 or len(bad) >= 12:
                 break
+        if bad:
+            _, q, y0, m, a, b = min(bad, key=lambda k: k[0])
+            at = [{"name": "x", "value": show(q)}, {"name": "y", "value": show(y0)}, {"name": "y'", "value": show(m)}]
+            return wrong("implicit", proof={"type": "values", "at": at, "left": show(a), "right": show(b), "sides": True}, pair=None)
         return right("same", points=good, notes=[]) if good >= 4 else unsure("implicit")
 
     # ---- equations -------------------------------------------------------------------------------------------
@@ -750,10 +961,12 @@ class Checker:
                 return unsure("new_symbol", name=sorted(extra)[0])
         if integers:
             stmt = _spread(stmt, integers)
+        self.loosened = None
         v = self._judge_equation(i, s, stmt, integers)
         if v.status == "right" and v.d["code"] == "case":
             return v
         if v.status == "right":
+            stmt = self.loosened or stmt
             eq["open"] = False
             eq["prev"] = stmt
             eq["lines"].append(i)
@@ -785,12 +998,16 @@ class Checker:
         r = relations(s)
         if len(r) != 1 or r[0]["e"][0]["t"] != "sym" or r[0]["e"][0]["n"] not in ("Delta", "D") or r[0]["e"][0]["n"] in self.eq["names"]:
             return None
-        X = next(iter(self.eq["names"])) if len(self.eq["names"]) == 1 else None
-        if X is None:
+        unknown = sorted(self.eq["names"] - PARAMETERS) or sorted(self.eq["names"])
+        if len(unknown) != 1:
             return unsure("new_symbol")
-        segs = [e for e in r[0]["e"][1:] if not T.free(e)]
+        X = unknown[0]
+        params = self.eq["names"] - {X}
+        segs = [e for e in r[0]["e"][1:] if T.free(e) <= params]
         if not segs:
             return given("definition")
+        if params:
+            return self._discriminant_letters(segs, X)
         for q in reversed(self.eq["trusted"]):
             rel = relations(q)
             if len(rel) != 1:
@@ -812,6 +1029,24 @@ class Checker:
             return right("discriminant", points=0, notes=[])
         return unsure("unknown")
 
+    def _discriminant_letters(self, segs, x):
+        """m x^2 + 2x + 1 = 0 has the discriminant 4 - 4m"""
+        rel = relations(self.eq["orig"])
+        if len(rel) != 1:
+            return unsure("unknown")
+        p = attempt(2, lambda: sp.Poly(sp.expand(sp.fraction(sp.together(to_sympy(T.sub(*rel[0]["e"][:2]))))[0]), symbol(x)))
+        if p is None or p.degree() != 2:
+            return unsure("unknown")
+        a, b, c = p.all_coeffs()
+        d = sp.expand(b * b - 4 * a * c)
+        for e in segs:
+            v = attempt(2, to_sympy, e)
+            if v is None or not v.free_symbols and d.free_symbols:
+                return unsure("claim_or_question")  # Delta = 0 asks for the parameter
+            if sp.expand(v - d) != 0:
+                return unsure("unknown")
+        return right("discriminant", points=0, notes=[])
+
     def _judge_equation(self, i, raw, new, integers):
         names = self.eq["names"]
         if not names:
@@ -829,8 +1064,12 @@ class Checker:
         names = self.eq["names"]
         unknowns = sorted(names - PARAMETERS, key=lambda n: ("xyztuvw".find(n) % 99, n)) or [self._isolated() or sorted(names)[0]]
         iso = self._isolated()
+        main = set("xyztuvw") & names
+        if main and not statement_names(new) & main and all(statement_names(q) & main for q in self.eq["trusted"]):
+            # the unknown is gone and only a condition on the letters is left
+            return self._letters_only(i, raw, new, main)
         if iso and iso not in unknowns:
-            unknowns = [iso]
+            unknowns = [iso, *unknowns]
         notes, points = set(), 0
         doubt = None
         for x in unknowns[:3]:
@@ -859,7 +1098,9 @@ class Checker:
         if not eq.get("open") or len(relations(stmt)) != 1 or len(stmt["or"]) != 1 or relations(stmt)[0]["o"] != ["="]:
             return False
         names = sorted(eq["names"] | statement_names(stmt))
-        if not set(names) <= set("xyzwt") or len(names) < 2:
+        r = relations(stmt)[0]
+        solved = r["e"][0]["t"] == "sym" and r["e"][0]["n"] not in T.free(r["e"][1])
+        if len(names) < 2 or solved and not set(names) <= set("xyzwt"):
             return False  # a formula solved for another letter
         a = attempt(2, linear_rows, eq["orig"], names)
         b = attempt(2, linear_rows, stmt, names)
@@ -871,6 +1112,23 @@ class Checker:
         eq.update(orig=both, prev=both, trusted=[both], names=set(names))
         eq.pop("points", None)
         return True
+
+    def _letters_only(self, i, raw, new, main):
+        """a x = b x to a = b: wrong when a solution with other letters is lost, otherwise not for us to say."""
+        orig = self.eq["orig"]
+        if len(relations(orig)) == 1 and len(relations(orig)[0]["e"]) == 2:
+            for x in sorted(main):
+                zero = map_statement(orig, lambda e: T.substitute(e, {x: T.num(0)}))
+                left, right_ = relations(zero)[0]["e"]
+                if not (T.free(left) | T.free(right_)) - (self.eq["names"] - main) and compare(left, right_, self.assumptions).kind == "same":
+                    # x = 0 solves the problem for every choice of the letters
+                    others = sorted(self.eq["names"] - {x})
+                    env = {n: Fraction(k) for n, k in zip(others, (2, 3, 5, 7, 11))}
+                    point = {**{n: to_mpf(v) for n, v in env.items()}, x: mpf(0)}
+                    if truth(orig, point)[0] is True and truth(new, point)[0] is False:
+                        at = [{"name": x, "value": "0"}] + [{"name": n, "value": show(v)} for n, v in env.items()]
+                        return wrong("lost", proof={"type": "lost", "at": at, **self._sides(orig, new=new, env=point)}, kind="divided_by_zero", factor_tree=T.sym(x))
+        return unsure("unrelated")
 
     def _isolated(self):
         for s in reversed(self.lines):
@@ -919,6 +1177,21 @@ class Checker:
         final = i == self.last
         at = lambda c: [{"name": x, "value": self._cand(c)}] + [{"name": k, "value": show(v)} for k, v in others.items()]  # noqa: E731
 
+        if lost and any(sum(1 for r in alt if "=" in r["o"]) > 1 for alt in raw["or"]):
+            # x = 3 ve x = -3 : one unknown can't have two values at once, "or" is meant
+            loose = {**raw, "or": [[r] for alt in raw["or"] for r in alt]}
+            v = self._one_unknown(i, loose, {**new, "or": [[r] for alt in new["or"] for r in alt]}, x, others, table)
+            if v.status == "right":
+                v.d["notes"] = sorted({*v.d.get("notes", ()), "and_or"})
+                self.loosened = {**new, "or": [[r] for alt in new["or"] for r in alt]}
+            elif v.status == "wrong" and v.d["code"] == "lost" and len(v.d["eq"]["lost"]) == len(lost):
+                v = None
+            if v is not None:
+                return v
+        if lost and self._indexed(raw, x) and kept and not added:
+            rest = [d for d, _ in lost if not self._covered(i, x, base, d, table)]
+            self.cases.append(new)
+            return right("case", points=kept, notes=["case"] if not rest else []) if not (final and rest) else unsure("cases")
         if lost:
             c, why = lost[0]
             near = [d for d in cn if abs(d.value - c.value) <= max(abs(c.value), 1) * mpf("0.012")]
@@ -927,6 +1200,8 @@ class Checker:
             if all(self._covered(i, x, base, d, table) for d, _ in lost) and (kept or cn) and not added:
                 self.cases.append(cur if table is None else new)
                 return right("case", points=kept, notes=["case"])
+            if kept and not added and self._only_turns(orig, [d for d, _ in lost], cn):
+                return unsure("period")
             return wrong("lost", proof={"type": "lost", "at": at(c), **self._sides(orig, new=cur, env={**base, x: c.value})},
                          eq={"x": x, "lost": [d for d, _ in lost], "added": [d for d, _, _ in added], "prev": prev, "new": cur, "orig": orig})
         solved = self._is_solved(cur, x)
@@ -962,9 +1237,22 @@ class Checker:
                 return unsure("unknown")
         return right("solutions", points=max(1, kept), notes=notes, solutions=kept, complete=complete)
 
+    def _only_turns(self, orig, lost, found):
+        """Every missing solution is a listed one after whole turns: the range may simply not have been typed."""
+        fns = {m["n"] for r in relations(orig) for e in r["e"] for m in T.walk(e) if m["t"] == "fn"}
+        if not fns & {"sin", "cos", "tan", "cot"}:
+            return False
+        turn = 2 * mp.pi
+        return all(any(abs((d.value - c.value) / turn - mp.nint((d.value - c.value) / turn)) < mpf(10) ** -12 for c in found) for d in lost)
+
+    def _indexed(self, raw, x):
+        """x_1 = 2 on a line of its own names one root and leaves the others for later."""
+        r = relations(raw)
+        return len(r) == 1 and r[0]["e"][0]["t"] == "sym" and "_" in r[0]["e"][0]["n"] and r[0]["e"][0]["n"].split("_")[0] == x
+
     def _cand(self, c):
         if c.exact is not None:
-            s = sp.latex(sp.radsimp(c.exact) if not c.exact.is_Rational else c.exact)
+            s = sp.latex(sp.radsimp(c.exact) if not c.exact.is_Rational else c.exact, ln_notation=True)
             if len(s) < 60:
                 return s
         return show(c.value)
@@ -1182,7 +1470,13 @@ class Checker:
 
     def _row_step(self, i, s, e):
         v = judge_rows(self.rows, e, s["ops"])
-        if v["status"] == "right":
+        if self.gap and v["status"] == "wrong" and v["code"] == "row":
+            # the operation may start from a matrix on a line we couldn't read
+            again = judge_rows(self.rows, e, [])
+            v = again if again["status"] == "wrong" else {"status": "unsure", "code": "after_gap"}
+        if v["status"] == "right" or v["code"] == "after_gap":
+            self.gap = False
+        if v["status"] == "right" or v["code"] == "after_gap":
             self.rows, self.prev, self.prev_line = e, e, i
         return Verdict(v.pop("status"), v.pop("code"), **v)
 
@@ -1223,7 +1517,8 @@ class Checker:
     # ---- proofs ------------------------------------------------------------------------------------------------------
 
     def _at(self, env):
-        return [{"name": k, "value": show(v)} for k, v in env.items() if not k.startswith("d_")]
+        is_const = self._constants()
+        return [{"name": k, "value": show(v)} for k, v in env.items() if not k.startswith("d_") and not (is_const(k) and self._origin_is_family())]
 
     def _value_proof(self, res):
         if isinstance(res.a, Mat) and isinstance(res.b, Mat):
@@ -1260,12 +1555,21 @@ def _entries(stmt):
     return {**stmt, "or": out}
 
 
+def _is_matrix(n):
+    """det(A)/5 is a number although there is a matrix in it."""
+    if n["t"] == "mat":
+        return True
+    if n["t"] == "fn" and n["n"] in ("det", "abs"):
+        return False
+    return any(_is_matrix(c) for c in T.children(n))
+
+
 def _symbolic_matrix(n):
     """Entries of a product, sum or multiple of matrices as trees; None for a number."""
     t = n["t"]
     if t == "mat":
         return n["r"]
-    if not T.has(n, "mat") or t == "fn" and n["n"] in ("det", "abs"):
+    if not _is_matrix(n):
         return None
     if t == "neg":
         return [[T.neg(c) for c in r] for r in _symbolic_matrix(n["a"])]
@@ -1288,6 +1592,22 @@ def _symbolic_matrix(n):
                 out = [[T.add(*[T.mul(x, y) for x, y in zip(row, col)]) for col in zip(*m)] for row in out]
         return [[T.mul(*k, c) for c in r] for r in out] if k else out
     raise Unknown("matrix equation")
+
+
+def body_is_number(n):
+    return not T.free(n) and not T.has(n, "mat", *SPECIAL)
+
+
+def _unknown_constants(left, right, x, names):
+    from .symbolic import from_sympy
+    X = symbol(x)
+    top = sp.fraction(sp.together(to_sympy(left) - to_sympy(right)))[0]
+    eqs = sp.Poly(sp.expand(top), X).coeffs()
+    U = [symbol(n) for n in names]
+    sol = sp.solve(eqs, U, dict=True)
+    if len(sol) != 1 or set(sol[0]) != set(U) or any(v.free_symbols for v in sol[0].values()):
+        return None
+    return {n: from_sympy(sol[0][u]) for n, u in zip(names, U)}
 
 
 def _names(rel):
@@ -1416,6 +1736,7 @@ def run(lines, stop=True, seconds=STEP_SECONDS):
         for i, s in enumerate(lines):
             if s is None:
                 out.append(unsure("unread"))
+                c.gap = True
                 continue
             try:
                 with limit(seconds):

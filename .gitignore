@@ -16,3 +16,4 @@ playwright-report/
 public/engine/
 public/pyodide/
 .cache/
+public/engine-licences.txt

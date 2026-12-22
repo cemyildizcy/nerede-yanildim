@@ -291,3 +291,27 @@ def rational(n):
     except (OverflowError, ZeroDivisionError):
         return None
     return None
+
+
+def tidy(n):
+    """x^1, e^x + 0, -(-6) and the like written the way a person would."""
+    n = rebuild(n, tidy)
+    t = n["t"]
+    if t == "add":
+        return add(*n["a"])
+    if t == "mul":
+        return mul(*n["a"])
+    if t == "neg":
+        return neg(n["a"])
+    if t == "pow":
+        return num(1) if is_num(n["b"], 0) else pow_(n["a"], n["b"])
+    if t == "div":
+        a, b = n["a"], n["b"]
+        sign = (a["t"] == "neg") != (b["t"] == "neg")
+        a, b = (q["a"] if q["t"] == "neg" else q for q in (a, b))
+        if a["t"] == b["t"] == "num" and "." not in a["v"] + b["v"] and int(b["v"]) and int(a["v"]) % int(b["v"]) == 0:
+            out = num(int(a["v"]) // int(b["v"]))
+        else:
+            out = div(a, b)
+        return neg(out) if sign else out
+    return n

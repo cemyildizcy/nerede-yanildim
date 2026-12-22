@@ -1,0 +1,405 @@
+# Right solutions by the independent reviewer of 22 December 2026, who set out to find false alarms.
+# 40 of them were called wrong at first. Same format as own-cases.txt.
+
+## simplify
+(x^2-9)/(x^2-6x+9) ;; = ((x-3)(x+3))/(x-3)^2 ;; = (x+3)/(x-3)
+\frac{1}{x-1}-\frac{1}{x+1} ;; =\frac{(x+1)-(x-1)}{(x-1)(x+1)} ;; =\frac{2}{x^2-1}
+(a+b)^3 - (a-b)^3 ;; = (a^3+3a^2b+3ab^2+b^3) - (a^3-3a^2b+3ab^2-b^3) ;; = 6a^2b + 2b^3 ;; = 2b(3a^2+b^2)
+sqrt(50)+sqrt(18)-sqrt(8) ;; = 5√2 + 3√2 - 2√2 ;; = 6√2
+sin^4 x - cos^4 x ;; = (sin^2 x - cos^2 x)(sin^2 x + cos^2 x) ;; = sin^2 x - cos^2 x ;; = -cos 2x
+1/(1+tan^2 x) ;; = 1/sec^2 x ;; = cos^2 x
+(sin x)/(1+cos x) + (1+cos x)/(sin x) ;; = (sin^2 x + (1+cos x)^2)/(sin x (1+cos x)) ;; = (2+2cos x)/(sin x(1+cos x)) ;; = 2/sin x ;; = 2 csc x
+ln(x^3) - ln(x) ;; = 3ln x - ln x ;; = 2 ln x
+log_2 8 + log_2 4 ;; = 3 + 2 ;; = 5
+(2^(n+2) - 2^n)/2^(n-1) ;; = 2^n(4-1)/2^(n-1) ;; = 3*2 ;; = 6
+x > 0 ;; sqrt(x^4+x^2) ;; = sqrt(x^2(x^2+1)) ;; = x sqrt(x^2+1)
+1/(sqrt(x+1)-sqrt(x)) ;; = (sqrt(x+1)+sqrt(x))/((x+1)-x) ;; = sqrt(x+1)+sqrt(x)
+(x^3-8)/(x-2) ;; = ((x-2)(x^2+2x+4))/(x-2) ;; = x^2+2x+4
+2 sin x cos x + 1 ;; = sin 2x + 1 ;; = (sin x + cos x)^2
+\frac{x^{2}-4}{x+2}\cdot\frac{1}{x} ;; =\frac{(x-2)(x+2)}{x(x+2)} ;; =\frac{x-2}{x} ;; =1-\frac{2}{x}
+0,5x + 1,5x ;; = 2x
+e^(2 ln x) ;; = e^(ln x^2) ;; = x^2
+|x|^2 ;; = x^2
+cos(3x) ;; = cos(2x+x) ;; = cos 2x cos x - sin 2x sin x ;; = (2cos^2 x - 1)cos x - 2 sin^2 x cos x ;; = 4cos^3 x - 3cos x
+(3+√5)/(3-√5) ;; = (3+√5)^2/(9-5) ;; = (14+6√5)/4 ;; = (7+3√5)/2
+## equation
+2x^2 - 8 = 0 ;; 2x^2 = 8 ;; x^2 = 4 ;; x = ±2
+x^2 + 4x + 1 = 0 ;; Δ = 16 - 4 = 12 ;; x = (-4 ± √12)/2 ;; x = -2 ± √3
+x^2+6x+5=0 ;; (x+3)^2 - 4 = 0 ;; (x+3)^2 = 4 ;; x+3 = ±2 ;; x = -1 veya x = -5
+sqrt(x+3) = x - 3 ;; x+3 = x^2-6x+9 ;; x^2-7x+6=0 ;; (x-1)(x-6)=0 ;; x=1 veya x=6 ;; x = 6
+|2x-1| = 5 ;; 2x-1=5 veya 2x-1=-5 ;; 2x = 6 veya 2x = -4 ;; x=3 veya x=-2
+ln(x)+ln(x-2)=ln 8 ;; ln(x(x-2)) = ln 8 ;; x^2-2x = 8 ;; x^2-2x-8=0 ;; (x-4)(x+2)=0 ;; x=4
+4^x - 5*2^x + 4 = 0 ;; u = 2^x ;; u^2 - 5u + 4 = 0 ;; (u-1)(u-4)=0 ;; u = 1 veya u = 4 ;; 2^x=1 veya 2^x=4 ;; x=0 veya x=2
+x^4 - 5x^2 + 4 = 0 ;; t = x^2 ;; t^2-5t+4=0 ;; t=1 veya t=4 ;; x^2=1 veya x^2=4 ;; x=±1 veya x=±2
+x^3 = x ;; x^3 - x = 0 ;; x(x^2-1) = 0 ;; x(x-1)(x+1)=0 ;; x = 0, x = 1, x = -1
+2/(x-1) = 3/(x+1) ;; 2(x+1) = 3(x-1) ;; 2x+2 = 3x-3 ;; x = 5
+x/(x-2) = 2/(x-2) ;; x = 2 ;; çözüm yok
+x^2 + x + 1 = 0 ;; Δ = 1 - 4 = -3 ;; çözüm yok
+3x - 7 = 2x + 5 ;; 3x - 2x = 5 + 7 ;; x = 12
+\frac{x+1}{2}-\frac{x-1}{3}=1 ;; 3(x+1)-2(x-1)=6 ;; 3x+3-2x+2=6 ;; x+5=6 ;; x=1
+log_3(x-1) = 2 ;; x - 1 = 3^2 ;; x = 10
+e^(2x) = 5 ;; 2x = ln 5 ;; x = (ln 5)/2
+a x + b = c ;; a x = c - b ;; x = (c-b)/a
+x^2 = 3x ;; x^2 - 3x = 0 ;; x(x-3) = 0 ;; x = 0 veya x = 3
+x^2 - 2x = 0 ;; x = 0 ve x = 2
+x^2-5x+6=0 ;; x_1 = 2, x_2 = 3
+x^2-5x+6=0 ;; Ç.K. = {2, 3}
+x^2-5x+6=0 ;; x \in \{2,3\}
+2^(x+1) = 16 ;; 2^(x+1) = 2^4 ;; x+1 = 4 ;; x = 3
+sqrt(2x+1) = 3 ;; 2x+1=9 ;; 2x=8 ;; x=4
+x^3 - 6x^2 + 11x - 6 = 0 ;; (x-1)(x^2-5x+6)=0 ;; (x-1)(x-2)(x-3)=0 ;; x=1 veya x=2 veya x=3
+x = 5x - 8 ;; -4x = -8 ;; x = 2
+x^2-5x+6=0 ;; a=1, b=-5, c=6 ;; Δ = b^2-4ac = 25-24 = 1 ;; x = (5±1)/2 ;; x=3 veya x=2
+x+1/x = 2 ;; x^2+1 = 2x ;; (x-1)^2=0 ;; x=1
+## system
+x+y=5; x-y=1 ;; 2x = 6 ;; x=3 ;; y=2
+2x+3y=7; x-y=1 ;; x = y+1 ;; 2(y+1)+3y=7 ;; 5y+2=7 ;; y=1 ;; x=2
+\begin{cases}3x+2y=12\\x-y=-1\end{cases} ;; 3x+2y=12; 2x-2y=-2 ;; 5x=10 ;; x=2 ;; y=3
+x+y+z=6; x-y+z=2; 2x+y-z=1 ;; 2y=4 ;; y=2 ;; x+z=4; 2x-z=-1 ;; 3x=3 ;; x=1 ;; z=3
+x^2+y^2=25; y=x+1 ;; x^2+(x+1)^2=25 ;; 2x^2+2x-24=0 ;; x^2+x-12=0 ;; x=3 veya x=-4 ;; x=3, y=4 veya x=-4, y=-3
+x+y=2; 2x+2y=5 ;; 2x+2y=4; 2x+2y=5 ;; 0=1 ;; çözüm yok
+4x-2y=10; x+y=1 ;; 2x-y=5; x+y=1 ;; 3x=6 ;; x=2; y=-1
+x+2y=4; 3x-y=5 ;; Δ = det([1,2;3,-1]) = -7 ;; x = det([4,2;5,-1])/(-7) = 2 ;; y = 1
+x+y=3; xy=2 ;; y=3-x ;; x(3-x)=2 ;; x^2-3x+2=0 ;; x=1 veya x=2 ;; (x=1, y=2) veya (x=2, y=1)
+2a+b=4; a-b=-1 ;; 3a=3 ;; a=1 ;; b=2
+## derivative
+f(x) = x^2 sin x ;; f'(x) = 2x sin x + x^2 cos x ;; f'(x) = x(2 sin x + x cos x)
+y = ln(sin x) ;; y' = cos x/sin x ;; y' = cot x
+y = x^x ;; ln y = x ln x ;; y'/y = ln x + 1 ;; y' = x^x (ln x + 1)
+x^2 + y^2 = 25 ;; 2x + 2y y' = 0 ;; y' = -x/y
+x^2 + xy + y^2 = 7 ;; 2x + y + x y' + 2y y' = 0 ;; y'(x+2y) = -(2x+y) ;; y' = -(2x+y)/(x+2y)
+d/dx (e^(x^2)) ;; = e^(x^2) * d/dx(x^2) ;; = 2x e^(x^2)
+\frac{d}{dx}\left(\frac{x}{x^2+1}\right) ;; =\frac{1\cdot(x^2+1)-x\cdot 2x}{(x^2+1)^2} ;; =\frac{1-x^2}{(x^2+1)^2}
+f(x)=sqrt(x^2+1) ;; f'(x) = (1/2)(x^2+1)^(-1/2)*2x ;; f'(x) = x/sqrt(x^2+1)
+y = arctan(1/x) ;; y' = 1/(1+1/x^2) * (-1/x^2) ;; y' = -1/(x^2+1)
+y = (x^2+1)^3 ;; u = x^2+1 ;; dy/dx = 3u^2 * du/dx ;; dy/dx = 3(x^2+1)^2 * 2x ;; dy/dx = 6x(x^2+1)^2
+f(x) = 3x^4 - 2x + 7 ;; f'(x) = 12x^3 - 2 ;; f''(x) = 36x^2
+f(x) = x e^x ;; f'(x) = e^x + x e^x ;; f''(x) = 2e^x + x e^x ;; f''(0) = 2
+y = sin^2(3x) ;; y' = 2 sin 3x * cos 3x * 3 ;; y' = 6 sin 3x cos 3x ;; y' = 3 sin 6x
+x^3 + y^3 = 6xy ;; 3x^2 + 3y^2 y' = 6y + 6x y' ;; x^2 + y^2 y' = 2y + 2x y' ;; y'(y^2-2x) = 2y - x^2 ;; y' = (2y-x^2)/(y^2-2x)
+y = (x+1)^2 (x-3)^3 ;; ln y = 2 ln(x+1) + 3 ln(x-3) ;; y'/y = 2/(x+1) + 3/(x-3) ;; y' = (x+1)^2 (x-3)^3 (2/(x+1)+3/(x-3))
+y = x^(sin x) ;; ln y = sin x ln x ;; (1/y) y' = cos x ln x + sin x / x ;; y' = x^(sin x) (cos x ln x + (sin x)/x)
+f(x) = 2^x ;; f'(x) = 2^x ln 2
+y = log_2 x ;; y = ln x/ln 2 ;; y' = 1/(x ln 2)
+y=\sin(xy) ;; y'=\cos(xy)(y+xy') ;; y'-x\cos(xy)y'=y\cos(xy) ;; y'=\frac{y\cos(xy)}{1-x\cos(xy)}
+(x^2 e^(3x))' ;; = 2x e^(3x) + 3x^2 e^(3x) ;; = x e^(3x)(2+3x)
+f(x) = tan x ;; f(x) = sin x/cos x ;; f'(x) = (cos^2 x + sin^2 x)/cos^2 x ;; f'(x) = 1/cos^2 x ;; f'(x) = sec^2 x
+e^y = x ;; e^y y' = 1 ;; y' = 1/e^y ;; y' = 1/x
+f(x) = x^3 - 3x ;; f'(x) = 3x^2 - 3 ;; 3x^2 - 3 = 0 ;; x^2 = 1 ;; x = ±1
+f(x)=ln((x+1)/(x-1)) ;; f(x) = ln(x+1) - ln(x-1) ;; f'(x) = 1/(x+1) - 1/(x-1) ;; f'(x) = -2/(x^2-1)
+
+## indefinite
+int x e^x dx ;; u = x, dv = e^x dx ;; du = dx, v = e^x ;; = x e^x - int e^x dx ;; = x e^x - e^x + C
+int 2x cos(x^2) dx ;; u = x^2 ;; du = 2x dx ;; = int cos u du ;; = sin u + C ;; = sin(x^2) + C
+int x/(x^2+1) dx ;; u = x^2+1, du = 2x dx ;; = 1/2 int du/u ;; = 1/2 ln|u| + C ;; = 1/2 ln(x^2+1) + C
+int ln x dx ;; = x ln x - int x * 1/x dx ;; = x ln x - int dx ;; = x ln x - x + C
+\int \frac{1}{x^2-1}dx ;; =\frac12\int\left(\frac{1}{x-1}-\frac{1}{x+1}\right)dx ;; =\frac12\ln|x-1|-\frac12\ln|x+1|+C ;; =\frac12\ln\left|\frac{x-1}{x+1}\right|+C
+int (3x+5)/((x+1)(x+2)) dx ;; (3x+5)/((x+1)(x+2)) = A/(x+1) + B/(x+2) ;; 3x+5 = A(x+2)+B(x+1) ;; A = 2, B = 1 ;; = int (2/(x+1) + 1/(x+2)) dx ;; = 2 ln|x+1| + ln|x+2| + C
+int sin^2 x dx ;; = int (1-cos 2x)/2 dx ;; = x/2 - sin(2x)/4 + C
+int tan x dx ;; = int sin x/cos x dx ;; = -ln|cos x| + C ;; = ln|sec x| + C
+int sin^3 x dx ;; = int (1-cos^2 x) sin x dx ;; u = cos x ;; du = -sin x dx ;; = -int (1-u^2) du ;; = -u + u^3/3 + C ;; = -cos x + (cos^3 x)/3 + C
+int e^x sin x dx ;; I = e^x sin x - int e^x cos x dx ;; I = e^x sin x - e^x cos x - I ;; 2I = e^x (sin x - cos x) ;; I = e^x (sin x - cos x)/2 + C
+I = int e^x cos x dx ;; I = e^x cos x + int e^x sin x dx ;; I = e^x cos x + e^x sin x - I ;; 2I = e^x(cos x + sin x) ;; I = e^x(cos x+sin x)/2 + C
+int 1/(x^2+4) dx ;; = 1/4 int 1/(1+(x/2)^2) dx ;; = 1/2 arctan(x/2) + C
+int 1/sqrt(4-x^2) dx ;; x = 2 sin t ;; dx = 2 cos t dt ;; = int 2cos t/(2 cos t) dt ;; = t + C ;; = arcsin(x/2) + C
+int x sqrt(x+1) dx ;; u = x+1 ;; = int (u-1) sqrt(u) du ;; = int (u^(3/2) - u^(1/2)) du ;; = 2/5 u^(5/2) - 2/3 u^(3/2) + C ;; = 2/5 (x+1)^(5/2) - 2/3 (x+1)^(3/2) + C
+int (x^3 - 2x + 1) dx ;; = x^4/4 - x^2 + x + c
+int x^2 e^x dx ;; = x^2 e^x - 2 int x e^x dx ;; = x^2 e^x - 2(x e^x - e^x) + C ;; = e^x(x^2-2x+2) + C
+int (x+1)^2 dx ;; = (x+1)^3/3 + C ;; = x^3/3 + x^2 + x + C
+int sec^2 x tan x dx ;; = tan^2 x/2 + C ;; = sec^2 x/2 + C
+int 1/(x ln x) dx ;; u = ln x ;; du = 1/x dx ;; = int 1/u du ;; = ln|u| + C ;; = ln|ln x| + C
+int dx/(2x+3) ;; = 1/2 ln|2x+3| + C
+\int x\cos x\,dx ;; =x\sin x-\int \sin x\,dx ;; =x\sin x+\cos x+C
+int x^2/(x+1) dx ;; = int (x - 1 + 1/(x+1)) dx ;; = x^2/2 - x + ln|x+1| + C
+int 5^x dx ;; = 5^x/ln 5 + C
+int cos x sin x dx ;; = 1/2 int sin 2x dx ;; = -1/4 cos 2x + C
+int 1/sqrt(x) dx ;; = int x^(-1/2) dx ;; = 2 sqrt(x) + C
+int 1/x^2 dx ;; = -1/x + C
+int arctan x dx ;; = x arctan x - int x/(1+x^2) dx ;; = x arctan x - ln(1+x^2)/2 + C
+int ln(x)/x dx ;; = (ln x)^2/2 + C
+int ln(x)/x dx ;; = ln^2 x / 2 + C
+int (2x+1)/(x^2+x+5) dx ;; = ln(x^2+x+5) + C
+## definite
+int_0^1 x^2 dx ;; = [x^3/3]_0^1 ;; = 1/3 - 0 ;; = 1/3
+int_0^(pi/2) sin x cos x dx ;; u = sin x ;; = int_0^1 u du ;; = 1/2
+\int_{0}^{\pi}\sin x\,dx ;; =\left[-\cos x\right]_{0}^{\pi} ;; =-\cos\pi+\cos 0 ;; =1+1 ;; =2
+int_1^e ln x dx ;; = [x ln x - x]_1^e ;; = (e - e) - (0 - 1) ;; = 1
+int_0^1 x e^x dx ;; = [x e^x]_0^1 - int_0^1 e^x dx ;; = e - (e - 1) ;; = 1
+int_0^2 |x-1| dx ;; = int_0^1 (1-x) dx + int_1^2 (x-1) dx ;; = 1/2 + 1/2 ;; = 1
+int_0^inf e^(-x) dx ;; = lim_(b->inf) int_0^b e^(-x) dx ;; = lim_(b->inf) (1 - e^(-b)) ;; = 1
+int_0^1 2x/(1+x^2) dx ;; = ln(1+x^2)|_0^1 ;; = ln 2 - ln 1 ;; = ln 2
+int_(-1)^1 x^3 dx ;; = 0
+int_0^4 sqrt(x) dx ;; = [2/3 x^(3/2)]_0^4 ;; = 2/3 * 8 ;; = 16/3
+int_0^1 1/(1+x^2) dx ;; = arctan 1 - arctan 0 ;; = π/4
+int_0^2 x sqrt(4-x^2) dx ;; u = 4-x^2 ;; du = -2x dx ;; = -1/2 int_4^0 sqrt(u) du ;; = 1/2 int_0^4 sqrt(u) du ;; = 1/2 [2/3 u^(3/2)]_0^4 ;; = 8/3
+int_1^2 (x^2+1)/x dx ;; = int_1^2 (x + 1/x) dx ;; = [x^2/2 + ln x]_1^2 ;; = 2 + ln 2 - 1/2 ;; = 3/2 + ln 2
+int_0^(pi) sin^2 x dx ;; = 1/2 int_0^(pi) (1 - cos 2x) dx ;; = 1/2 [x - sin(2x)/2]_0^(pi) ;; = pi/2
+int_2^3 1/(x(x-1)) dx ;; = int_2^3 (1/(x-1) - 1/x) dx ;; = [ln((x-1)/x)]_2^3 ;; = ln(2/3) - ln(1/2) ;; = ln(4/3)
+## limit
+lim_(x->0) sin(3x)/x ;; = 3 lim_(x->0) sin(3x)/(3x) ;; = 3*1 ;; = 3
+lim_(x->2) (x^2-4)/(x-2) ;; = lim_(x->2) (x+2) ;; = 4
+lim_(x->0) (1-cos x)/x^2 ;; = lim_(x->0) sin x/(2x) ;; = lim_(x->0) cos x/2 ;; = 1/2
+lim_(x->inf) (3x^2+x)/(2x^2-5) ;; = lim_(x->inf) (3+1/x)/(2-5/x^2) ;; = 3/2
+lim_(x->inf) (1+1/x)^x ;; = e
+lim_(x->inf) (sqrt(x^2+x)-x) ;; = lim_(x->inf) x/(sqrt(x^2+x)+x) ;; = lim_(x->inf) 1/(sqrt(1+1/x)+1) ;; = 1/2
+lim_(x->0^+) x ln x ;; = lim_(x->0^+) ln x/(1/x) ;; = lim_(x->0^+) (1/x)/(-1/x^2) ;; = lim_(x->0^+) (-x) ;; = 0
+lim_(x->0) (e^x-1-x)/x^2 ;; = 0/0 ;; = lim_(x->0) (e^x-1)/(2x) ;; = 1/2
+\lim_{x\to 0}\frac{\tan x-\sin x}{x^3} ;; =\lim_{x\to 0}\frac{\sin x(1-\cos x)}{x^3\cos x} ;; =\frac{1}{2}
+lim_(x->0) |x|/x ;; limit yok
+lim_(x->0^-) 1/x ;; = -inf
+lim_(x->1) (x^3-1)/(x-1) ;; = lim_(x->1) (x^2+x+1) ;; = 1+1+1 ;; = 3
+lim_(x->0) x sin(1/x) ;; = 0
+lim_(x->0^+) x^x ;; = lim_(x->0^+) e^(x ln x) ;; = e^0 ;; = 1
+L = lim_(x->inf) (1+2/x)^x ;; ln L = lim_(x->inf) x ln(1+2/x) ;; ln L = 2 ;; L = e^2
+lim_(x->4) (sqrt(x)-2)/(x-4) ;; = lim_(x->4) (sqrt x - 2)/((sqrt x-2)(sqrt x+2)) ;; = lim_(x->4) 1/(sqrt x+2) ;; = 1/4
+lim_(h->0) ((x+h)^2-x^2)/h ;; = lim_(h->0) (2xh+h^2)/h ;; = lim_(h->0) (2x+h) ;; = 2x
+## matrix
+[1,2;3,4]*[5,6;7,8] ;; = [1*5+2*7, 1*6+2*8; 3*5+4*7, 3*6+4*8] ;; = [19,22;43,50]
+\begin{pmatrix}1&2\\0&1\end{pmatrix}\begin{pmatrix}3\\4\end{pmatrix} ;; =\begin{pmatrix}11\\4\end{pmatrix}
+A = [1,2;3,4] ;; B = [0,1;1,0] ;; AB = [2,1;4,3] ;; BA = [3,4;1,2] ;; AB - BA = [-1,-3;3,1]
+A = [2,1;1,1] ;; det(A) = 1 ;; A^-1 = [1,-1;-1,2]
+[1,2;3,4]^-1 ;; = 1/(-2) [4,-2;-3,1] ;; = [-2,1;3/2,-1/2]
+A = [1,2;3,4] ;; A^T = [1,3;2,4] ;; A A^T = [5,11;11,25]
+2[1,2;3,4] - [1,0;0,1] ;; = [2,4;6,8] - [1,0;0,1] ;; = [1,4;6,7]
+A=[1,1;0,1] ;; A^2 = [1,2;0,1] ;; A^3 = [1,3;0,1]
+## determinant
+det([2,3;1,4]) ;; = 2*4 - 3*1 ;; = 5
+det([1,2,3;4,5,6;7,8,10]) ;; = 1*det([5,6;8,10]) - 2*det([4,6;7,10]) + 3*det([4,5;7,8]) ;; = 1*2 - 2*(-2) + 3*(-3) ;; = 2+4-9 ;; = -3
+\begin{vmatrix}1&2\\3&4\end{vmatrix} ;; =4-6 ;; =-2
+det([1,2,3;0,4,5;0,0,6]) ;; = 1*4*6 ;; = 24
+det([1,2,3;2,4,7;1,1,1]) ;; = det([1,2,3;0,0,1;0,-1,-2]) ;; = -det([1,2,3;0,-1,-2;0,0,1]) ;; = 1
+det([a,b;c,d]) ;; = a d - b c
+det([2-k,1;1,2-k]) = 0 ;; (2-k)^2 - 1 = 0 ;; k^2-4k+3=0 ;; k=1 veya k=3
+det([1,2,3;4,5,6;7,8,9]) ;; = 45+84+96-105-48-72 ;; = 0
+## rows
+[1,2|5;3,4|6] ;; R2 -> R2 - 3R1 : [1,2|5;0,-2|-9] ;; R2 -> R2/(-2) : [1,2|5;0,1|9/2] ;; R1 -> R1 - 2R2 : [1,0|-4;0,1|9/2] ;; x = -4, y = 9/2
+[2,4;1,3] ;; R1 <-> R2 : [1,3;2,4] ;; ~ [1,3;0,-2] ;; ~ [1,0;0,1]
+[1,1,1;2,3,4;1,2,4] ;; ~ [1,1,1;0,1,2;0,1,3] ;; ~ [1,1,1;0,1,2;0,0,1] ;; ~ [1,0,0;0,1,0;0,0,1]
+[1,2|3;2,4|7] ;; ~ [1,2|3;0,0|1] ;; çözüm yok
+x+y=3; 2x-y=0 ;; [1,1|3;2,-1|0] ;; ~ [1,1|3;0,-3|-6] ;; ~ [1,1|3;0,1|2] ;; ~ [1,0|1;0,1|2] ;; x=1, y=2
+[1,2;3,4] ;; R2 -> 3R1 - R2 : [1,2;0,2]
+[1,2;3,4] ;; S2 -> S2 - 3S1 : [1,2;0,-2]
+[2,1|4;1,1|3] ;; -> [1,1|3;2,1|4] ;; -> [1,1|3;0,-1|-2]
+
+## bars
+int_1^e 1/x dx ;; = ln(x)|_1^e ;; = ln(e) - ln(1) ;; = 1
+int_0^pi sin(x) dx ;; = -cos(x)|_0^pi ;; = 1+1 ;; = 2
+int_0^(pi/4) cos(2x) dx ;; = sin(2x)/2 |_0^(pi/4) ;; = 1/2
+int_1^2 (2x+3) dx ;; = x^2+3x |_1^2 ;; = 10 - 4 ;; = 6
+\int_1^e \frac{1}{x}dx ;; =\ln(x)\Big|_1^e ;; =1
+\int_1^e \frac{1}{x}dx ;; =\left.\ln(x)\right|_1^e ;; =1
+\int_1^e \frac{1}{x}dx ;; =\ln|x|\Big|_1^e ;; =1
+int_1^e 1/x dx ;; = [ln|x|]_1^e ;; = 1
+int_0^1 1/(1+x) dx ;; = ln(1+x) |_0^1 ;; = ln 2
+int_0^1 x sqrt(1+x^2) dx ;; = (1/3)(1+x^2)^(3/2) |_0^1 ;; = (2√2 - 1)/3
+int_0^1 e^x dx ;; = e^x |_0^1 ;; = e - 1
+int_0^1 (x^2 + 1) dx ;; = (x^3/3 + x)|_0^1 ;; = 4/3
+## cramer
+x+2y=4; 3x-y=5 ;; Δ = |1,2;3,-1| = -7 ;; Δ_x = |4,2;5,-1| = -14 ;; Δ_y = |1,4;3,5| = -7 ;; x = Δ_x/Δ = 2 ;; y = Δ_y/Δ = 1
+2x+y=5; x-y=1 ;; x = \frac{\begin{vmatrix}5&1\\1&-1\end{vmatrix}}{\begin{vmatrix}2&1\\1&-1\end{vmatrix}} ;; x = 2 ;; y=1
+2x+y=5; x-y=1 ;; D = -3 ;; x = -6/-3 ;; x = 2; y = 1
+## rows
+[2,4|6;1,-1|0] ;; R1 -> R1*(1/2) : [1,2|3;1,-1|0] ;; R2 -> R2 - R1 : [1,2|3;0,-3|-3] ;; R2 -> R2*(-1/3) : [1,2|3;0,1|1] ;; R1 -> R1-2R2 : [1,0|1;0,1|1]
+[1,2;3,4] ;; R2 -> R2 - (3)R1 : [1,2;0,-2] ;; R1 -> R1 + R2 : [1,0;0,-2] ;; R2 -> -1/2 R2 : [1,0;0,1]
+[1,2;3,4] ;; hmm ;; R2 -> R2 - 3R1 : [1,2;0,-2]
+[1,2;3,4] ;; ikinci satır ;; R2 -> R2/-2 : [1,2;0,1] 
+[1,2;3,4] ;; R1 -> 2*(R1) : [2,4;3,4]
+[0,1;2,3] ;; R1 <-> R2 : [2,3;0,1] ;; R1 -> 1/2 R1 : [1,3/2;0,1] ;; R1 -> R1 - 3/2 R2 : [1,0;0,1]
+[1,2;3,4] ;; (R2 - 3R1 -> R2) : [1,2;0,-2]
+[1,2,1;2,4,3;3,5,2] ;; R2 -> R2-2R1, R3 -> R3-3R1 : [1,2,1;0,0,1;0,-1,-1] ;; R2 <-> R3 : [1,2,1;0,-1,-1;0,0,1]
+\begin{pmatrix}1&2\\3&4\end{pmatrix} ;; \sim\begin{pmatrix}1&2\\0&-2\end{pmatrix} ;; \sim\begin{pmatrix}1&0\\0&1\end{pmatrix}
+[1,2;3,4] ;; [1,2;3,4] ~ [1,2;0,-2]
+[1,2|1,0;3,4|0,1] ;; ~ [1,2|1,0;0,-2|-3,1] ;; ~ [1,0|-2,1;0,-2|-3,1] ;; ~ [1,0|-2,1;0,1|3/2,-1/2]
+## ve
+x^2 = 9 ;; x = 3 ve x = -3
+x^2 - 5x + 6 = 0 ;; (x-2)(x-3) = 0 ;; x-2=0 ve x-3=0 ;; x=2 ve x=3
+x^2 - 5x + 6 = 0 ;; (x-2)(x-3) = 0 ;; x-2=0, x-3=0 ;; x=2, x=3
+x^2 - 5x + 6 = 0 ;; (x-2)(x-3) = 0 ;; x-2=0 ; x-3=0 ;; x=2 ; x=3
+x^2 - 5x + 6 = 0 ;; x1 = 2 ve x2 = 3
+x^2 - 5x + 6 = 0 ;; x = 2 ve 3
+x^2 - 5x + 6 = 0 ;; x = 2 ;; x = 3
+x^2 - 5x + 6 = 0 ;; (x-2)(x-3) = 0 ;; x-2 = 0 ;; x = 2 ;; x-3 = 0 ;; x = 3
+x^2 - 5x + 6 = 0 ;; x-2 = 0 => x = 2 ;; x-3 = 0 => x = 3
+x^2 - 5x + 6 = 0 ;; x = 2 and x = 3
+|x| = 3 ;; x=3 ;; x=-3
+x^2 - 3x = 0 ;; x(x-3) = 0 ;; x = 0 ; x - 3 = 0 ;; x = 0 ; x = 3
+## unread
+int 2x e^(x^2) dx ;; diyelim ki u = x^2 ;; du = 2x dx ;; = int e^u du ;; = e^u + C ;; = e^(x^2) + C
+2x+1=7 ;; iki tarafı 1 azalt ;; 2x = 6 ;; x=3
+f(x) = x^2 ;; türev alalım ;; f'(x) = 2x
+lim_(x->0) (e^x-1)/x ;; 0/0 belirsizliği ;; L'Hopital ;; = lim_(x->0) e^x ;; = 1
+A = [1,2;3,4] ;; B matrisi I olsun ;; AB = [1,2;3,4]
+## extra
+f(x) = x^3 - 3x^2 ;; f'(x) = 3x^2 - 6x = 0 ;; 3x(x-2) = 0 ;; x = 0, x = 2 ;; f(0) = 0 ;; f(2) = -4
+y = x^2 + 1 ;; dy = 2x dx
+y = sqrt(1-x^2) ;; dy/dx = -x/sqrt(1-x^2) ;; dy/dx = -x/y
+f(x) = 1/x ;; f'(x) = lim_(h->0) (1/(x+h) - 1/x)/h ;; = lim_(h->0) (-h)/(h x (x+h)) ;; = -1/x^2
+f(x) = x^2 ;; (f(x+h)-f(x))/h = (2xh + h^2)/h ;; = 2x + h ;; f'(x) = 2x
+x = t^2; y = t^3 ;; dx/dt = 2t ;; dy/dt = 3t^2 ;; dy/dx = 3t/2
+y = ln(5x) ;; y' = 5/(5x) = 1/x
+y = arcsin(2x) ;; y' = 2/sqrt(1-4x^2)
+y = e^x/x ;; y' = (x e^x - e^x)/x^2 ;; y' = e^x (x-1)/x^2
+y = (sin x)^x ;; ln y = x ln(sin x) ;; y'/y = ln(sin x) + x cos x/sin x ;; y' = (sin x)^x (ln(sin x) + x cot x)
+sin(x+y) = y ;; cos(x+y)(1+y') = y' ;; y' = cos(x+y)/(1-cos(x+y))
+xy = 1 ;; y + x y' = 0 ;; y' = -y/x ;; y'' = -(y' x - y)/x^2 ;; y'' = 2y/x^2
+int (x^2+1)/(x^3+3x) dx ;; t = x^3+3x ;; dt = (3x^2+3) dx ;; dt/3 = (x^2+1) dx ;; = 1/3 int dt/t ;; = 1/3 ln|t| + C ;; = 1/3 ln|x^3+3x| + C
+int x^2 ln x dx ;; u = ln x ;; dv = x^2 dx ;; du = dx/x ;; v = x^3/3 ;; = (x^3/3) ln x - int (x^3/3)(1/x) dx ;; = x^3/3 ln x - x^3/9 + C
+int 1/(1+e^x) dx ;; = int (1 - e^x/(1+e^x)) dx ;; = x - ln(1+e^x) + C
+int (2x^2+3)/(x(x^2+1)) dx ;; (2x^2+3)/(x(x^2+1)) = 3/x - x/(x^2+1) ;; = 3ln|x| - 1/2 ln(x^2+1) + C
+int cos^2 x dx ;; = 1/2 int (1+cos 2x) dx ;; = 1/2 (x + sin(2x)/2) + C ;; = x/2 + (sin x cos x)/2 + C
+int sqrt(1-x^2) dx ;; x = sin t, dx = cos t dt ;; = int cos^2 t dt ;; = t/2 + sin(2t)/4 + C ;; = arcsin(x)/2 + x sqrt(1-x^2)/2 + C
+int 1/x dx ;; = ln|x| + ln|C| ;; = ln|Cx|
+int 2/x dx ;; = 2 ln|x| + C ;; = ln(x^2) + C
+int 1/(x^2-4x+13) dx ;; = int 1/((x-2)^2+9) dx ;; = 1/3 arctan((x-2)/3) + C
+int x/(sqrt(1-x^2)) dx ;; = -sqrt(1-x^2) + C
+int sec x dx ;; = ln|sec x + tan x| + C
+int_0^1 ln x dx ;; = lim_(a->0^+) int_a^1 ln x dx ;; = lim_(a->0^+) [x ln x - x]_a^1 ;; = -1
+int_1^inf 1/x^2 dx ;; = [-1/x]_1^inf ;; = 0 - (-1) ;; = 1
+int_1^inf 1/x dx ;; = [ln x]_1^inf ;; = inf
+int_(-1)^1 1/x^2 dx ;; ıraksak
+int_0^(2pi) |sin x| dx ;; = 2 int_0^pi sin x dx ;; = 4
+int_0^1 1/sqrt(1-x^2) dx ;; = [arcsin x]_0^1 ;; = pi/2
+int_0^3 sqrt(9-x^2) dx ;; x = 3 sin t ;; dx = 3cos t dt ;; = int_0^(pi/2) 9 cos^2 t dt ;; = 9pi/4
+int_0^4 1/(1+sqrt x) dx ;; u = sqrt x ;; x = u^2 ;; dx = 2u du ;; = int_0^2 2u/(1+u) du ;; = [2u - 2ln(1+u)]_0^2 ;; = 4 - 2 ln 3
+lim_(x->0) sin x/x ;; = 1
+lim_(x->0) (sqrt(1+x)-1)/x ;; = lim_(x->0) x/(x(sqrt(1+x)+1)) ;; = 1/2
+lim_(x->inf) ln x/x ;; [∞/∞] ;; = lim_(x->inf) (1/x)/1 ;; = 0
+lim_(x->0) (sin x - x)/x^3 ;; = lim_(x->0) (cos x - 1)/(3x^2) ;; = lim_(x->0) (-sin x)/(6x) ;; = -1/6
+lim_(x->-inf) (2x+1)/sqrt(x^2+1) ;; = -2
+lim_(x->0) x^2/sin x ;; = lim_(x->0) x * x/sin x ;; = 0*1 = 0
+lim_(x->inf) (x^2-x) ;; = lim_(x->inf) x^2(1-1/x) ;; = +∞
+lim_(n->inf) (n+1)/n ;; = 1
+sqrt(x+7) - sqrt(x) = 1 ;; sqrt(x+7) = 1 + sqrt(x) ;; x+7 = 1 + 2 sqrt x + x ;; 6 = 2 sqrt x ;; sqrt x = 3 ;; x = 9
+log(x) + log(x-3) = 1 ;; log(x(x-3)) = 1 ;; x^2 - 3x = 10 ;; x = 5 veya x = -2 ;; x = -2 olamaz ;; x = 5
+cos x = 1/2 ;; x = ±pi/3 + 2k pi
+sin x = 0 ;; x = k pi
+2 sin^2 x - sin x = 0 ;; sin x (2 sin x - 1) = 0 ;; sin x = 0 veya sin x = 1/2
+(x-1)(x+2) = 0 ;; x-1 = 0 veya x+2 = 0 ;; x = 1 veya x = -2
+x^2 = 2 ;; x = √2 veya x = -√2 ;; x ≈ 1,41 veya x ≈ -1,41
+3x = 10 ;; x = 10/3 = 3,33
+x^2 - 2x + 1 = 0 ;; x_{1,2} = 1
+x^2 - 4x - 1 = 0 ;; x_{1,2} = (4 ± √(16+4))/2 ;; x_{1,2} = 2 ± √5
+x^3 - 1 = 0 ;; (x-1)(x^2+x+1) = 0 ;; x = 1
+1/x + 1/(x+1) = 3/2 ;; 2(x+1) + 2x = 3x(x+1) ;; 3x^2 - x - 2 = 0 ;; (3x+2)(x-1) = 0 ;; x = 1 veya x = -2/3
+x+y+z=3; x-y=0; z=1 ;; x=y ;; 2x+1=3 ;; x=1 ;; y=1 ;; (x,y,z) = (1,1,1)
+x+y=4; x-y=2 ;; toplarsak 2x=6 ;; x=3 ;; y=4-3=1
+2x+4y=8; x+2y=4 ;; x = 4-2y
+2x+4y=8; x+2y=4 ;; y = t ;; x = 4 - 2t
+A = [1,2;0,3] ;; det(A - kI) = (1-k)(3-k) ;; (1-k)(3-k) = 0 ;; k = 1 veya k = 3
+A = [1,2;3,4] ;; tr = 5 ;; A^2 = [7,10;15,22] ;; A^2 - 5A - 2I = [0,0;0,0]
+[1,2,3]*[4;5;6] ;; = 4+10+18 ;; = 32
+det([1,2,3;0,1,4;5,6,0]) ;; = 1(0-24) - 2(0-20) + 3(0-5) ;; = -24+40-15 ;; = 1
+det([2,4;1,3]) ;; = 2 det([1,2;1,3]) ;; = 2*1 ;; = 2
+\left|\begin{matrix}1&2\\3&4\end{matrix}\right| ;; = -2
+A = [1,2;3,4] ;; |A| = 4 - 6 = -2
+A = [2,1;1,1] ;; AX = [1;0] ;; X = A^-1 [1;0] ;; X = [1;-1]
+
+## crit
+f(x) = x^2 - 4x ;; f'(x) = 2x - 4 = 0 ;; x = 2
+y = x^3 - 12x ;; y' = 3x^2 - 12 = 0 ;; x^2 = 4 ;; x = ±2
+f(x) = x^2 - 4x ;; f'(x) = 2x-4 ;; f'(x) = 0 => x = 2 ;; f(2) = -4
+f(x) = x^3 - 3x ;; f'(x) = 3x^2-3 ;; f''(x) = 6x ;; f''(1) = 6 > 0 ;; f(1) = -2
+f(x) = x^2 ;; f'(3) = 2*3 = 6
+y = x^2 ;; y' = 2x ;; y'(2) = 4 ;; y - 4 = 4(x-2) ;; y = 4x - 4
+f(x)=x e^(-x) ;; f'(x) = e^(-x) - x e^(-x) ;; e^(-x)(1-x) = 0 ;; x = 1
+## subst
+int 1/(1+sqrt x) dx ;; u = sqrt x ;; x = u^2 ;; dx = 2u du ;; = int 2u/(1+u) du ;; = 2u - 2 ln|1+u| + C ;; = 2 sqrt x - 2 ln(1+sqrt x) + C
+int e^x/(1+e^(2x)) dx ;; u = e^x ;; x = ln u ;; du = e^x dx ;; = int 1/(1+u^2) du ;; = arctan u + C ;; = arctan(e^x) + C
+int 1/(1+x^(1/3)) dx ;; u = cbrt(x) ;; x = u^3 ;; dx = 3u^2 du ;; = int 3u^2/(1+u) du
+int x sqrt(1-x) dx ;; u = 1-x ;; x = 1-u ;; dx = -du ;; = -int (1-u) sqrt u du ;; = -2/3 u^(3/2) + 2/5 u^(5/2) + C
+int x/(1-x^2) dx ;; 1-x^2 = u ;; -2x dx = du ;; x dx = -du/2 ;; = -1/2 int du/u ;; = -1/2 ln|u| + C ;; = -1/2 ln|1-x^2| + C
+int x cos(x^2) dx ;; x^2 = t ;; 2x dx = dt ;; = 1/2 int cos t dt ;; = 1/2 sin t + C ;; = 1/2 sin(x^2) + C
+int sin x cos x dx ;; u = sin x ;; du = cos x dx ;; = int u du ;; = u^2/2 + C ;; = sin^2 x/2 + C
+int 1/(x^2 sqrt(x^2+1)) dx ;; x = tan t ;; dx = sec^2 t dt ;; = int cos t/sin^2 t dt ;; = -1/sin t + C ;; = -sqrt(x^2+1)/x + C
+int sqrt(x^2-1)/x dx ;; x = sec t ;; dx = sec t tan t dt ;; = int tan^2 t dt ;; = tan t - t + C
+int 1/(e^x+1) dx ;; u = e^x+1 ;; du = e^x dx ;; dx = du/(u-1) ;; = int 1/(u(u-1)) du ;; = int (1/(u-1) - 1/u) du ;; = ln|u-1| - ln|u| + C ;; = x - ln(e^x+1) + C
+int_0^1 x e^(x^2) dx ;; u = x^2 ;; du = 2x dx ;; x=0 => u=0 ;; x=1 => u=1 ;; = 1/2 int_0^1 e^u du ;; = (e-1)/2
+int_0^1 x e^(x^2) dx ;; x^2 = u, 2x dx = du ;; = 1/2 [e^u]_0^1 ;; = 1/2 (e-1)
+int_0^1 x e^(x^2) dx ;; = 1/2 [e^(x^2)]_0^1 ;; = 1/2 e - 1/2
+int_1^4 e^(sqrt x)/sqrt x dx ;; u = sqrt x ;; du = dx/(2 sqrt x) ;; = 2 int_1^2 e^u du ;; = 2(e^2 - e)
+## pf
+int 1/(x^2-x) dx ;; 1/(x(x-1)) = A/x + B/(x-1) ;; 1 = A(x-1) + Bx ;; x=0 => A=-1 ;; x=1 => B=1 ;; = int (-1/x + 1/(x-1)) dx ;; = -ln|x| + ln|x-1| + C
+int 1/(x^2-x) dx ;; 1 = A(x-1) + Bx ;; A + B = 0, -A = 1 ;; A = -1 ;; B = 1 ;; = ln|x-1| - ln|x| + C
+int (x+4)/(x^2+3x+2) dx ;; \frac{x+4}{(x+1)(x+2)}=\frac{A}{x+1}+\frac{B}{x+2} ;; A+B=1 ;; 2A+B=4 ;; A=3 ;; B=-2 ;; =3\ln|x+1|-2\ln|x+2|+C
+(5x-4)/(x^2-x-2) ;; = A/(x-2) + B/(x+1) ;; A = 2, B = 3 ;; = 2/(x-2) + 3/(x+1)
+## latex
+$$\int_0^1 x^2\,\mathrm{d}x$$ ;; $$=\left.\frac{x^3}{3}\right|_0^1$$ ;; $$=\frac{1}{3}$$
+\int\limits_{0}^{1}x\,dx ;; =\frac{x^2}{2}\Big|_{0}^{1} ;; =\frac12
+\[ \lim_{x\to 0}\frac{\sin x}{x} \] ;; \[ =1 \]
+\( x^2=4 \) ;; \( x=\pm 2 \)
+\left(\begin{array}{cc|c}1&2&5\\3&4&6\end{array}\right) ;; \xrightarrow{R_2\to R_2-3R_1}\left(\begin{array}{cc|c}1&2&5\\0&-2&-9\end{array}\right)
+\lim_{x\to 0}\frac{e^x-1}{x} ;; \overset{H}{=}\lim_{x\to 0}\frac{e^x}{1} ;; =1
+x^2-5x+6=0 ;; x\in\left\{2,3\right\}
+\sqrt{x^2}=3 ;; \left|x\right|=3 ;; x=3\text{ veya }x=-3
+f(x)=\frac{x^2+1}{x} ;; f'(x)=\frac{2x\cdot x-(x^2+1)}{x^2} ;; f'(x)=\frac{x^2-1}{x^2} ;; f'(x)=1-\frac{1}{x^2}
+&\int x e^x dx \\ ;; &=xe^x-\int e^x dx \\ ;; &=xe^x-e^x+C
+\int\frac{dx}{x^2+1} ;; =\arctan(x)+C
+\int \tan^{-1}x \, dx ;; =x\tan^{-1}x-\frac{1}{2}\ln(1+x^2)+C
+\frac{\partial}{\partial x}(x^2y) ;; =2xy
+y=x^2 ;; \frac{dy}{dx}\bigg|_{x=3}=6
+\sum_{k=1}^{3}k ;; =6
+\det\begin{pmatrix}1&2\\3&4\end{pmatrix} ;; =1\cdot4-2\cdot3=-2
+\begin{bmatrix}1&2\\3&4\end{bmatrix}\begin{bmatrix}1\\1\end{bmatrix} ;; =\begin{bmatrix}3\\7\end{bmatrix}
+\begin{align} x+y=3 \\ x-y=1 \end{align} ;; 2x=4 ;; x=2 ;; y=1
+## domains
+x > 0, x < pi ;; int cot x dx ;; = ln(sin x) + C
+sqrt(x)*sqrt(x) ;; = x
+ln(x^2 - 1) ;; = ln((x-1)(x+1))
+(x^2)^(1/2) ;; = |x|
+(x^(1/3))^3 ;; = x
+sin^2 x + cos^2 x + tan^2 x ;; = 1 + tan^2 x ;; = sec^2 x
+arcsin(sin(pi/6)) ;; = pi/6
+sin(75°) ;; = sin(45°+30°) ;; = (√6+√2)/4
+tan(pi/2 - x) ;; = cot x
+x^(a+b) ;; = x^a x^b
+(1/2)^(-2) ;; = 4
+0.1 + 0.2 ;; = 0.3
+3! ;; = 6
+C(5,2) ;; = 10
+1.000.000/1000 ;; = 1000
+2 1/2 + 1/2 ;; = 3
+1 - 1/2 + 1/4 ;; = 3/4
+sqrt(8)/2 ;; = 1.414
+i^2 ;; = -1
+## eq
+x^2-4=0 ;; (x-2)(x+2)=0 ;; x=2 v x=-2
+x^2-4=0 ;; x=2 ya da x=-2
+x^2-4=0 ;; x=2 | x=-2
+x^2-4=0 ;; x=2 / x=-2
+x^2-4=0 ;; x = {2, -2}
+x^2-4=0 ;; x = 2, -2
+x^2-4=0 ;; x = +2, x = -2
+x^2-4=0 ;; x = -2 & x = 2
+x^2+1=0 ;; reel kök yok
+x^2+1=0 ;; x^2=-1 ;; ÇK = ∅
+(x^2-1)/(x-1) = 0 ;; x^2 - 1 = 0 ;; x = ±1 ;; x ≠ 1 ;; x = -1
+x^2 = 5x ;; x = 0 veya x = 5
+(x-2)^2 = 9 ;; x - 2 = 3 veya x - 2 = -3 ;; x = 5 veya x = -1
+3^x = 7 ;; x ln 3 = ln 7 ;; x = ln 7/ln 3
+3^x = 7 ;; x = log_3 7
+x^3 = 8 ;; x = cbrt(8) = 2
+x^3 + x^2 - 2 = 0 ;; x = 1
+sin x = 1/2 ;; x = pi/6 + 2k pi veya x = 5pi/6 + 2k pi
+sin(x) = 1/2 ;; x = 30° veya x = 150°
+tan x = 1 ;; x = pi/4 + k pi
+e^x - e^(-x) = 0 ;; e^(2x) = 1 ;; 2x = 0 ;; x = 0
+x + sqrt(x) = 6 ;; t = sqrt x ;; t^2 + t - 6 = 0 ;; (t+3)(t-2) = 0 ;; t = 2 ;; x = 4
+x^6 - 9x^3 + 8 = 0 ;; x^3 = u ;; u^2 - 9u + 8 = 0 ;; u = 8, u = 1 ;; x = 2, x = 1
+(x+1)/(x-1) = 2 ;; x + 1 = 2x - 2 ;; 3 = x
+5 - 2x = 1 ;; -2x = -4 / :(-2) ;; x = 2
+2x = 8 | :2 ;; x = 4
+m x^2 + 2x + 1 = 0 ;; Δ = 4 - 4m ;; Δ = 0 ;; m = 1
+
+## c
+int 1/(x^2-1) dx ;; 1/(x^2-1) = A/(x-1)+B/(x+1) ;; 1 = A(x+1)+B(x-1) ;; A+B=0 ;; A-B=1 ;; A=1/2 ;; B=-1/2
+int_0^2 2x e^(x^2) dx ;; u=x^2 ;; du = 2x dx ;; x=0 ise u=0 ;; x=2 ise u=4 ;; = int_0^4 e^u du
+int_0^2 2x e^(x^2) dx ;; u=x^2 ;; x=0, u=0 ;; x=2, u=4 ;; = int_0^4 e^u du
+int_0^2 2x e^(x^2) dx ;; u=x^2 ;; x=0 → u=0 ;; x=2 → u=4 ;; = int_0^4 e^u du
+int_0^2 2x e^(x^2) dx ;; u=x^2 ;; u(0)=0 ;; u(2)=4 ;; = int_0^4 e^u du
+f(x)=x^3-3x ;; f'(x)=3x^2-3 ;; 3x^2-3=0 ;; x=±1 ;; f(1)=-2 ;; f(-1)=2
+y=x^2 ;; y'=2x ;; m = 4 ;; y-4=4(x-2)
+x=t^2 ;; y=t^3 ;; dy/dx = (3t^2)/(2t) ;; dy/dx = 3t/2
+A=[2,1;1,1] ;; b=[3;2] ;; x = A^-1 b ;; x = [1;1]
+[2,1;1,1]X=[3;2] ;; X=[1;1]
+[1,2;3,4] ;; R2 -> R2 - 3(R1) : [1,2;0,-2]
+[1,2;3,4] ;; R2 → R2 + (-3)R1 : [1,2;0,-2] ;; R2 → R2·(-1/2) : [1,2;0,1] ;; R1 → R1 - 2R2 : [1,0;0,1]

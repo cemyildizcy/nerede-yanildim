@@ -15,9 +15,11 @@
     "gate": "node tools/gate.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
     "@fontsource-variable/stix-two-text": "^5.3.1",
     "@fontsource/patrick-hand": "^5.3.1",
     "katex": "^0.19.1",
+    "mathlive": "^0.111.4",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

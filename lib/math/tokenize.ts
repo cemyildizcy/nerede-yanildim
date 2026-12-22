@@ -27,6 +27,7 @@ const WORD_KEYS = Object.keys(WORDS).sort((a, b) => b.length - a.length);
 const WHOLE: Record<string, [string, string]> = {
   veya: ["or", "or"], or: ["or", "or"],
   ve: ["and", "and"], and: ["and", "and"], oo: ["const", "inf"],
+  ise: ["=>", "=>"], iken: ["=>", "=>"], icin: ["=>", "=>"], olunca: ["=>", "=>"], ken: ["=>", "=>"], when: ["=>", "=>"],
 };
 
 const COMMANDS: Record<string, [string, string] | null> = {
@@ -41,16 +42,19 @@ const COMMANDS: Record<string, [string, string] | null> = {
   mid: ["|", "|"], vert: ["|", "|"], lvert: ["|", "|"], rvert: ["|", "|"],
   in: ["in", "in"], emptyset: ["empty", ""], varnothing: ["empty", ""],
   prime: ["'", "'"], lor: ["or", "or"], vee: ["or", "or"], land: ["and", "and"], wedge: ["and", "and"],
-  sim: ["~", "~"], backslash: null, displaystyle: null, textstyle: null, limits: null, nolimits: null,
+  sim: ["~", "~"], approx: ["=", "="], simeq: ["=", "="], degree: ["deg", "°"], circ: ["deg", "°"], backslash: null, displaystyle: null, textstyle: null, limits: null, nolimits: null,
   quad: null, qquad: null, big: null, Big: null, bigg: null, Bigg: null, bigl: null, bigr: null, Bigl: null, Bigr: null,
   biggl: null, biggr: null, Biggl: null, Biggr: null, middle: null,
+  // what the visual editor writes
+  exponentialE: ["const", "e"], imaginaryI: ["const", "i"], lbrack: ["[", "["], rbrack: ["]", "]"], lparen: ["(", "("], rparen: [")", ")"],
+  colon: [":", ":"], enspace: null, enskip: null, thinspace: null, mathstrut: null, longleftrightarrow: ["<->", "<->"],
   lbrace: ["{s", "{"], rbrace: ["}s", "}"], arcsin: ["fn", "arcsin"], varphi: ["id", "phi"],
 };
 
 const CHARS: Record<string, string> = {
   "−": "-", "–": "-", "—": "-", "×": "*", "·": "*", "∙": "*", "⋅": "*", "÷": "/", "∕": "/", "⁄": "/",
   "’": "'", "′": "'", "‘": "'", "`": "'", "″": "''", "（": "(", "）": ")", "\u00a0": " ", "\u2009": " ", "\u202f": " ",
-  "\u200b": "", "\u2061": "", "，": ",", "∣": "|", "ı": "i",
+  "\u200b": "", "≈": "=", "≅": "=", "⟹": "⇒", "⟶": "→", "•": "*", "\u2061": "", "，": ",", "∣": "|", "ı": "i",
 };
 const SUPER = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 const SUB = "₀₁₂₃₄₅₆₇₈₉";
@@ -80,7 +84,7 @@ export function normalise(text: string): string {
 }
 
 function splitRun(run: string, p: number, s: boolean, out: Tok[]): void {
-  const whole = WHOLE[run.toLowerCase()];
+  const whole = WHOLE[run.toLowerCase().replace("ç", "c").replace("i̇", "i")];
   if (whole) { out.push({ k: whole[0], v: whole[1], p, s }); return; }
   let i = 0;
   let space = s;
@@ -156,10 +160,21 @@ export function tokenize(raw: string, commaIsList: boolean): Tok[] {
       const name = m[1];
       const at = i;
       i += m[0].length;
-      if (name === "left" || name === "right") {
+      if (name === "placeholder") {
+        const e = /^\s*(?:\[[^\]]*\])?\{([^{}]*)\}/.exec(src.slice(i, i + 60));
+        if (e) i += e[0].length;
+        throw new ParseError("missing_operand", at, "");
+      }
+      if (name === "differentialD") {
+        const v = /^\s*(?:\{\s*)?(\\theta|[a-z])(?:\s*\})?/.exec(src.slice(i, i + 20));
+        if (v && (v[1] === "\\theta" || DVARS.includes(v[1]))) { push("dvar", v[1].replace("\\", ""), at); i += v[0].length; }
+        else push("id", "d", at);
+        continue;
+      }
+      if (name === "mleft" || name === "mright" || name === "left" || name === "right") {
         while (src[i] === " ") i++;
-        if (name === "left" && src[i] === ".") { push("(", "(", at); i++; continue; }
-        if (name === "right" && src[i] === "|" && /^\|\s*[_^]/.test(src.slice(i))) {
+        if (name.endsWith("left") && src[i] === ".") { push("(", "(", at); i++; continue; }
+        if (name.endsWith("right") && src[i] === "|" && /^\|\s*[_^]/.test(src.slice(i))) {
           // \left. F \right|_a^b : close the group that \left. opened
           let open = 0;
           for (const t of out) if (t.k === "(") open++; else if (t.k === ")") open--;
@@ -199,9 +214,12 @@ export function tokenize(raw: string, commaIsList: boolean): Tok[] {
         if (cmd) push(cmd[0], cmd[1], at); else space = true;
         continue;
       }
+      const d = out[out.length - 1];
+      if (name === "theta" && !space && d?.k === "id" && d.v === "d") { d.k = "dvar"; d.v = "theta"; continue; }
       if (name in WORDS) { push(WORDS[name][0], WORDS[name][1], at); continue; }
       throw new ParseError("unknown_symbol", at, "\\" + name);
     }
+    if (c === "°") { push("deg", "°", i); i++; continue; }
     if (c in GREEK) {
       const last = out[out.length - 1];
       if (GREEK[c][0] === "id" && !space && last?.k === "id" && last.v === "d") { last.k = "dvar"; last.v = GREEK[c][1]; }

@@ -79,6 +79,13 @@ with zipfile.ZipFile("/build/lib.zip", "w", zipfile.ZIP_DEFLATED) as z:
             z.writestr(i, f.read_bytes(), zipfile.ZIP_DEFLATED, 9)
 sys.path.insert(0, "/build/lib.zip")
 import checker, sympy
+notices = []
+for w in sorted(pathlib.Path("/build").glob("*.whl")):
+    z = zipfile.ZipFile(w)
+    for n in sorted(z.namelist()):
+        if "dist-info" in n and "LICENSE" in n.upper():
+            notices.append(f"==== {w.name.split('-')[0]}\\n\\n" + z.read(n).decode("utf-8", "replace"))
+pathlib.Path("/build/notices.txt").write_text("\\n\\n".join(notices))
 if os.environ.get("REPORT"):
     used = {m.__file__ for m in list(sys.modules.values()) if getattr(m, "__file__", None)}
     import collections
@@ -93,6 +100,8 @@ if os.environ.get("REPORT"):
 os.path.getsize("/build/lib.zip")
 `);
 await writeFile(path.join(dir, "lib.zip"), FS.readFile("/build/lib.zip"));
+// licences of what is in the archive have to travel with it
+await writeFile(path.join(root, "public", "engine-licences.txt"), Buffer.from(FS.readFile("/build/notices.txt")));
 for (const f of ["pyodide.mjs", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdlib.zip"]) await cp(path.join(src, f), path.join(dir, f));
 await writeFile(path.join(dir, "pyodide-lock.json"), JSON.stringify({ info: lock.info, packages: {} }));
 await writeFile(manifest, JSON.stringify({ stamp, pyodide: version, python: lock.info.python, sympy: lock.packages.sympy.version, mpmath: lock.packages.mpmath.version }));

@@ -4,10 +4,14 @@ from __future__ import annotations
 
 import json
 
+from mpmath import mp
+
 from . import tree as T
 from .checker import Verdict, run, unsure
 from .clock import attempt
+from .evaluate import DPS
 from .explain import explain
+from .graph import graph
 
 MAX_LINES = 30
 
@@ -54,10 +58,14 @@ def check(lines, explained=True):
     for i, v in enumerate(verdicts):
         d = v.d
         if v.status == "wrong" and explained:
-            more = attempt(4, explain, d, stmts, i, checker, default={}) or {}
-            for k, val in more.items():
-                d.setdefault(k, val)
-        out.append({k: val for k, val in d.items() if k not in ("pair", "family", "eq")})
+            with mp.workdps(DPS):
+                more = attempt(4, explain, d, stmts, i, checker, default={}) or {}
+                for k, val in more.items():
+                    d.setdefault(k, val)
+                picture = attempt(2, graph, d)
+            if picture:
+                d["graph"] = picture
+        out.append({k: val for k, val in d.items() if k not in ("pair", "family", "eq", "env", "answer")})
     while len(out) < len(lines):
         out.append({"status": "skipped", "code": "after_mistake"})
     return out

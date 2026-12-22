@@ -8,7 +8,7 @@ import type { Tok } from "./tokenize.ts";
 import { statementToLatex } from "./latex.ts";
 
 /** Places where people read the same characters differently. The first reading is the usual one. */
-type Reading = { fracTight?: boolean; expTight?: boolean; fnWide?: boolean; commaIsList?: boolean };
+type Reading = { fracTight?: boolean; expTight?: boolean; fnWide?: boolean; commaIsList?: boolean; barWide?: boolean };
 
 const RELS: Record<string, RelOp> = { "=": "=", "!=": "!=", "<": "<", ">": ">", "<=": "<=", ">=": ">=" };
 const FUNCTION_LETTERS = new Set(["f", "g", "h", "F", "G", "H"]);
@@ -19,6 +19,8 @@ class Parser {
   i = 0;
   depth = 0;
   absDepth = 0;
+  /** the argument of a function: a bar with bounds after it belongs to the whole term */
+  inArgument = false;
   end: number;
   r: Reading;
   constructor(toks: Tok[], r: Reading, end: number) {
@@ -55,10 +57,22 @@ class Parser {
         const left: Node = parts.length === 1 ? parts[0] : { t: "add", a: [...parts] };
         parts.length = 0;
         parts.push({ t: "pm", a: left, b: t, s: pm.s });
+      } else if (t.t === "bar" && this.toks[this.i - 1].k !== "]" && this.wide(t, parts)) {
+        // x^2/2 + x |_0^1 : the bounds are meant for everything before the bar
+        const sum: Node = { t: "add", a: [...parts, op.k === "-" ? { t: "neg", a: t.a } : t.a] };
+        parts.length = 0;
+        parts.push({ ...t, a: sum });
       } else parts.push(op.k === "-" ? { t: "neg", a: t } : t);
     }
     this.leave();
     return parts.length === 1 ? parts[0] : { t: "add", a: parts };
+  }
+
+  /** In x^2/2 + x |_0^1 the bounds are for the whole sum when the other terms have the same letter. */
+  wide(bar: Extract<Node, { t: "bar" }>, parts: Node[]): boolean {
+    const letters = ["x", "u", "t", "y", "z", "v", "s", "theta"].filter((n) => mentions(bar.a, n));
+    const usual = parts.some((p) => p.t !== "bar" && letters.some((n) => mentions(p, n)));
+    return this.r.barWide ? !usual : usual;
   }
 
   startsAtom(): boolean {
@@ -150,7 +164,12 @@ class Parser {
   }
 
   postfix(): Node {
-    return this.primes(this.atom());
+    const a = this.primes(this.atom());
+    if (this.is("deg") || (this.is("^") && (this.is("deg", 1) || (this.is("{", 1) && this.is("deg", 2) && this.is("}", 3))))) {
+      this.i += this.is("deg") ? 1 : this.is("deg", 1) ? 2 : 4;
+      return { t: "div", a: { t: "mul", a: [a, { t: "const", n: "pi" }] }, b: num(180) };
+    }
+    return a;
   }
 
   // ---- atoms ---------------------------------------------------------------
@@ -173,13 +192,15 @@ class Parser {
       case "(": case "{": {
         this.take();
         this.enter();
-        const keep = this.absDepth;
+        const keep = this.absDepth, arg = this.inArgument;
         this.absDepth = 0;
+        this.inArgument = false;
         const e = this.expr();
+        this.inArgument = arg;
         this.expect(t.k === "(" ? ")" : "}");
         this.absDepth = keep;
         this.leave();
-        if (t.k === "(" && (this.is("_") || (this.is("|") && this.is("_", 1)))) {
+        if (t.k === "(" && !this.inArgument && (this.is("_") || (this.is("|") && this.is("_", 1)))) {
           if (this.is("|")) this.take();
           return this.bounds(e);
         }
@@ -231,6 +252,13 @@ class Parser {
     if ("yuvw".includes(letter) && this.is("(") && this.is("id", 1) && "xt".includes(this.toks[this.i + 1].v) && this.is(")", 2)) {
       this.i += 3; // y(x) is just y
     }
+    if ("yuvw".includes(letter) && this.is("(") && this.is("num", 1) && this.is(")", 2) && !this.toks[this.i + 3]) {
+      this.take();
+      const at = num(this.take().v);
+      this.take();
+      return { t: "call", n, at }; // u(2) = 4
+    }
+    if (/^[CP]$/.test(letter) && this.is("(") && this.is("num", 1) && (this.is(",", 2) || (this.is(")", 2) && /\./.test(this.toks[this.i + 1].v)))) throw new ParseError("unsupported", t.p, `${letter}(n, k)`);
     return { t: "sym", n };
   }
 
@@ -398,7 +426,10 @@ class Parser {
   }
 
   argument(): Node {
-    if (this.is("(") || this.is("{") || this.is("|")) return this.atom();
+    if (this.is("(") || this.is("{") || this.is("|")) {
+      this.inArgument = true;
+      try { return this.atom(); } finally { this.inArgument = false; }
+    }
     let neg = false;
     if (this.is("-")) { this.take(); neg = true; }
     if (!this.startsAtom()) throw new ParseError("missing_operand", this.pos(), this.tok?.v ?? "");
@@ -737,6 +768,12 @@ function constant(n: Node): number | null {
     case "mul": { let s = 1; for (const c of n.a) { const v = constant(c); if (v === null) return null; s *= v; } return s; }
     case "div": { const a = constant(n.a), b = constant(n.b); return a === null || b === null ? null : a / b; }
     case "pow": { const a = constant(n.a), b = constant(n.b); return a === null || b === null ? null : Math.pow(a, b); }
+    case "fn": {
+      const a = constant(n.a[0]);
+      if (a === null) return null;
+      const f = { sqrt: Math.sqrt, abs: Math.abs, exp: Math.exp, ln: Math.log, log: Math.log10, sinh: Math.sinh, cosh: Math.cosh, tan: Math.tan, cot: (v: number) => 1 / Math.tan(v), sec: (v: number) => 1 / Math.cos(v), csc: (v: number) => 1 / Math.sin(v) }[n.n as "sqrt"];
+      return f ? f(a) : n.n === "root" ? Math.abs(a) : ["sin", "cos", "arcsin", "arccos", "arctan", "tanh"].includes(n.n) ? 1 : null;
+    }
     default: return null;
   }
 }
@@ -794,7 +831,8 @@ export function guard(root: Node): void {
 
 const NO_SOLUTION = /(?:(?:reel|gerçek|gercel|gerçel)\s+)?(?:çözüm|cozum|kök|kok|çözümü|kökü|cozumu)\s*(?:yoktur|yok)|no\s+(?:real\s+)?(?:solutions?|roots?)|boş\s*küme|bos\s*kume|empty\s+set/iu;
 const DIVERGES = /(?:limit(?:i)?\s*)?(?:yoktur|yok\b|mevcut\s+değil(?:dir)?|ıraksak|iraksak|ıraksar|DNE\b|does\s+not\s+exist|diverges|divergent)/iu;
-const SOLUTION_SET = /^\s*(?:Ç\s*\.?\s*K\s*\.?|Ç|S\.?\s*S\.?|S|x\s*(?:∈|\\in))\s*[=:]?\s*\\?\{(.*?)\\?\}\s*$/u;
+const EMPTY_SET = /^(?:(?:x\s*(?:=|∈|\\in)|Ç\s*\.?\s*K?\s*\.?\s*[=:])\s*)?(?:∅|\\emptyset|\\varnothing|\{\s*\})$/u;
+const SOLUTION_SET = /^\s*(?:Ç\s*\.?\s*K\s*\.?|Ç|S\.?\s*S\.?|S|x\s*(?:=|∈|\\in))\s*[=:]?\s*\\?\{(.*?)\\?\}\s*$/u;
 const ROW_NAME = "[RrSs]_?\\{?([1-6])\\}?";
 
 function readRowOps(prefix: string): RowOp[] | null {
@@ -871,16 +909,35 @@ function fixPm(n: Node, sign: 1 | -1): Node {
   }
 }
 
+function balanced(s: string): boolean {
+  let d = 0;
+  for (const c of s) { if (c === "(") d++; if (c === ")" && --d < 0) return false; }
+  return d === 0;
+}
+
+const FILLER = /^(?:diyelim\s+ki|buradan(?:\s+da)?|yani|o\s+halde|öyleyse|demek\s+ki|sonuç\s+olarak|sonuç|cevap|çözüm(?!ü?\s*yok)|dolayısıyla|böylece|toplarsak|çıkarırsak|let|so|then|hence|therefore|thus|answer)\s*[:,]?\s+(?=\S)/iu;
+const TAIL = /\s+(?:olsun|dersek|diyelim|alalım|olur|bulunur|olarak\s+bulunur|elde\s+ederiz|elde\s+edilir)$/iu;
+
+/** Wrappers and filler words around the maths. */
+function tidy(line: string): string {
+  let s = line.replace(/^\\\[|\\\]$|^\\\(|\\\)$/g, " ").replace(/\\(?:over|under)set\s*\{[^{}]*\}\s*\{\s*=\s*\}/g, "=").replace(/^\s*&\s*/, "").replace(/&\s*=/g, "=").replace(/\\\\\s*$/, "").trim();
+  s = s.replace(/^\\xrightarrow\s*(?:\[[^\]]*\])?\{((?:[^{}]|\{[^{}]*\})*)\}\s*/, (_, ops: string) => `${ops} : `);
+  for (let k = 0; k < 3; k++) s = s.replace(FILLER, "").replace(TAIL, "");
+  // x = 2 / x = -2 and x = 2 | x = -2 mean "or"
+  s = s.replace(/^\s*([a-z])\s*=\s*([^=/|]+?)\s*[/|]\s*\1\s*=\s*([^=/|]+)$/, "$1 = $2 veya $1 = $3").replace(/^(\s*([a-z])\s*=\s*[^=]+?)\s+v\s+(\2\s*=\s*[^=]+)$/, "$1 veya $3");
+  return s.replace(/[.;,]\s*$/, "").trim();
+}
+
 function parseStatement(raw: string, r: Reading): Statement {
-  let text = raw.replace(/\/\/.*$/, "").replace(/\bya\s+da\b/giu, " veya ").trim();
-  text = text.replace(/[.;,]\s*$/, "").trim();
+  let text = raw.replace(/\/\/.*$/, "").replace(/\\text\s*\{([^{}]*)\}/g, " $1 ").replace(/\bya\s+da\b/giu, " veya ").trim();
+  text = tidy(text);
   if (!text) throw new ParseError("empty", 0);
   if (text.length > LIMITS.lineLength) throw new ParseError("too_long", LIMITS.lineLength);
 
-  if (new RegExp("^(?:=>|⇒|∴)?\\s*(?:" + NO_SOLUTION.source + ")$", "iu").test(text) || /^(?:x\s*(?:=|∈|\\in)\s*)?(?:∅|\\emptyset|\\varnothing|\{\s*\})$/.test(text)) {
+  if (new RegExp("^(?:=>|⇒|∴)?\\s*(?:" + NO_SOLUTION.source + ")$", "iu").test(text) || EMPTY_SET.test(text)) {
     return { lead: null, or: [], empty: true, ops: [] };
   }
-  const set = SOLUTION_SET.exec(text);
+  const set = SOLUTION_SET.exec(text.replace(/\\(?:m?left|m?right)\s*(?=\\?[{}])/g, ""));
   if (set) {
     if (!set[1].trim()) return { lead: null, or: [], empty: true, ops: [] };
     const x = /^\s*x/.test(text) ? "x" : "x";
@@ -912,7 +969,8 @@ function parseStatement(raw: string, r: Reading): Statement {
   let lead: Statement["lead"] = null;
   const named = /^(.*?[RrSs]_?\{?[1-6].*?)\s*:(?!=)\s*(.+)$/.exec(text);
   if (named) {
-    const got = readRowOps(named[1].replace(/^\s*[~(]\s*/, "").replace(/\)\s*$/, ""));
+    const head = named[1].trim().replace(/^~\s*/, "");
+    const got = readRowOps(/^\(.*\)$/.test(head) && balanced(head.slice(1, -1)) ? head.slice(1, -1) : head);
     if (got) { ops = got; text = named[2]; lead = "~"; }
   } else {
     const after = /^(.*\])\s*[,(]?\s*([^\]]*[RrSs]_?\{?[1-6][^\])]*)\)?\s*$/.exec(text);
@@ -957,7 +1015,7 @@ function parseStatement(raw: string, r: Reading): Statement {
     for (const t of alt) {
       if ("([{".includes(t.k) || t.k === "begin") d++;
       if (")]}".includes(t.k) || t.k === "end") d--;
-      if (d === 0 && [",", ";", "and", "=>"].includes(t.k)) flush(t.k); else part.push(t);
+      if (d === 0 && [",", ";", "and", "=>", "->", "cell"].includes(t.k)) flush(t.k); else part.push(t);
     }
     flush("");
     // "x = 2, x = 3" and "x = 2, 3" list alternatives of one unknown; "x = 2, y = 3" holds together
@@ -989,7 +1047,7 @@ export function mentions(n: Node, name: string): boolean {
   return (n.t === "sym" && n.n === name) || children(n).some((c) => mentions(c, name));
 }
 
-const READINGS: Reading[] = [{}, { fracTight: true }, { expTight: true }, { fnWide: true }, { commaIsList: true }, { fracTight: true, fnWide: true }];
+const READINGS: Reading[] = [{}, { barWide: true }, { fracTight: true }, { expTight: true }, { fnWide: true }, { commaIsList: true }, { fracTight: true, fnWide: true }];
 
 export function parseLine(raw: string): ParsedLine {
   try {

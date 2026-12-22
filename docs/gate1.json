@@ -11,27 +11,27 @@
    "found": 192,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 48,
-   "p95_ms": 621,
+   "median_ms": 37,
+   "p95_ms": 421,
    "slowest": [
     [
-     4159,
+     3553,
      "definite_integral-289"
     ],
     [
-     3042,
+     1363,
      "definite_integral-294"
     ],
     [
-     2390,
+     1333,
      "definite_integral-308"
     ],
     [
-     2047,
+     1142,
      "equation-115"
     ],
     [
-     1871,
+     1141,
      "equation-114"
     ]
    ],
@@ -147,27 +147,27 @@
    "found": 84,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 47,
-   "p95_ms": 543,
+   "median_ms": 37,
+   "p95_ms": 420,
    "slowest": [
     [
-     2794,
+     1767,
      "equation-97"
     ],
     [
-     2511,
-     "equation-74"
-    ],
-    [
-     2419,
+     1439,
      "derivative-134"
     ],
     [
-     1578,
+     1039,
+     "equation-98"
+    ],
+    [
+     908,
      "equation-73"
     ],
     [
-     1375,
+     877,
      "equation-100"
     ]
    ],
@@ -276,35 +276,35 @@
   },
   "hard-truths.txt": {
    "right_steps": 190,
-   "right_ok": 163,
-   "right_unsure": 27,
+   "right_ok": 165,
+   "right_unsure": 25,
    "FALSE_ALARM": 0,
    "wrong_steps": 0,
    "found": 0,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 41,
-   "p95_ms": 1280,
+   "median_ms": 30,
+   "p95_ms": 743,
    "slowest": [
     [
      8001,
      "definite_integral-16"
     ],
     [
-     3853,
+     2298,
      "equation-121"
     ],
     [
-     2647,
+     1622,
      "definite_integral-15"
     ],
     [
-     2442,
-     "definite_integral-13"
+     1429,
+     "definite_integral-10"
     ],
     [
-     2320,
-     "definite_integral-10"
+     1374,
+     "definite_integral-13"
     ]
    ],
    "topics": {
@@ -340,8 +340,8 @@
     },
     "integral": {
      "right_steps": 31,
-     "right_ok": 28,
-     "right_unsure": 3,
+     "right_ok": 30,
+     "right_unsure": 1,
      "FALSE_ALARM": 0,
      "wrong_steps": 0,
      "found": 0,
@@ -389,28 +389,28 @@
    "found": 40,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 65,
-   "p95_ms": 585,
+   "median_ms": 40,
+   "p95_ms": 472,
    "slowest": [
     [
-     2020,
+     1301,
      "a-011"
     ],
     [
-     1432,
+     733,
      "a-042"
     ],
     [
-     1077,
-     "a-048"
+     673,
+     "a-005"
     ],
     [
-     641,
+     607,
      "a-032"
     ],
     [
-     585,
-     "a-045"
+     472,
+     "a-031"
     ]
    ],
    "topics": {
@@ -525,28 +525,28 @@
    "found": 40,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 63,
-   "p95_ms": 544,
+   "median_ms": 47,
+   "p95_ms": 480,
    "slowest": [
     [
-     2964,
+     1303,
      "b-015"
     ],
     [
-     1397,
+     897,
      "b-048"
     ],
     [
-     1127,
+     878,
+     "b-032"
+    ],
+    [
+     532,
      "b-014"
     ],
     [
-     578,
-     "b-055"
-    ],
-    [
-     544,
-     "b-012"
+     480,
+     "b-007"
     ]
    ],
    "topics": {
@@ -648,6 +648,428 @@
      "wrong_steps": 4,
      "found": 4,
      "wrong_unsure": 0,
+     "MISSED": 0
+    }
+   }
+  },
+  "review-right.txt": {
+   "right_steps": 970,
+   "right_ok": 931,
+   "right_unsure": 39,
+   "FALSE_ALARM": 0,
+   "wrong_steps": 0,
+   "found": 0,
+   "wrong_unsure": 0,
+   "MISSED": 0,
+   "median_ms": 31,
+   "p95_ms": 359,
+   "slowest": [
+    [
+     7168,
+     "extra-256"
+    ],
+    [
+     1794,
+     "eq-382"
+    ],
+    [
+     1785,
+     "equation-32"
+    ],
+    [
+     1730,
+     "extra-274"
+    ],
+    [
+     1285,
+     "extra-273"
+    ]
+   ],
+   "topics": {
+    "simplify": {
+     "right_steps": 47,
+     "right_ok": 47,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "equation": {
+     "right_steps": 82,
+     "right_ok": 81,
+     "right_unsure": 1,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "system": {
+     "right_steps": 40,
+     "right_ok": 39,
+     "right_unsure": 1,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "derivative": {
+     "right_steps": 64,
+     "right_ok": 63,
+     "right_unsure": 1,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "indefinite": {
+     "right_steps": 84,
+     "right_ok": 84,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "definite": {
+     "right_steps": 48,
+     "right_ok": 48,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "limit": {
+     "right_steps": 41,
+     "right_ok": 40,
+     "right_unsure": 1,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "matrix": {
+     "right_steps": 17,
+     "right_ok": 17,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "determinant": {
+     "right_steps": 19,
+     "right_ok": 19,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "rows": {
+     "right_steps": 45,
+     "right_ok": 41,
+     "right_unsure": 4,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "bars": {
+     "right_steps": 27,
+     "right_ok": 26,
+     "right_unsure": 1,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "cramer": {
+     "right_steps": 11,
+     "right_ok": 10,
+     "right_unsure": 1,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "ve": {
+     "right_steps": 27,
+     "right_ok": 27,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "unread": {
+     "right_steps": 16,
+     "right_ok": 10,
+     "right_unsure": 6,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "extra": {
+     "right_steps": 157,
+     "right_ok": 147,
+     "right_unsure": 10,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "crit": {
+     "right_steps": 20,
+     "right_ok": 18,
+     "right_unsure": 2,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "subst": {
+     "right_steps": 68,
+     "right_ok": 68,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "pf": {
+     "right_steps": 20,
+     "right_ok": 19,
+     "right_unsure": 1,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "latex": {
+     "right_steps": 27,
+     "right_ok": 26,
+     "right_unsure": 1,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "domains": {
+     "right_steps": 21,
+     "right_ok": 20,
+     "right_unsure": 1,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "eq": {
+     "right_steps": 47,
+     "right_ok": 42,
+     "right_unsure": 5,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "c": {
+     "right_steps": 42,
+     "right_ok": 39,
+     "right_unsure": 3,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    }
+   }
+  },
+  "review-wrong.txt": {
+   "right_steps": 72,
+   "right_ok": 72,
+   "right_unsure": 0,
+   "FALSE_ALARM": 0,
+   "wrong_steps": 177,
+   "found": 171,
+   "wrong_unsure": 6,
+   "MISSED": 0,
+   "median_ms": 74,
+   "p95_ms": 659,
+   "slowest": [
+    [
+     4079,
+     "s-186"
+    ],
+    [
+     4050,
+     "diff-104"
+    ],
+    [
+     4050,
+     "s-185"
+    ],
+    [
+     3291,
+     "integral-69"
+    ],
+    [
+     822,
+     "diff-116"
+    ]
+   ],
+   "topics": {
+    "simplify": {
+     "right_steps": 0,
+     "right_ok": 0,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 15,
+     "found": 15,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "equation": {
+     "right_steps": 5,
+     "right_ok": 5,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 14,
+     "found": 14,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "system": {
+     "right_steps": 5,
+     "right_ok": 5,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 4,
+     "found": 4,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "derivative": {
+     "right_steps": 1,
+     "right_ok": 1,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 14,
+     "found": 14,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "integral": {
+     "right_steps": 7,
+     "right_ok": 7,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 17,
+     "found": 16,
+     "wrong_unsure": 1,
+     "MISSED": 0
+    },
+    "limit": {
+     "right_steps": 0,
+     "right_ok": 0,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 7,
+     "found": 7,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "matrix": {
+     "right_steps": 2,
+     "right_ok": 2,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 13,
+     "found": 13,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "diff": {
+     "right_steps": 15,
+     "right_ok": 15,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 22,
+     "found": 21,
+     "wrong_unsure": 1,
+     "MISSED": 0
+    },
+    "der": {
+     "right_steps": 9,
+     "right_ok": 9,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 18,
+     "found": 18,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "lim": {
+     "right_steps": 0,
+     "right_ok": 0,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 10,
+     "found": 10,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "eq": {
+     "right_steps": 4,
+     "right_ok": 4,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 21,
+     "found": 21,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "la": {
+     "right_steps": 2,
+     "right_ok": 2,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 11,
+     "found": 10,
+     "wrong_unsure": 1,
+     "MISSED": 0
+    },
+    "s": {
+     "right_steps": 22,
+     "right_ok": 22,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 11,
+     "found": 8,
+     "wrong_unsure": 3,
      "MISSED": 0
     }
    }

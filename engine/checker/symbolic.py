@@ -50,6 +50,8 @@ def to_sympy(n, evaluate_nodes=False):
         q = T.rational(n["b"])
         if q is not None and q.denominator % 2 == 1 and q.denominator > 1 and not isinstance(a, sp.MatrixBase) and not a.is_nonnegative:
             raise Unknown("odd root")
+        if b.is_number and not (b.is_infinite or abs(sp.N(b, 5)) < 1000):
+            raise Unknown("size")
         if isinstance(a, sp.MatrixBase) and b == -1:
             return a.inv()
         return a ** b

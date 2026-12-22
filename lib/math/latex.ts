@@ -29,12 +29,22 @@ const at = (n: Node, min: number): string => (level(n) < min ? wrap(toLatex(n)) 
 
 const startsWithDigit = (s: string): boolean => /^[\d.]/.test(s) || /^\\frac/.test(s);
 
+let marked: Set<Node> | null = null;
+let gapAfter: Node | null = null;
+
 export function toLatex(n: Node): string {
+  const s = print(n);
+  if (marked?.has(n)) return `\\htmlClass{pen-part}{${s}}`;
+  if (gapAfter === n) return `${s}\\htmlClass{pen-gap}{\\,}`;
+  return s;
+}
+
+function print(n: Node): string {
   switch (n.t) {
     case "num": return n.v;
     case "sym": return symbol(n.n);
     case "const": return { pi: "\\pi", e: "e", inf: "\\infty", i: "i" }[n.n];
-    case "add": return n.a.map((c, i) => (i === 0 ? toLatex(c) : c.t === "neg" ? "-" + at(c.a, 2) : (toLatex(c).startsWith("-") ? "+" + wrap(toLatex(c)) : "+" + toLatex(c)))).join("");
+    case "add": return n.a.map((c, i) => (c.t === "add" ? (i ? "+" : "") + wrap(toLatex(c)) : i === 0 ? toLatex(c) : c.t === "neg" ? "-" + at(c.a, 2) : (toLatex(c).startsWith("-") ? "+" + wrap(toLatex(c)) : "+" + toLatex(c)))).join("");
     case "neg": return "-" + at(n.a, 2);
     case "pm": return (n.a ? toLatex(n.a) : "") + (n.s > 0 ? "\\pm " : "\\mp ") + at(n.b, 2);
     case "mul": {
@@ -43,11 +53,14 @@ export function toLatex(n: Node): string {
         const last = i === n.a.length - 1;
         const s = level(c) < 2 || (!last && (c.t === "int" || c.t === "lim")) || (i > 0 && c.t === "neg") ? wrap(toLatex(c)) : toLatex(c);
         if (i === 0) out = s;
+        else if (/\\[A-Za-z]+$/.test(out) && /^[A-Za-z]/.test(s)) out += " " + s; // \pi k, not \pik
         else out += (startsWithDigit(s) || c.t === "mat" ? " \\cdot " : tight(n.a[i - 1], c) ? "" : " \\, ") + s;
       });
       return out;
     }
-    case "div": return `\\frac{${toLatex(n.a)}}{${toLatex(n.b)}}`;
+    case "div":
+      if (n.b.t === "num" && n.b.v === "180" && n.a.t === "mul" && n.a.a.length === 2 && n.a.a[0].t === "num" && n.a.a[1].t === "const" && n.a.a[1].n === "pi") return `${n.a.a[0].v}^{\\circ}`;
+      return `\\frac{${toLatex(n.a)}}{${toLatex(n.b)}}`;
     case "pow": {
       if (n.a.t === "fn" && !["abs", "sqrt", "root", "det", "transpose", "exp"].includes(n.a.n) && n.a.a.length === 1 && n.b.t === "num") {
         return `\\${opName(n.a.n)}^{${toLatex(n.b)}}${arg(n.a.a[0])}`;
@@ -116,6 +129,21 @@ export function relToLatex(r: Rel): string {
 function rowOp(o: RowOp): string {
   if (o.k === "swap") return `R_{${o.i}} \\leftrightarrow R_{${o.j}}`;
   return `R_{${o.i}} \\to ${toLatex(o.e)}`;
+}
+
+/** The line with the parts for the red pen wrapped in a class of ours. */
+export function markedLatex(s: Statement, marks: { parts: Set<Node>; gap: { after: Node | null } | null }, words: { or: string; none: string }): string {
+  marked = marks.parts;
+  gapAfter = marks.gap?.after ?? null;
+  try { return statementToLatex("", s, words); } finally { marked = null; gapAfter = null; }
+}
+
+/** LaTeX that our own parser reads back to the same tree; what the visual editor opens a line with. */
+export function editLatex(s: Statement, words: { or: string; none: string }): string {
+  if (s.empty) return `\\text{${words.none}}`;
+  const ops = s.ops.map((o) => (o.k === "swap" ? `R_{${o.i}}\\leftrightarrow R_{${o.j}}` : `R_{${o.i}}\\to ${toLatex(o.e)}`)).join(",\\;");
+  const body = s.or.map((alt) => alt.map(relToLatex).join(";\\;")).join(`\\text{ ${words.or} }`);
+  return (ops ? `${ops}:\\;` : s.lead === "~" ? "\\sim " : s.lead === "=" ? "=" : "") + body;
 }
 
 export function statementToLatex(_raw: string, s: Statement, words: { or: string; none: string } = { or: "veya", none: "çözüm yok" }): string {

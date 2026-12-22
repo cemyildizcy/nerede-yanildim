@@ -10,11 +10,16 @@ type Side = { values?: (string | null)[]; undefined?: string; part?: Node; rel?:
 export type Proof = {
   type: string; at?: At; left?: string; right?: string; part?: Node | null; why?: string; derivative?: Node; sides?: boolean;
   before?: Side | string[] | number | null; after?: Side | number; row?: number; col?: number; expected?: string[]; got?: string[] | string;
-  vector?: string[]; value?: string; augmented?: boolean; a?: string; b?: string; c?: string;
+  u?: string; x?: string; body?: Node; slope?: Node; vector?: string[]; value?: string; augmented?: boolean; a?: string; b?: string; c?: string;
+};
+export type Graph = {
+  kind: "two" | "shifted" | "limit" | "area" | "equation"; of?: "value" | "derivative" | "answer"; x: string; a: Node; b?: Node; at?: number | null; others?: Record<string, string>;
+  roots?: number[]; got?: number[] | number | null; to?: number | null; far?: number; dir?: number; value?: number | null; lo?: number | null; hi?: number | null; endless?: boolean;
+  other?: { x: string; a: Node; lo: number; hi: number };
 };
 export type Verdict = {
   status: "given" | "right" | "wrong" | "unsure" | "skipped"; code: string; notes?: string[]; points?: number;
-  proof?: Proof; kind?: string; fix?: Node; fix_line?: Statement; factor_tree?: Node; factor?: string; sides?: string[]; name?: string;
+  proof?: Proof; kind?: string; fix?: Node; fix_line?: Statement; factor_tree?: Node; factor?: string; sides?: string[]; name?: string; graph?: Graph; segment?: number;
 };
 
 export const WORDS: Record<Lang, { or: string; none: string }> = { tr: { or: "veya", none: "çözüm yok" }, en: { or: "or", none: "no solution" } };
@@ -44,19 +49,22 @@ export function proofSentences(v: Verdict, prevNumber: number, lang: Lang): stri
     if (s.rel && s.values && s.values.every((q) => q !== null)) return t(`${name}: $${relToLatex(s.rel)}$ için $${s.values[0]}$ ile $${s.values[1]}$ çıkıyor.`, `${name}: $${relToLatex(s.rel)}$ gives $${s.values[0]}$ and $${s.values[1]}$.`);
     if (s.values?.length === 2 && s.values.every((q) => q !== null)) {
       return s.values[0] === s.values[1]
-        ? t(`${name}: iki yan da $${s.values[0]}$.`, `${name}: both sides are $${s.values[0]}$.`)
-        : t(`${name}: bir yan $${s.values[0]}$, öbür yan $${s.values[1]}$.`, `${name}: one side is $${s.values[0]}$, the other $${s.values[1]}$.`);
+        ? t(`${name}: iki taraf da $${s.values[0]}$.`, `${name}: both sides are $${s.values[0]}$.`)
+        : t(`${name}: sol taraf $${s.values[0]}$, sağ taraf $${s.values[1]}$.`, `${name}: left side $${s.values[0]}$, right side $${s.values[1]}$.`);
     }
     return null;
   };
   const kept = (xs: (string | null)[]): string[] => xs.filter((x): x is string => !!x);
   switch (p.type) {
     case "values":
-      if (p.sides) return [t(`${at} noktasında bu satırın bir yanı $${p.left}$, öbür yanı $${p.right}$.`, `At ${at} one side of this line is $${p.left}$ and the other is $${p.right}$.`)];
+      if (p.sides) return [t(`${at} noktasında bu satırın sol tarafı $${p.left}$, sağ tarafı $${p.right}$.`, `At ${at} the left side of this line is $${p.left}$ and the right side is $${p.right}$.`)];
       if (v.sides) return [t(`Soldan yaklaşınca $${v.sides[0]}$, sağdan yaklaşınca $${v.sides[1]}$. İkisi farklı, limit yok.`, `From the left it is $${v.sides[0]}$, from the right $${v.sides[1]}$. They differ, so the limit does not exist.`)];
       return at
         ? [t(`${at} koy: önceki satır $${p.left}$, bu satır $${p.right}$.`, `Put ${at}: the previous line gives $${p.left}$, this line $${p.right}$.`)]
         : [t(`Önceki satırın değeri $${p.left}$, bu satırın değeri $${p.right}$.`, `The previous line is worth $${p.left}$, this line $${p.right}$.`)];
+    case "differential":
+      return [t(`$${symbol(p.u!)}=${toLatex(p.body!)}$ ifadesinin türevi $${toLatex(p.slope!)}$.`, `The derivative of $${symbol(p.u!)}=${toLatex(p.body!)}$ is $${toLatex(p.slope!)}$.`),
+        t(`Bu satırdaki çarpan $x$ yerine ${at.split(",")[0]} koyunca farklı çıkıyor: $${p.left}$ yerine $${p.right}$.`, `With ${at.split(",")[0]} the factor in this line differs: $${p.right}$ instead of $${p.left}$.`).replace("$x$ yerine ", "")];
     case "derivative":
       return [t("Bir integral sonucunu türevini alarak sınarsın.", "You test an integral by differentiating the answer."),
         at ? t(`${at} koy: integralin içi $${p.left}$, bu satırın türevi $${p.right}$.`, `Put ${at}: the integrand is $${p.left}$, the derivative of this line is $${p.right}$.`)
@@ -116,6 +124,7 @@ const NOTES: Record<string, [string, string]> = {
   extends: ["Sadeleşince tanım kümesi genişledi. Baştaki kısıtı aklında tut.", "The domain grew after simplifying. Keep the original restriction in mind."],
   parameter: ["Bölünen harfin sıfır olmadığı varsayıldı.", "This assumes that the letter you divide by is not zero."],
   constant_later: ["İntegral sabitini burada da yazmak iyi olur.", "It would be good to write the constant here too."],
+  and_or: ["Burada “ve” değil “veya” olmalı: bilinmeyen iki değeri aynı anda alamaz. Kökler doğru.", "This should say “or”, not “and”: the unknown can't have two values at once. The roots are right."],
   case: ["Bu satır tek bir durumu ele alıyor; öbür durum başka satırda.", "This line treats one case; the other case is on another line."],
 };
 export function noteText(v: Verdict, lang: Lang): string[] {
@@ -125,6 +134,10 @@ export function noteText(v: Verdict, lang: Lang): string[] {
 const UNSURE: Record<string, [string, string]> = {
   ambiguous: ["Bu satır iki türlü okunabiliyor ve birinde doğru. Parantez ekle, örneğin $1/(2x)$.", "This line can be read in two ways and is right in one of them. Add brackets, for example $1/(2x)$."],
   system_lines: ["Bunu sistemin ikinci denklemi saydım. Denklemleri tek satırda noktalı virgülle yazarsan her adıma bakabilirim.", "I took this as another equation of the system. Write the equations on one line with semicolons and I can check every step."],
+  log_split: ["Bu açılım yalnız iki parça da pozitifken geçerli. Soruda böyle bir koşul varsa en üste yaz, örneğin $x>1$.", "This split only holds while both parts are positive. If the problem says so, write it at the top, for example $x>1$."],
+  period: ["Bu değerler doğru, ama aralık yazmadığın için başka çözümler de var. En üste $0\\le x<2\\pi$ yaz ya da $+2\\pi k$ ekle.", "These values are right, but without a range there are more solutions. Write $0\\le x<2\\pi$ at the top or add $+2\\pi k$."],
+  side: ["Bu satır tanımın devamı mı, yoksa ana çözümün mü, anlayamadım. Hangisiyse sol tarafını da yaz.", "I can't tell whether this goes on from the definition or from the main solution. Write the left side as well."],
+  after_gap: ["Bir önceki satırı okuyamadığım için bu işlemi denetleyemedim. Buradan devam ediyorum.", "I couldn't read the line before, so I can't check this operation. I go on from here."],
   rounded: ["Yuvarlanmış bir sayı gibi görünüyor. Kesir ya da kök olarak yazarsan kesin bakarım.", "This looks like a rounded number. Write it as a fraction or a root and I can check exactly."],
   log_base: ["$\\log$ için taban belli değil: 10 ise yanlış, $e$ ise doğru. $\\ln$ ya da $\\log_{10}$ yaz.", "The base of $\\log$ isn't clear: wrong for 10, right for $e$. Write $\\ln$ or $\\log_{10}$."],
   degrees: ["Açı derece ise doğru. Ben radyan okuyorum; $30$ yerine $\\pi/6$ yaz.", "Right if the angle is in degrees. I read radians; write $\\pi/6$ instead of $30$."],
@@ -132,7 +145,7 @@ const UNSURE: Record<string, [string, string]> = {
   limit_sign_missing: ["$\\lim$ işareti düşmüş. Limit alınana kadar her satırda yaz.", "The $\\lim$ sign is gone. Keep it on every line until you take the limit."],
   bounds_missing: ["Sınırlar düşmüş görünüyor. $[F]_a^b$ biçiminde yaz.", "The bounds seem to be missing. Write it as $[F]_a^b$."],
   new_symbol: ["Bu satırda ne olduğunu bilmediğim bir harf var. Önce tanımla, örneğin $u=x^2$.", "There is a letter here that I don't know. Define it first, for example $u=x^2$."],
-  coincidence: ["Değer tutuyor ama köşeli parantezin içi integralin ters türevi değil. Raslantı olabilir.", "The value matches, but the bracket isn't an antiderivative of the integrand. It may be luck."],
+  coincidence: ["Değer tutuyor ama köşeli parantezin içi integralin ters türevi değil. Rastlantı olabilir.", "The value matches, but the bracket isn't an antiderivative of the integrand. It may be luck."],
   claim_or_question: ["Bu bir sonuç mu, yoksa çözmek istediğin bir denklem mi, anlayamadım.", "I can't tell whether this is a result or an equation you want to solve."],
   unrelated: ["Bu satırı öncekilere bağlayamadım.", "I couldn't connect this line to the ones before it."],
   inequality: ["Eşitsizlikler henüz kapsamda değil.", "Inequalities are not covered yet."],

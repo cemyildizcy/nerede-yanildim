@@ -24,6 +24,16 @@ num, add, sub, neg, mul, div, pow_, fn = T.num, T.add, T.sub, T.neg, T.mul, T.di
 
 
 def explain(d, stmts, i, checker):
+    out = _explain(d, stmts, i, checker)
+    if out.get("fix"):
+        out["fix"] = T.tidy(out["fix"])
+    if out.get("fix_line"):
+        line = out["fix_line"]
+        out["fix_line"] = {**line, "or": [[{**r, "e": [T.tidy(e) for e in r["e"]]} for r in alt] for alt in line["or"]]}
+    return out
+
+
+def _explain(d, stmts, i, checker):
     code = d["code"]
     out = {}
     raw = _segment(d, stmts[i])
@@ -37,7 +47,11 @@ def explain(d, stmts, i, checker):
         out["kind"] = "absolute_value"
         return out
     if d.get("eq"):
-        return _equation(d["eq"], stmts[i])
+        return _equation(d["eq"], stmts[i], checker)
+    if code == "antiderivative":
+        return _part_v(d)
+    if d["proof"].get("type") == "differential":
+        return _part_du(d, raw)
     if code == "derivative":
         return _integral(d, raw, checker)
     if code == "derivative_domain":
@@ -45,6 +59,30 @@ def explain(d, stmts, i, checker):
     if d.get("pair"):
         return _value(d, raw, checker)
     return out
+
+
+def _part_v(d):
+    """v for dv = sin x dx"""
+    slope, body, x = d["answer"]
+    out = {}
+    e = attempt(3, lambda: sp.integrate(to_sympy(slope), symbol(x)))
+    if e is not None and not e.has(sp.Integral, sp.Piecewise):
+        t = _with_abs(from_sympy(e))
+        if _is(derivative(t, x), slope):
+            out["fix"] = t
+            if _is(neg(t), body):
+                out["kind"] = "sign"
+                return out
+    if _is(derivative(slope, x), body):
+        out["kind"] = "derived"
+    return out
+
+
+def _part_du(d, raw):
+    p = d["proof"]
+    good = mul(p["slope"], {"t": "dvar", "n": p["x"]})
+    k = _ratio(d["pair"][1], d["pair"][0], p["x"])
+    return {"fix": good, **({"kind": "sign" if k == -1 else "inner_factor_du"} if k else {})}
 
 
 def _segment(d, stmt):
@@ -396,9 +434,19 @@ def _value(d, raw, checker):
         if kind:
             out["kind"] = kind
     else:
-        kind = _classic(a, b, a) if not T.has(b, "int") else None
+        kind = None
+        if a["t"] == b["t"] == "int" and a["lo"] == b["lo"] and a["hi"] == b["hi"] and a["x"] == b["x"]:
+            kind = _classic(a["a"], b["a"], a["a"])
+        elif not T.has(b, "int") and T.free(b):
+            kind = _classic(a, b, a)
         if kind:
             out["kind"] = kind
+    lucky = T.has(b, "int", "lim") and not T.free(b)
+    if lucky and out.get("kind") != "bounds_kept":
+        good = _same_node(a, b)
+        if good is not None:
+            out["fix"] = good
+        return out
     got = attempt(3, repair, raw if raw is not None and _is(raw, b) else b, a) if not isinstance(_const(b), Mat) else _entry_fix(d, raw, a)
     if got and not (plain and is_inf(_const(b) or mpf(0))):
         if not (plain and got[0] == "number"):  # a lone number that is off says nothing about the reason
@@ -409,6 +457,17 @@ def _value(d, raw, checker):
         if better is not None and _is(better, a):
             out["fix"] = better
     return out
+
+
+def _same_node(a, b):
+    """The line before is the best correction when the new one was to rewrite the same integral or limit."""
+    if a["t"] == b["t"] and a["t"] in ("int", "lim") and a["x"] == b["x"]:
+        if a["t"] == "lim" and a["a"]["t"] == "div":
+            hop = {**a, "a": div(derivative(a["a"]["a"], a["x"]), derivative(a["a"]["b"], a["x"]))}
+            if _is(hop, a):
+                return hop
+        return None
+    return None
 
 
 def _const(n):
@@ -589,7 +648,8 @@ def _integral(d, raw, checker):
     is_const = checker._constants()
     if b is not None and not any(m["t"] == "int" and not m["lo"] for m in T.walk(b)):
         plain = T.substitute(b, {n: num(0) for n in T.free(b) if is_const(n)})
-        if _is(derivative(f, x), plain):
+        flipped = _is(neg(f), g) or raw is not None and (attempt(3, _repair_integral, raw, f, x, checker) or ("", None))[0] == "sign"
+        if _is(derivative(f, x), plain) and not flipped:
             out["kind"] = "derived"
     if k is not None and k != 0 and "kind" not in out:
         out["kind"] = "sign" if k == -1 else "inner_factor"
@@ -715,7 +775,7 @@ def _scaled(body, s):
 # ---- equations -----------------------------------------------------------------------------------------------
 
 
-def _equation(eq, stmt):
+def _equation(eq, stmt, checker):
     out = {}
     new, prev = eq["new"], eq["prev"]
     if eq.get("system"):
@@ -733,7 +793,7 @@ def _equation(eq, stmt):
     elif added and not lost:
         orig = eq["orig"]
         bad = truth(orig, {**{k: mpf("1") for k in ()}, x: added[0].value})[1]
-        out["kind"] = "undefined_root" if bad[0] == "undefined" else "false_root"
+        out["kind"] = "undefined_root" if bad[0] == "undefined" else "false_root" if checker.squared else "not_a_root"
     if lost and added:
         fix = attempt(4, _repair_equation, stmt, prev, x)
         if fix:
@@ -827,7 +887,8 @@ def _why_lost(prev, new, x, lost):
         g = sub(q["e"][0], q["e"][1])
         if x in T.free(g):
             f = attempt(3, lambda: sp.factor(sp.cancel(sp.together(to_sympy(sub(left, right)) / to_sympy(g)))))
-            if f is not None and not f.has(sp.zoo, sp.nan):
+            shared = f is not None and T.rational(right) != 0 and T.rational(left) != 0 and attempt(3, _divides_both, f, left, right, x)
+            if shared and not f.has(sp.zoo, sp.nan):
                 top, bottom = sp.fraction(f)
                 X = symbol(x)
                 if top.has(X) and not bottom.has(X) and all(abs(sp.N(top.subs(X, sp.Float(mp.nstr(c.value, 40), 40)), 30)) < 1e-15 for c in lost):
@@ -836,10 +897,19 @@ def _why_lost(prev, new, x, lost):
     return None
 
 
+def _divides_both(f, left, right, x):
+    """Only a factor that stands on both sides can have been cancelled."""
+    top = sp.fraction(f)[0]
+    X = symbol(x)
+    return all(not sp.fraction(sp.cancel(sp.together(to_sympy(e) / top)))[1].has(X) for e in (left, right))
+
+
 def _statement_edits(stmt):
     for a, alt in enumerate(stmt["or"]):
         for b, r in enumerate(alt):
             for c, e in enumerate(r["e"]):
+                if e["t"] == "sym":
+                    continue  # nobody writes -x = 4 for x = -4
                 def put(new, a=a, b=b, c=c, r=r, alt=alt):
                     return {**stmt, "or": [[{**r, "e": [new if k == c else y for k, y in enumerate(r["e"])]} if j == b else z for j, z in enumerate(alt)] if i == a else w for i, w in enumerate(stmt["or"])]}
                 yield "sign", put(neg(e))
