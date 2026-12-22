@@ -272,6 +272,23 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .long-line .katex { font-size: 1.12em !important; }
 @media (max-width: 599px) {
   /* always in the same place, whatever is written above it */
-  .dock { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; } .stage { padding-bottom: 110px; } .stage.with-keys { padding-bottom: 470px; }
-  .line { scroll-margin: 12px 0 110px; } .with-keys .line { scroll-margin-bottom: 470px; }
+  .dock { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; } .stage { padding-bottom: calc(var(--dock, 110px) + 12px); }
+}
+/* the open line stays above the keyboard at every width */
+.line { scroll-margin: 12px 0 calc(var(--dock, 110px) + 12px); }
+/* a short window (a phone held sideways, 200% zoom, a small laptop): a lower keyboard */
+@media (max-height: 700px) {
+  .keys { --key: 36px; gap: 4px; min-height: calc(var(--rows) * (var(--key) + 4px) - 4px); }
+  .panes { flex-wrap: nowrap; overflow-x: auto; margin-bottom: 4px; } .panes button { flex: none; min-height: 32px; }
+  .keyboard { margin-bottom: 4px; }
+}
+@media (max-height: 560px) and (min-width: 600px) {
+  .dock { padding-block: 4px; }
+  .keys { --key: 34px; grid-template-columns: repeat(14, minmax(0, 1fr)); min-height: 0; }
+  .keys button { font-size: .95rem; }
+  .status:empty { display: none; }
+  .bottom button, .bar button { min-height: 34px; } .bar .main { min-height: 34px; }
+}
+@media (max-height: 600px) and (max-width: 599px) {
+  .keys { --key: 30px; } .bottom button, .bar button, .bar .main { min-height: 34px; } .status:empty { display: none; }
 }

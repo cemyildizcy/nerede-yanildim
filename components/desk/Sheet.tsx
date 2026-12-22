@@ -183,11 +183,22 @@ export function Sheet({ lang, start, task, title, onFinish, children }: { lang: 
     onFinish?.(f);
   }
 
-  // the keyboard lies over the page on a phone: keep the open line above it
+  // the keyboard lies over the page: keep the open line above it, however tall the keyboard and the line are
   useEffect(() => {
-    if (active === null) return;
-    const id = window.setTimeout(() => page.current?.querySelector(".line.is-open")?.scrollIntoView({ block: "nearest" }), 80);
-    return () => window.clearTimeout(id);
+    const stage = page.current?.parentElement, dock = stage?.querySelector<HTMLElement>(".dock");
+    if (!stage || !dock) return;
+    const open = active === null ? null : page.current!.querySelector<HTMLElement>(".line.is-open");
+    let frame = 0;
+    const see = (): void => {
+      stage.style.setProperty("--dock", `${dock.offsetHeight}px`);
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => open?.scrollIntoView({ block: "nearest" }));
+    };
+    const watch = new ResizeObserver(see);
+    watch.observe(dock);
+    if (open) watch.observe(open);
+    window.addEventListener("resize", see);
+    return () => { watch.disconnect(); window.removeEventListener("resize", see); window.cancelAnimationFrame(frame); };
   }, [active, keys]);
 
   const verify = useCallback<Verify>((texts) => engine.current!.check(parseLines(texts)), []);
