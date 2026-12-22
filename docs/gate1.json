@@ -11,28 +11,28 @@
    "found": 192,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 44,
-   "p95_ms": 498,
+   "median_ms": 40,
+   "p95_ms": 454,
    "slowest": [
     [
-     3678,
+     3755,
      "definite_integral-289"
     ],
     [
-     1612,
+     1582,
      "definite_integral-294"
     ],
     [
-     1518,
-     "definite_integral-308"
-    ],
-    [
-     1482,
+     1432,
      "equation-114"
     ],
     [
-     1377,
+     1422,
      "equation-115"
+    ],
+    [
+     1157,
+     "definite_integral-308"
     ]
    ],
    "topics": {
@@ -147,28 +147,28 @@
    "found": 84,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 39,
-   "p95_ms": 470,
+   "median_ms": 47,
+   "p95_ms": 456,
    "slowest": [
     [
-     1741,
+     2006,
      "equation-97"
     ],
     [
-     1511,
+     1855,
      "derivative-134"
     ],
     [
-     1153,
+     1311,
      "derivative-132"
     ],
     [
-     1110,
+     1301,
      "equation-98"
     ],
     [
-     975,
-     "equation-100"
+     1074,
+     "equation-74"
     ]
    ],
    "topics": {
@@ -283,27 +283,27 @@
    "found": 0,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 31,
-   "p95_ms": 838,
+   "median_ms": 55,
+   "p95_ms": 983,
    "slowest": [
     [
      8001,
      "definite_integral-16"
     ],
     [
-     2463,
+     3501,
      "equation-121"
     ],
     [
-     1754,
+     2315,
      "definite_integral-15"
     ],
     [
-     1585,
+     1993,
      "definite_integral-13"
     ],
     [
-     1475,
+     1984,
      "definite_integral-10"
     ]
    ],
@@ -389,27 +389,27 @@
    "found": 40,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 39,
-   "p95_ms": 490,
+   "median_ms": 47,
+   "p95_ms": 861,
    "slowest": [
     [
-     1269,
+     1800,
      "a-011"
     ],
     [
-     811,
+     1265,
      "a-042"
     ],
     [
-     680,
-     "a-005"
-    ],
-    [
-     636,
+     1033,
      "a-032"
     ],
     [
-     490,
+     982,
+     "a-005"
+    ],
+    [
+     861,
      "a-040"
     ]
    ],
@@ -525,28 +525,28 @@
    "found": 40,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 43,
-   "p95_ms": 509,
+   "median_ms": 57,
+   "p95_ms": 661,
    "slowest": [
     [
-     1350,
+     1550,
      "b-015"
     ],
     [
-     1024,
+     1303,
      "b-048"
     ],
     [
-     949,
+     1005,
      "b-032"
     ],
     [
-     634,
-     "b-030"
+     671,
+     "b-014"
     ],
     [
-     509,
-     "b-014"
+     661,
+     "b-030"
     ]
    ],
    "topics": {
@@ -661,27 +661,27 @@
    "found": 0,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 34,
-   "p95_ms": 403,
+   "median_ms": 40,
+   "p95_ms": 519,
    "slowest": [
     [
-     2023,
-     "equation-32"
-    ],
-    [
-     1928,
+     2813,
      "extra-274"
     ],
     [
-     1825,
+     2500,
      "eq-382"
     ],
     [
-     1474,
+     2221,
+     "equation-32"
+    ],
+    [
+     2113,
      "extra-273"
     ],
     [
-     1271,
+     1914,
      "extra-276"
     ]
    ],
@@ -917,27 +917,27 @@
    "found": 171,
    "wrong_unsure": 6,
    "MISSED": 0,
-   "median_ms": 87,
-   "p95_ms": 597,
+   "median_ms": 130,
+   "p95_ms": 1014,
    "slowest": [
     [
-     4080,
+     4219,
      "s-186"
     ],
     [
-     4060,
+     4122,
      "s-185"
     ],
     [
-     4051,
+     4069,
      "diff-104"
     ],
     [
-     944,
+     1606,
      "s-187"
     ],
     [
-     807,
+     1562,
      "eq-153"
     ]
    ],
@@ -1083,27 +1083,27 @@
    "found": 40,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 63,
-   "p95_ms": 1146,
+   "median_ms": 116,
+   "p95_ms": 2271,
    "slowest": [
     [
-     4399,
+     7240,
      "c-064"
     ],
     [
-     3007,
+     5650,
      "c-061"
     ],
     [
-     2159,
+     3683,
      "c-071"
     ],
     [
-     1539,
+     2846,
      "c-057"
     ],
     [
-     1471,
+     2295,
      "c-062"
     ]
    ],
@@ -1169,27 +1169,27 @@
    "found": 52,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 141,
-   "p95_ms": 998,
+   "median_ms": 240,
+   "p95_ms": 1793,
    "slowest": [
     [
-     3777,
+     4879,
      "an3-057"
     ],
     [
-     2919,
+     4408,
      "an3-027"
     ],
     [
-     1728,
+     2880,
      "an3-018"
     ],
     [
-     1308,
+     2768,
      "an3-055"
     ],
     [
-     1274,
+     1959,
      "an3-024"
     ]
    ],
@@ -1305,27 +1305,27 @@
    "found": 34,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 142,
-   "p95_ms": 1038,
+   "median_ms": 174,
+   "p95_ms": 1171,
    "slowest": [
     [
-     4056,
+     4050,
      "an3b-039"
     ],
     [
-     2565,
+     3211,
      "an3b-012"
     ],
     [
-     1727,
+     2204,
      "an3b-037"
     ],
     [
-     1534,
+     1943,
      "an3b-004"
     ],
     [
-     1038,
+     1171,
      "an3b-036"
     ]
    ],
@@ -1431,28 +1431,28 @@
    "found": 21,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 162,
-   "p95_ms": 825,
+   "median_ms": 176,
+   "p95_ms": 958,
    "slowest": [
     [
-     1588,
+     1782,
      "an3c-023"
     ],
     [
-     838,
+     1051,
      "an3c-001"
     ],
     [
-     825,
+     958,
      "an3c-007"
     ],
     [
-     748,
+     682,
      "an3c-019"
     ],
     [
-     705,
-     "an3c-045"
+     625,
+     "an3c-032"
     ]
    ],
    "topics": {
@@ -1558,27 +1558,27 @@
    "wrong_unsure": 0,
    "MISSED": 0,
    "median_ms": 3,
-   "p95_ms": 12,
+   "p95_ms": 13,
    "slowest": [
     [
-     46,
+     66,
      "alg-068"
     ],
     [
-     36,
+     47,
      "alg-066"
     ],
     [
-     22,
+     21,
      "alg-071"
     ],
     [
-     16,
+     17,
      "alg-028"
     ],
     [
-     13,
-     "alg-105"
+     14,
+     "alg-104"
     ]
    ],
    "topics": {
@@ -1663,28 +1663,28 @@
    "found": 29,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 3,
-   "p95_ms": 40,
+   "median_ms": 4,
+   "p95_ms": 48,
    "slowest": [
     [
-     60,
+     58,
      "algb-074"
     ],
     [
-     47,
+     50,
      "algb-048"
+    ],
+    [
+     49,
+     "algb-056"
+    ],
+    [
+     48,
+     "algb-058"
     ],
     [
      41,
      "algb-046"
-    ],
-    [
-     40,
-     "algb-056"
-    ],
-    [
-     38,
-     "algb-058"
     ]
    ],
    "topics": {
@@ -1773,11 +1773,11 @@
    "p95_ms": 16,
    "slowest": [
     [
-     40,
+     41,
      "algc-029"
     ],
     [
-     18,
+     19,
      "algc-031"
     ],
     [
@@ -1786,11 +1786,11 @@
     ],
     [
      14,
-     "algc-030"
+     "algc-008"
     ],
     [
      13,
-     "algc-008"
+     "algc-030"
     ]
    ],
    "topics": {
@@ -1875,28 +1875,28 @@
    "found": 18,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 3,
-   "p95_ms": 45,
+   "median_ms": 4,
+   "p95_ms": 51,
    "slowest": [
     [
-     81,
+     108,
      "algd-039"
     ],
     [
-     61,
+     67,
      "algd-033"
     ],
     [
-     45,
-     "algd-035"
-    ],
-    [
-     38,
+     51,
      "algd-032"
     ],
     [
-     20,
-     "algd-036"
+     49,
+     "algd-035"
+    ],
+    [
+     19,
+     "algd-034"
     ]
    ],
    "topics": {
@@ -1974,35 +1974,35 @@
   },
   "review2-right.json": {
    "right_steps": 1015,
-   "right_ok": 836,
-   "right_unsure": 179,
+   "right_ok": 839,
+   "right_unsure": 176,
    "FALSE_ALARM": 0,
    "wrong_steps": 0,
    "found": 0,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 40,
-   "p95_ms": 786,
+   "median_ms": 53,
+   "p95_ms": 1220,
    "slowest": [
     [
-     6558,
+     16001,
      "t4-001"
     ],
     [
-     4007,
+     4009,
      "t4-008"
     ],
     [
-     4004,
+     4005,
      "t4-009"
     ],
     [
-     4001,
+     4002,
      "no-020"
     ],
     [
-     2588,
-     "rA-001"
+     3962,
+     "sa-036"
     ]
    ],
    "topics": {
@@ -2728,8 +2728,8 @@
     },
     "latex": {
      "right_steps": 7,
-     "right_ok": 3,
-     "right_unsure": 4,
+     "right_ok": 6,
+     "right_unsure": 1,
      "FALSE_ALARM": 0,
      "wrong_steps": 0,
      "found": 0,
@@ -3657,28 +3657,28 @@
    "found": 84,
    "wrong_unsure": 17,
    "MISSED": 0,
-   "median_ms": 16,
-   "p95_ms": 646,
+   "median_ms": 20,
+   "p95_ms": 978,
    "slowest": [
     [
-     1278,
+     1622,
      "w1-024"
     ],
     [
-     1100,
+     1424,
      "w1-006"
     ],
     [
-     1042,
+     1321,
+     "m4-006"
+    ],
+    [
+     1211,
      "w1-013"
     ],
     [
-     951,
+     1131,
      "w1-017"
-    ],
-    [
-     852,
-     "m4-006"
     ]
    ],
    "topics": {
@@ -4336,34 +4336,34 @@
   },
   "review2-attack.json": {
    "right_steps": 443,
-   "right_ok": 36,
-   "right_unsure": 407,
+   "right_ok": 34,
+   "right_unsure": 409,
    "FALSE_ALARM": 0,
    "wrong_steps": 14,
    "found": 14,
    "wrong_unsure": 0,
    "MISSED": 0,
    "median_ms": 1,
-   "p95_ms": 7008,
+   "p95_ms": 8029,
    "slowest": [
     [
-     16001,
-     "x-089"
-    ],
-    [
-     12445,
-     "x-090"
-    ],
-    [
-     11634,
+     16062,
      "x-057"
     ],
     [
-     8015,
-     "x-063"
+     16002,
+     "x-089"
     ],
     [
-     7093,
+     13041,
+     "x-090"
+    ],
+    [
+     12493,
+     "x-064"
+    ],
+    [
+     11131,
      "x-072"
     ]
    ],
@@ -4500,8 +4500,8 @@
     },
     "bigS": {
      "right_steps": 15,
-     "right_ok": 6,
-     "right_unsure": 9,
+     "right_ok": 4,
+     "right_unsure": 11,
      "FALSE_ALARM": 0,
      "wrong_steps": 2,
      "found": 2,
@@ -4689,28 +4689,28 @@
    "found": 0,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 139,
-   "p95_ms": 2329,
+   "median_ms": 189,
+   "p95_ms": 2238,
    "slowest": [
     [
-     2329,
+     2238,
      "sa-029"
     ],
     [
-     1181,
+     1349,
      "sa-007"
     ],
     [
-     686,
+     832,
      "sa-006"
     ],
     [
-     340,
-     "no-021"
+     315,
+     "sa-015"
     ],
     [
-     263,
-     "sa-015"
+     306,
+     "no-021"
     ]
    ],
    "topics": {
