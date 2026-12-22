@@ -1346,7 +1346,12 @@ export function parseLines(lines: string[], course: Course | undefined = courseO
   return lines.map((l) => parseLine(l, course));
 }
 
-export function parseLine(raw: string, course?: Course): ParsedLine {
+export function parseLine(input: string, course?: Course): ParsedLine {
+  // words typed into the formula editor: it writes "ı" as \imath and finds "tan" in "tangent" and "int" in "points"
+  const raw = input.replace(/\\imath ?/g, "ı").replace(/\\tan ?gent/g, "tangent").replace(/po\\int ?s/g, "points")
+    .replace(/\\text\{\?\}/g, "?").replace(/\\:/g, " ")
+    // lim_(x->0), sum_(n=1): the editor keeps the brackets the student typed
+    .replace(/(\\(?:lim|sum))_\{\\left\(((?:(?!\\right)[^{}])*)\\right\)\}/g, "$1_{$2}");
   if (course === "group") return finish(raw, () => ({ stmt: groupStatement(raw), alts: [] }), course);
   const readings = course === "space" ? SPACE_READINGS : READINGS;
   return finish(raw, () => {

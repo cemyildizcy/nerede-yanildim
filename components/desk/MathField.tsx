@@ -37,7 +37,7 @@ export function toEditor(text: string, lang: Lang, course?: Course): string {
 }
 
 const SHORTCUTS = {
-  int: "\\int", lim: "\\lim_{#?\\to #?}", sqrt: "\\sqrt{#?}", arcsin: "\\arcsin", arccos: "\\arccos", arctan: "\\arctan", inf: "\\infty", det: "\\det", ord: "\\operatorname{ord}", ebob: "\\operatorname{ebob}", ekok: "\\operatorname{ekok}", sgn: "\\operatorname{sgn}", ker: "\\ker", kappa: "\\kappa", mod: "\\bmod",
+  int: "\\int", lim: "\\lim", sum: "\\sum", sqrt: "\\sqrt{#?}", arcsin: "\\arcsin", arccos: "\\arccos", arctan: "\\arctan", inf: "\\infty", det: "\\det", ord: "\\operatorname{ord}", ebob: "\\operatorname{ebob}", ekok: "\\operatorname{ekok}", sgn: "\\operatorname{sgn}", ker: "\\ker", kappa: "\\kappa", mod: "\\bmod",
   "+-": "\\pm", "->": "\\to", veya: "\\text{ veya }", "çözüm yok": "\\text{çözüm yok}",
 };
 
@@ -65,12 +65,32 @@ export function MathField(p: Props) {
       mf.smartFence = true;
       mf.scriptDepth = 4;
       mf.menuItems = [];
-      mf.inlineShortcuts = { ...mf.inlineShortcuts, ...SHORTCUTS };
+      // MathLive's own shortcuts turn words into symbols ("in", "or", "to"); keep only the signs, and ours
+      mf.inlineShortcuts = { "<=": "\\le", ">=": "\\ge", "!=": "\\ne", pi: "\\pi", theta: "\\theta", lambda: "\\lambda", alpha: "\\alpha", beta: "\\beta", sigma: "\\sigma", tau: "\\tau", sin: "\\sin", cos: "\\cos", tan: "\\tan", cot: "\\cot", sec: "\\sec", csc: "\\csc", ln: "\\ln", log: "\\log", exp: "\\exp", ...SHORTCUTS };
       mf.value = toEditor(now.current.value, now.current.lang, now.current.course);
       mf.setAttribute("aria-label", now.current.label);
       if (now.current.placeholder) mf.setAttribute("placeholder", `\\text{${now.current.placeholder}}`);
       mf.addEventListener("input", () => now.current.onChange(mf.getValue("latex")));
       mf.addEventListener("keydown", (e) => {
+        // the box the cursor is in: "superscript", "subscript", "below" (a denominator) or "body"
+        const branch = (): unknown => (mf as unknown as { _mathfield?: { model: { at(i: number): { parentBranch?: unknown } | undefined } } })._mathfield?.model.at(mf.position)?.parentBranch;
+        if (e.key === " " && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          // MathLive's space jumps out of a bracket; a student's space only finishes an exponent, an index or a denominator
+          e.preventDefault();
+          e.stopPropagation();
+          mf.executeCommand("complete");
+          if (["superscript", "subscript", "below"].includes(String(branch()))) mf.executeCommand("moveAfterParent");
+          else mf.insert("\\:"); // a visible, harmless space the parser reads as one
+          now.current.onChange(mf.getValue("latex"));
+          return;
+        }
+        // int_0^1, f_x, f_xy, [x^2/2]: an index ends at anything but a letter or a digit, a closing bracket or a comma ends the box it is typed in
+        if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
+          const at = String(branch());
+          if (at === "subscript" && !/^[\p{L}\p{N}(]$/u.test(e.key) || (at === "superscript" || at === "below") && /^[\])},;]$/.test(e.key)) { mf.executeCommand("complete"); mf.executeCommand("moveAfterParent"); }
+          // MathLive takes "?" for an empty box and "|" for an opening fence that swallows the rest
+          if (e.key === "?" || e.key === "|") { e.preventDefault(); e.stopPropagation(); mf.insert(e.key === "?" ? "\\text{?}" : "\\vert "); now.current.onChange(mf.getValue("latex")); return; }
+        }
         if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); if (e.ctrlKey || e.metaKey) now.current.onCheck(); else now.current.onEnter(); }
         else if ((e.key === "ArrowUp" || e.key === "ArrowDown") && !e.shiftKey) {
           // inside a fraction the arrow moves in the formula; when it can't, it goes to the next line

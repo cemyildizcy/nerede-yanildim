@@ -30,7 +30,7 @@ function plain(raw: string): string {
   for (let k = 0; k < 4; k++) s = s.replace(/\\[dt]?frac\s*(\{(?:[^{}]|\{[^{}]*\})*\})\s*(\{(?:[^{}]|\{[^{}]*\})*\})/g, "{$1/$2}").replace(/\\[dt]?frac\s*(\d)\s*(\d)/g, "{$1/$2}");
   s = s.replace(/\\begin\s*\{[pb]matrix\}([\s\S]*?)\\end\s*\{[pb]matrix\}/g, (_, m: string) => `⟦${m.replace(/&/g, " ").replace(/\\\\/g, ";")}⟧`);
   s = s.replace(/\\([{}])/g, (_, c: string) => (c === "{" ? "❴" : "❵"));
-  s = s.replace(/\\([A-Za-z]+)/g, (all, name: string) => (name === "lbrace" ? "❴" : name === "rbrace" ? "❵" : Object.hasOwn(LATEX, name) ? ` ${LATEX[name]} ` : ` ${name} `));
+  s = s.replace(/\\[ ,;:!]/g, " ").replace(/\\([A-Za-z]+)/g, (all, name: string) => (name === "lbrace" ? "❴" : name === "rbrace" ? "❵" : Object.hasOwn(LATEX, name) ? ` ${LATEX[name]} ` : ` ${name} `));
   s = s.replace(/ℤ/g, "Z").replace(/[−–]/g, "-").replace(/[⋅∙*•]/g, "·").replace(/[⊴◁]/g, "⊲").replace(/⊆/g, "⊂").replace(/[〈⟪]/g, "⟨").replace(/[〉⟫]/g, "⟩").replace(/->/g, "→").replace(/=>/g, "⇒").replace(/!=/g, "≠").replace(/<=/g, "≤").replace(/~=/g, "≅").replace(/φ|ϕ|varphi/g, " phi ").replace(/[ₙ]/g, "_n").replace(/\*(?=\s*$)/, "·");
   s = s.replace(/[₀-₉]+/g, (r) => "_" + [...r].map((c) => SUB.indexOf(c)).join("")).replace(/(⁻?)([⁰¹²³⁴-⁹]+)/g, (_, m: string, r: string) => `^{${m ? "-" : ""}${[...r].map((c) => SUP.indexOf(c)).join("")}}`);
   return s.replace(/[αβγστρπθλμψ]/g, (c) => ` ${GREEK_SIGN[c]} `);
