@@ -4,7 +4,9 @@ Not in the first version: accounts, teacher view, solving the problem for the st
 
 These stay out of version two as well. Moved into version two on 22 December 2026: visual editor, graphs, animations, question bank, mistake notebook, agent skill, inequalities, improper integrals, eigenvalues, series convergence.
 
-Waiting for Cem: measuring handwriting models (gate 2), and trying Analysis III and Modern Algebra himself before more courses are built.
+Photo input: measured on 22 December 2026 and left out (gate 2 in `Verification.md`). Worth another look only when a model reads at least 80 % of such lines.
+
+Waiting for Cem: trying Analysis III and Modern Algebra himself before more courses are built.
 
 ## Next steps, in order
 

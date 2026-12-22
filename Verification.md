@@ -38,7 +38,15 @@ Write the result of each gate here, with numbers and dates. A failed gate is a v
 
 The older topics (algebra, limits, derivatives, integrals, matrices, equations) had 0 false alarms on blind sets A and B, then 40 of 375 in the independent review; the causes are fixed and set C contained 12 mixed homework cases without a false alarm. All blind authors were AI subagents. No real student's notebook has been tried.
 
-**Gate 2: not measured.** Installing `texlet` and building the handwriting images was blocked by the session's own safety check. It needs Cem's yes in this session. The site has no photo input.
+**Gate 2: measured, failed. The site gets no photo button.** Cem approved the test. TeXlet (int8 ONNX, 21.6 MB) read the 100 lines of real handwriting in the test part of the official MathWriting excerpt:
+
+| | Result | Needed |
+|---|---|---|
+| Lines read exactly | 15 of 100 (18 when capitals don't count) | 80 % |
+| Of the 51 lines the site could check | 14 exactly | |
+| Of those 51, read as different but valid maths | 29 | under 2 % |
+
+The last row is the reason to stay away: `x^3 - n^2 x` became `x^3 - r^2 x`, `4 pi r^3` became `4 pi r`. The checker would then judge something the student never wrote. "Silently corrected mistakes" in the strict sense were not measured, because the excerpt has no wrong calculations; the row above is the wider and worse error. How lines were compared: spaces, bracket sizes, bold and grouping braces don't count (`tools/hand/measure.py`). The line width of the drawing was chosen on the validation part. Checked against printed formulas first: 11 of 12 the same, the twelfth differed only by a style command. The inks are drawn strokes, not photos of paper, so a photo would not be easier.
 
 **Gate 3: done except for the last independent review.** 25 unit tests; browser tests on desktop and phone, among them a question told in words, the group keyboard and a proof; no Axe violations; no overflow at 320, 390, 720 and 1440 px. The review by a fresh agent of version two as a whole is still open.
 

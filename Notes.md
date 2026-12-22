@@ -39,3 +39,5 @@ After that a solution takes about 0.06 s (median) and up to a few seconds. The d
 **Word problems.** The engine knows the right model of its own questions, so a wrong set-up can be named before any calculation. For a student's own story it can't, and the page says so.
 
 **Offline.** `app/sw.js/route.ts` writes the service worker once per build, so each release has other bytes. It follows the names of scripts inside scripts, because the editor is loaded late and is in no page's HTML. On plain http in a home network browsers allow no service worker; installing needs https.
+
+**TeXlet without TeXlet.** The model card says `pip install texlet`, but on 22 December 2026 there is no such package on PyPI and the linked repository answers 404. A free name on PyPI can be taken by anyone, so nothing was installed under it. Only the published data files were used (checksums verified), with `onnxruntime` and our own reader in `tools/hand/read.py`. Model (AGPL-3.0-only) and inks (CC BY-NC-SA 4.0) stay in `.cache` and ship nowhere.
