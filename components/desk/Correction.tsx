@@ -33,13 +33,6 @@ export function Correction({ v, marks, n, lead, lang, onFix, onWrite }: { v: Ver
             <li tabIndex={-1}>
               <h3>{t.hintTitles[1]}</h3>
               {kind ? <p><strong><Rich text={kind.name} />.</strong> <Rich text={kind.hint} /></p> : <p>{t.noKind}</p>}
-              {file && !film && <button type="button" className="film-open" onClick={() => setFilm(true)}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l12 7-12 7z" /></svg>{t.watch} <span>{t.watchTime}</span></button>}
-              {file && film && (
-                <div className="film">
-                  <video src={`/films/${file}-${lang}.mp4`} poster={`/films/${file}-${lang}.webp`} controls muted autoPlay playsInline aria-label={kind?.name.replaceAll("$", "")} />
-                  <button type="button" onClick={() => setFilm(false)}>{t.closeFilm}</button>
-                </div>
-              )}
             </li>
           )}
           {step > 2 && (
@@ -51,8 +44,15 @@ export function Correction({ v, marks, n, lead, lang, onFix, onWrite }: { v: Ver
         </ol>
         <div className="choices">
           {step < 3 && <button type="button" className="hint" onClick={() => setStep(step + 1)}>{step ? t.hintNext : t.hintAsk}</button>}
+          {file && !film && <button type="button" className="film-open" onClick={() => setFilm(true)}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l12 7-12 7z" /></svg>{t.watch}</button>}
           <button type="button" className="go" onClick={onFix}>{t.fixGo}</button>
         </div>
+        {file && film && (
+          <div className="film">
+            <video src={`/films/${file}-${lang}.mp4`} poster={`/films/${file}-${lang}.webp`} controls muted autoPlay playsInline aria-label={kind?.name.replaceAll("$", "")} />
+            <button type="button" onClick={() => setFilm(false)}>{t.closeFilm}</button>
+          </div>
+        )}
       </div>
       {v.graph && <Graph d={v.graph} lang={lang} />}
     </div>

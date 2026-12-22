@@ -111,6 +111,8 @@ def children(n):
         return [n["a"], n["lo"], n["hi"]]
     if t == "lim":
         return [n["a"], n["to"]]
+    if t == "sum":
+        return [n["a"], n["lo"], n["hi"]]
     if t == "mat":
         return [c for r in n["r"] for c in r]
     return []
@@ -129,7 +131,7 @@ def rebuild(n, f):
         return {**n, "at": f(n["at"])} if n.get("at") else n
     if t == "int":
         return {**n, "a": f(n["a"]), "lo": f(n["lo"]) if n["lo"] else None, "hi": f(n["hi"]) if n["hi"] else None}
-    if t == "bar":
+    if t in ("bar", "sum"):
         return {**n, "a": f(n["a"]), "lo": f(n["lo"]), "hi": f(n["hi"])}
     if t == "lim":
         return {**n, "a": f(n["a"]), "to": f(n["to"])}
@@ -159,6 +161,8 @@ def free(n, bound=frozenset()):
         return free(n["a"], bound) | ({n["x"]} - bound)
     if t == "lim":
         return free(n["a"], bound | {n["x"]}) | free(n["to"], bound)
+    if t == "sum":
+        return free(n["a"], bound | {n["x"]}) | free(n["lo"], bound) | free(n["hi"], bound)
     if t == "bar":
         x = n.get("x") or bar_var(n)
         return free(n["a"], bound | {x}) | free(n["lo"], bound) | free(n["hi"], bound)
@@ -186,7 +190,7 @@ def substitute(n, table):
     if t == "sym":
         return table.get(n["n"], n)
     x = None
-    if t in ("lim",) or (t == "int" and n["lo"]):
+    if t in ("lim", "sum") or (t == "int" and n["lo"]):
         x = n["x"]
     elif t == "bar":
         x = n.get("x") or bar_var(n)
@@ -222,7 +226,7 @@ def validate(n, depth=0, counter=None):
         if n.get("n") not in CONSTANTS:
             raise BadTree("constant")
         return
-    if t == "dne":
+    if t in ("dne", "conv"):
         return
     if t in ("add", "mul", "fn", "set"):
         if not isinstance(n.get("a"), list) or not n["a"]:
@@ -240,7 +244,7 @@ def validate(n, depth=0, counter=None):
     elif t == "call":
         if not _name(n["n"]):
             raise BadTree("call")
-    elif t in ("int", "lim"):
+    elif t in ("int", "lim", "sum"):
         if not _name(n["x"]):
             raise BadTree("variable")
         if t == "lim" and n["dir"] not in (-1, 0, 1):
@@ -255,7 +259,7 @@ def validate(n, depth=0, counter=None):
         raise BadTree("kind")
     for c in children(n):
         validate(c, depth + 1, counter)
-    if t in ("neg", "diff", "div", "pow", "int", "bar", "lim", "call") and not all(isinstance(n.get(k), dict) for k in {"neg": "a", "diff": "a", "int": "a", "bar": "a", "lim": "a", "div": "ab", "pow": "ab"}.get(t, "")):
+    if t in ("neg", "diff", "div", "pow", "int", "bar", "lim", "sum", "call") and not all(isinstance(n.get(k), dict) for k in {"neg": "a", "diff": "a", "int": "a", "bar": "a", "lim": "a", "sum": "a", "div": "ab", "pow": "ab"}.get(t, "")):
         raise BadTree("arguments")
 
 

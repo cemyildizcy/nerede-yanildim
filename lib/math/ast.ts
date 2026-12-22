@@ -21,6 +21,8 @@ export type Node =
   | { t: "lim"; a: Node; x: string; to: Node; dir: 1 | -1 | 0 }
   | { t: "mat"; r: Node[][]; aug: number | null }
   | { t: "set"; a: Node[] }
+  | { t: "sum"; a: Node; x: string; lo: Node; hi: Node }
+  | { t: "conv" }
   | { t: "dne" };
 
 export const FUNCTIONS = [

@@ -78,7 +78,7 @@ class Parser {
   startsAtom(): boolean {
     const t = this.tok;
     if (!t) return false;
-    if (["id", "const", "fn", "frac", "int", "lim", "dvar", "(", "{", "[", "begin", "num"].includes(t.k)) return true;
+    if (["id", "const", "fn", "frac", "int", "lim", "sum", "dvar", "(", "{", "[", "begin", "num"].includes(t.k)) return true;
     return t.k === "|" && this.absDepth === 0 && !this.is("_", 1) && !this.is("^", 1);
   }
 
@@ -186,6 +186,7 @@ class Parser {
       case "frac": return this.frac();
       case "int": return this.integral();
       case "lim": return this.limit();
+      case "sum": return this.sum();
       case "begin": return this.environment();
       case "[": return this.bracket();
       case "|": return this.absolute();
@@ -616,6 +617,25 @@ class Parser {
     return { t: "lim", a: parts.length === 1 ? parts[0] : { t: "add", a: parts }, x, to, dir };
   }
 
+  /** sum_(n=1)^inf 1/n^2 */
+  sum(): Node {
+    this.take();
+    this.enter();
+    this.expect("_");
+    const close = this.is("(") ? ")" : "}";
+    if (!this.is("(") && !this.is("{")) throw new ParseError("missing_operand", this.pos(), "_");
+    this.take();
+    const v = this.expect("id").v;
+    this.expect("=");
+    const lo = this.expr();
+    this.expect(close);
+    this.expect("^");
+    const hi = this.bound();
+    const a = this.term();
+    this.leave();
+    return { t: "sum", a, x: v, lo, hi };
+  }
+
   // ---- brackets, matrices, sets ----------------------------------------------------
 
   bracket(): Node {
@@ -789,6 +809,7 @@ export function children(n: Node): Node[] {
     case "int": return [n.a, ...(n.lo ? [n.lo] : []), ...(n.hi ? [n.hi] : [])];
     case "bar": return [n.a, n.lo, n.hi];
     case "lim": return [n.a, n.to];
+    case "sum": return [n.a, n.lo, n.hi];
     case "mat": return n.r.flat();
     default: return [];
   }
@@ -830,7 +851,8 @@ export function guard(root: Node): void {
 // ---- lines -------------------------------------------------------------------------
 
 const NO_SOLUTION = /(?:(?:reel|gerçek|gercel|gerçel)\s+)?(?:çözüm|cozum|kök|kok|çözümü|kökü|cozumu)\s*(?:yoktur|yok)|no\s+(?:real\s+)?(?:solutions?|roots?)|boş\s*küme|bos\s*kume|empty\s+set/iu;
-const DIVERGES = /(?:limit(?:i)?\s*)?(?:yoktur|yok\b|mevcut\s+değil(?:dir)?|ıraksak|iraksak|ıraksar|DNE\b|does\s+not\s+exist|diverges|divergent)/iu;
+const DIVERGES = /(?:limit(?:i)?\s*)?(?:yoktur|yok\b|mevcut\s+değil(?:dir)?|ıraksak(?:tır)?|iraksak|ıraksar|DNE\b|does\s+not\s+exist|diverges|divergent)/iu;
+const CONVERGES = /(?:seri\s+|series\s+)?(?:yakınsak(?:tır)?|yakinsak|yakınsar|converges|convergent)/iu;
 const EMPTY_SET = /^(?:(?:x\s*(?:=|∈|\\in)|Ç\s*\.?\s*K?\s*\.?\s*[=:])\s*)?(?:∅|\\emptyset|\\varnothing|\{\s*\})$/u;
 const SOLUTION_SET = /^\s*(?:Ç\s*\.?\s*K\s*\.?|Ç|S\.?\s*S\.?|S|x\s*(?:=|∈|\\in))\s*[=:]?\s*\\?\{(.*?)\\?\}\s*$/u;
 const ROW_NAME = "[RrSs]_?\\{?([1-6])\\}?";
@@ -928,6 +950,27 @@ function tidy(line: string): string {
   return s.replace(/[.;,]\s*$/, "").trim();
 }
 
+/** x ∈ (-∞, 2) ∪ [3, 5) and Ç = (1, ∞) as inequalities for x */
+function intervals(text: string, r: Reading): Statement | null {
+  const m = /^\s*(?:x\s*(?:∈|\\in)|Ç\s*\.?\s*K?\s*\.?\s*[=:]|S\s*=)\s*(.+)$/u.exec(text.replace(/\\(?:m?left|m?right)\s*(?=[()[\]])/g, ""));
+  if (!m) return null;
+  const parts = m[1].split(/∪|\\cup|\bU\b|\bveya\b/u).map((p) => p.trim());
+  const or: Rel[][] = [];
+  const x: Node = { t: "sym", n: "x" };
+  for (const p of parts) {
+    const q = /^([([])\s*(.+?)\s*[,;]\s*(.+?)\s*([)\]])$/.exec(p);
+    if (!q) return null;
+    const ends = [q[2], q[3]].map((e) => parseTokens(tokenize(e, true), r, e.length));
+    const far = (e: Node): boolean => (e.t === "const" && e.n === "inf") || (e.t === "neg" && e.a.t === "const" && e.a.n === "inf");
+    const rels: Rel[] = [];
+    if (!far(ends[0])) rels.push({ e: [x, ends[0]], o: [q[1] === "[" ? ">=" : ">"] });
+    if (!far(ends[1])) rels.push({ e: [x, ends[1]], o: [q[4] === "]" ? "<=" : "<"] });
+    if (!rels.length) return null;
+    or.push(rels);
+  }
+  return { lead: null, or, empty: false, ops: [] };
+}
+
 function parseStatement(raw: string, r: Reading): Statement {
   let text = raw.replace(/\/\/.*$/, "").replace(/\\text\s*\{([^{}]*)\}/g, " $1 ").replace(/\bya\s+da\b/giu, " veya ").trim();
   text = tidy(text);
@@ -945,6 +988,10 @@ function parseStatement(raw: string, r: Reading): Statement {
     const or = cells.map((c): Rel[] => [{ e: [{ t: "sym", n: x }, parseTokens(c, r, text.length)], o: ["="] }]);
     return { lead: null, or, empty: false, ops: [] };
   }
+  const conv = new RegExp("^(=?)\\s*(?:" + CONVERGES.source + ")$", "iu").exec(text);
+  if (conv) return { lead: "=", or: [[{ e: [{ t: "conv" }], o: [] }]], empty: false, ops: [] };
+  const span = intervals(text, r);
+  if (span) return span;
   if (DIVERGES.test(text)) {
     const only = new RegExp("^(=?)\\s*(?:" + DIVERGES.source + ")$", "iu").exec(text);
     if (only) return { lead: "=", or: [[{ e: [{ t: "dne" }], o: [] }]], empty: false, ops: [] };

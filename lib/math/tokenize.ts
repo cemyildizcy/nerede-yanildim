@@ -18,7 +18,7 @@ const WORDS: Record<string, [string, string]> = {
   cot: ["fn", "cot"], sec: ["fn", "sec"], csc: ["fn", "csc"],
   ln: ["fn", "ln"], log: ["fn", "log"], exp: ["fn", "exp"],
   sqrt: ["fn", "sqrt"], cbrt: ["fn", "cbrt"], abs: ["fn", "abs"], det: ["fn", "det"],
-  lim: ["lim", "lim"], int: ["int", "int"], inf: ["const", "inf"], infty: ["const", "inf"], pi: ["const", "pi"],
+  lim: ["lim", "lim"], sum: ["sum", "sum"], int: ["int", "int"], inf: ["const", "inf"], infty: ["const", "inf"], pi: ["const", "pi"],
   alpha: ["id", "alpha"], beta: ["id", "beta"], gamma: ["id", "gamma"], theta: ["id", "theta"],
   lambda: ["id", "lambda"], omega: ["id", "omega"], phi: ["id", "phi"], delta: ["id", "Delta"], Delta: ["id", "Delta"],
 };
@@ -42,7 +42,7 @@ const COMMANDS: Record<string, [string, string] | null> = {
   mid: ["|", "|"], vert: ["|", "|"], lvert: ["|", "|"], rvert: ["|", "|"],
   in: ["in", "in"], emptyset: ["empty", ""], varnothing: ["empty", ""],
   prime: ["'", "'"], lor: ["or", "or"], vee: ["or", "or"], land: ["and", "and"], wedge: ["and", "and"],
-  sim: ["~", "~"], approx: ["=", "="], simeq: ["=", "="], degree: ["deg", "°"], circ: ["deg", "°"], backslash: null, displaystyle: null, textstyle: null, limits: null, nolimits: null,
+  cup: ["or", "or"], sim: ["~", "~"], approx: ["=", "="], simeq: ["=", "="], degree: ["deg", "°"], circ: ["deg", "°"], backslash: null, displaystyle: null, textstyle: null, limits: null, nolimits: null,
   quad: null, qquad: null, big: null, Big: null, bigg: null, Bigg: null, bigl: null, bigr: null, Bigl: null, Bigr: null,
   biggl: null, biggr: null, Biggl: null, Biggr: null, middle: null,
   // what the visual editor writes
@@ -61,7 +61,7 @@ const SUB = "₀₁₂₃₄₅₆₇₈₉";
 const GREEK: Record<string, [string, string]> = {
   "π": ["const", "pi"], "∞": ["const", "inf"], "θ": ["id", "theta"], "α": ["id", "alpha"], "β": ["id", "beta"],
   "γ": ["id", "gamma"], "λ": ["id", "lambda"], "ω": ["id", "omega"], "φ": ["id", "phi"], "Δ": ["id", "Delta"], "∆": ["id", "Delta"],
-  "√": ["fn", "sqrt"], "∛": ["fn", "cbrt"], "∫": ["int", "int"], "±": ["pm", "+"], "∓": ["pm", "-"],
+  "√": ["fn", "sqrt"], "∛": ["fn", "cbrt"], "∫": ["int", "int"], "∑": ["sum", "sum"], "Σ": ["sum", "sum"], "∪": ["or", "or"], "±": ["pm", "+"], "∓": ["pm", "-"],
   "≤": ["<=", "<="], "≥": [">=", ">="], "≠": ["!=", "!="], "→": ["->", "->"], "⇒": ["=>", "=>"], "⇔": ["=>", "=>"], "∴": ["=>", "=>"],
   "↔": ["<->", "<->"], "∅": ["empty", ""], "∈": ["in", "in"], "∨": ["or", "or"], "∧": ["and", "and"], "∼": ["~", "~"], "≡": ["=", "="],
 };

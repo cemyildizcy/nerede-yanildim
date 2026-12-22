@@ -44,6 +44,14 @@ class _Dne:
         return "DNE"
 
 
+class _Conv:
+    """The claim that a series or an integral has a finite value."""
+
+    def __repr__(self):
+        return "CONV"
+
+
+CONV = _Conv()
 DNE = _Dne()
 INF = mp.inf
 
@@ -57,7 +65,7 @@ def is_inf(v):
 
 
 def _finite(v):
-    if isinstance(v, Mat) or v is DNE:
+    if isinstance(v, Mat) or v is DNE or v is CONV:
         raise Undefined("shape")
     return v
 
@@ -127,6 +135,11 @@ def ev(n, env):
     if t == "diff":
         from .calculus import derivative
         return ev(derivative(n["a"], n["x"] or only_variable(n["a"]), n["k"]), env)
+    if t == "sum":
+        from .series import sum_value
+        return sum_value(n, env)
+    if t == "conv":
+        return CONV
     if t == "dne":
         return DNE
     raise Unknown(t)
@@ -147,7 +160,7 @@ def only_variable(n):
 def add_all(vals):
     out = vals[0]
     for v in vals[1:]:
-        if out is DNE or v is DNE:
+        if out is DNE or v is DNE or out is CONV or v is CONV:
             raise Undefined("shape")
         if isinstance(out, Mat) or isinstance(v, Mat):
             if not (isinstance(out, Mat) and isinstance(v, Mat)) or out.shape != v.shape:
@@ -171,7 +184,7 @@ def scale(k, v):
 
 
 def times(a, b):
-    if a is DNE or b is DNE:
+    if a is DNE or b is DNE or a is CONV or b is CONV:
         raise Undefined("shape")
     if isinstance(a, Mat) and isinstance(b, Mat):
         if a.shape[1] != b.shape[0]:
@@ -388,6 +401,9 @@ def _undefined(why, part):
 
 def same(a, b):
     """True, False or None (too close to tell) for two values."""
+    if a is CONV or b is CONV:
+        other = b if a is CONV else a
+        return True if other is CONV else not (other is DNE or is_inf(other))
     if a is DNE or b is DNE:
         return a is b
     if isinstance(a, Mat) or isinstance(b, Mat):

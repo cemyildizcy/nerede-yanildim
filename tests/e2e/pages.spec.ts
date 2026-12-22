@@ -52,6 +52,19 @@ test("three verified questions of the same kind, and a notebook that can be expo
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
 });
 
+test("a film is loaded only when it is asked for, and plays", async ({ page }) => {
+  const films: string[] = [];
+  page.on("request", (r) => { if (r.url().includes("/films/")) films.push(r.url()); });
+  await openPage(page);
+  await page.locator("math-field").click();
+  await paste(page, "(x+3)^2\n= x^2 + 9");
+  await check(page);
+  expect(films).toEqual([]);
+  await page.getByRole("button", { name: "Nedenini izle" }).click();
+  await expect.poll(() => page.locator("video").evaluate((v: HTMLVideoElement) => v.currentTime), { timeout: 10_000 }).toBeGreaterThan(0.4);
+  expect(films.some((f) => f.endsWith("square-tr.mp4"))).toBe(true);
+});
+
 test("the English pages are English", async ({ page }) => {
   for (const path of ["/en", "/en/write?ornek=1", "/en/questions", "/en/mistakes", "/en/how"]) {
     await page.goto(path);

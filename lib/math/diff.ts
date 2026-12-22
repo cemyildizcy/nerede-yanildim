@@ -68,7 +68,7 @@ function inner(a: Node, b: Node, out: Marks): void {
     a.r.forEach((r, i) => r.forEach((c, j) => { if (key(c) !== key(b.r[i][j])) out.parts.add(c); }));
     return;
   }
-  if (["int", "lim", "bar"].includes(a.t) && a.t === b.t) {
+  if (["int", "lim", "bar", "sum"].includes(a.t) && a.t === b.t) {
     const p = a as Extract<Node, { t: "int" }>, q = b as Extract<Node, { t: "int" }>;
     if (key(p.a) !== key(q.a)) { walk(p.a, q.a, out); return; }
     if (p.lo && q.lo && key(p.lo) !== key(q.lo)) out.parts.add(p.lo);

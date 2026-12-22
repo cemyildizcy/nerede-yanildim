@@ -12,8 +12,10 @@ export type Proof = {
   before?: Side | string[] | number | null; after?: Side | number; row?: number; col?: number; expected?: string[]; got?: string[] | string;
   u?: string; x?: string; body?: Node; slope?: Node; vector?: string[]; value?: string; augmented?: boolean; a?: string; b?: string; c?: string;
 };
+/** lo, hi (null: no end), closed at lo, closed at hi */
+export type Range = [number | null, number | null, boolean, boolean];
 export type Graph = {
-  kind: "two" | "shifted" | "limit" | "area" | "equation"; of?: "value" | "derivative" | "answer"; x: string; a: Node; b?: Node; at?: number | null; others?: Record<string, string>;
+  kind: "two" | "shifted" | "limit" | "area" | "equation" | "ranges"; good?: Range[]; gotten?: Range[]; of?: "value" | "derivative" | "answer"; x: string; a: Node; b?: Node; at?: number | null; others?: Record<string, string>;
   roots?: number[]; got?: number[] | number | null; to?: number | null; far?: number; dir?: number; value?: number | null; lo?: number | null; hi?: number | null; endless?: boolean;
   other?: { x: string; a: Node; lo: number; hi: number };
 };
@@ -24,7 +26,7 @@ export type Verdict = {
 };
 
 export const WORDS: Record<Lang, { or: string; none: string }> = { tr: { or: "veya", none: "çözüm yok" }, en: { or: "or", none: "no solution" } };
-const local = (s: string, lang: Lang): string => (lang === "en" ? s.replaceAll("\\text{yok}", "\\text{does not exist}") : s);
+const local = (s: string, lang: Lang): string => (lang === "en" ? s.replaceAll("\\text{yok}", "\\text{does not exist}").replaceAll("\\text{yakınsak}", "\\text{converges}") : s);
 const point = (at: At): string => at.map((q) => `$${symbol(q.name)}=${q.value}$`).join(", ");
 const pick = (lang: Lang, tr: string, en: string): string => (lang === "tr" ? tr : en);
 

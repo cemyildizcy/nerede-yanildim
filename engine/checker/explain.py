@@ -837,6 +837,12 @@ def _equation(eq, stmt, checker):
             out["kind"] = kind
         elif added and "kind" not in out and _opposite(eq, new, x):
             out["kind"] = "root_signs"
+    if out.get("kind") == "divided_by_zero" and "factor_tree" in out and not all(r["e"][0] == T.sym(x) for r in relations(new)):
+        # instead of dividing: factor * (left - right) = 0
+        q = relations(new)[0]["e"]
+        line = {"lead": None, "or": [[{"e": [mul(out["factor_tree"], sub(q[0], q[1])), num(0)], "o": ["="]}]], "empty": False, "ops": []}
+        if all(truth(line, {x: c.value})[0] for c in lost):
+            out["fix_line"] = line
     if "fix_line" not in out:
         good = _solution_line(eq, x)
         if good is not None and (all(len(r["e"]) == 2 and r["e"][0] == T.sym(x) for r in relations(new)) or new["empty"]):

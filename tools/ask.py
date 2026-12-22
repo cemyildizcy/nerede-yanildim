@@ -6,6 +6,7 @@ from run_cases import check_all
 
 
 def main():
+    sys.stdin.reconfigure(encoding="utf-8")
     rows = [r.strip() for r in sys.stdin.read().splitlines() if r.strip()]
     cases = [{"id": str(i), "lines": [q.strip().removeprefix("! ") for q in r.split(";;")]} for i, r in enumerate(rows)]
     parsed, results = check_all(cases, explained=True)

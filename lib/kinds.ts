@@ -61,5 +61,8 @@ export const KINDS: Record<string, Entry> = {
   root_domain: { tr: ["Kökün tanım kümesi daralmış", "Kökün içi negatif olunca ne oluyor?"], en: ["The domain of the root shrank", "What if the inside of the root is negative?"] },
   domain: { tr: ["Tanım kümesi daralmış", "Önceki satırın tanımlı olduğu her yerde bu satır da tanımlı olmalı."], en: ["The domain shrank", "This line has to exist wherever the previous one does."] },
   shape: { tr: ["Boyutlar uymuyor", "Çarpımda ilk matrisin sütun sayısı, ikincinin satır sayısına eşit olmalı."], en: ["The sizes don't match", "In a product the columns of the first must equal the rows of the second."] },
+  inequality_flip: { tr: ["Eşitsizliğin yönü çevrilmemiş", "İki tarafı negatif bir sayıyla çarpınca ya da bölünce işaret yön değiştirir."], en: ["The inequality was not turned around", "Multiplying or dividing both sides by a negative number turns the sign around."] },
+  inequality_square: { tr: ["Karekök alırken negatif taraf unutulmuş", "$x^2<a^2$ demek $-a<x<a$ demektir."], en: ["The negative side was forgotten when taking the root", "$x^2<a^2$ means $-a<x<a$."] },
+  inequality_times: { tr: ["İşareti bilinmeyen bir ifadeyle çarpılmış", "Payda negatifse eşitsizlik yön değiştirir. Her şeyi bir yana topla ve işaret tablosu yap."], en: ["Multiplied by something whose sign is unknown", "If the denominator is negative the inequality turns around. Bring everything to one side and study the sign."] },
   sides_differ: { tr: ["Soldan ve sağdan limit farklı", "Soldan ve sağdan ayrı ayrı yaklaş."], en: ["The one-sided limits differ", "Approach from the left and from the right separately."] },
 };

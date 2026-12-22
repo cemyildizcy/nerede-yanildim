@@ -16,7 +16,7 @@ function level(n: Node): number {
   switch (n.t) {
     case "add": case "pm": return 1;
     case "neg": return 1;
-    case "mul": case "int": case "lim": case "diff": return 2;
+    case "mul": case "int": case "lim": case "sum": case "diff": return 2;
     case "div": return 4;
     case "pow": return 4;
     case "fn": return n.n === "abs" || n.n === "sqrt" || n.n === "root" ? 5 : 3;
@@ -99,6 +99,8 @@ function print(n: Node): string {
     case "lim": return `\\lim_{${symbol(n.x)} \\to ${toLatex(n.to)}${n.dir ? `^{${n.dir > 0 ? "+" : "-"}}` : ""}} ${at(n.a, 2)}`;
     case "mat": return matrix(n, "pmatrix");
     case "set": return `\\{${n.a.map(toLatex).join(", ")}\\}`;
+    case "sum": return `\\sum_{${symbol(n.x)}=${toLatex(n.lo)}}^{${toLatex(n.hi)}} ${at(n.a, 2)}`;
+    case "conv": return "\\text{yakınsak}";
     case "dne": return "\\text{yok}";
   }
 }

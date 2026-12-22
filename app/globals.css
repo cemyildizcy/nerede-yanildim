@@ -157,6 +157,7 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .hand { stroke: var(--navy); stroke-width: 1.6; } .between { stroke: var(--red); stroke-width: 7; opacity: .3; }
 .root { fill: none; stroke: var(--ink); stroke-width: 2.4; } .root.lost { stroke: var(--red); stroke-width: 3.2; } .false { stroke: var(--red); stroke-width: 2; stroke-dasharray: 4 5; }
 .goal { stroke: var(--ink); stroke-dasharray: 3 5; stroke-width: 2; } .goal.wrong { stroke: var(--red); } .area { fill: var(--ink); opacity: .2; }
+.ranges g path { stroke-width: 9; stroke-linecap: butt; } .ranges .first { stroke: var(--ink); } .ranges .second { stroke: var(--red); } .ranges circle { stroke-width: 3.4; fill: #fff; } .ranges .first .closed { fill: var(--ink); } .ranges .second .closed { fill: var(--red); }
 .slider { display: flex; align-items: center; gap: 12px; margin-top: 8px; } .slider .maths { min-width: 5.2em; white-space: nowrap; }
 .slider input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--navy); }
 .readout { display: flex; flex-wrap: wrap; gap: 2px 22px; } .readout div { display: flex; gap: 8px; align-items: baseline; } .readout dt { font-size: 1rem; } .readout dd { font-weight: 800; font-size: 1.2rem; font-variant-numeric: tabular-nums; }

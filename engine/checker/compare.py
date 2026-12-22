@@ -8,7 +8,7 @@ from fractions import Fraction
 from mpmath import mp, mpf
 
 from . import tree as T
-from .evaluate import DNE, Mat, Undefined, Unknown, ev, is_inf, same
+from .evaluate import CONV, DNE, Mat, Undefined, Unknown, ev, is_inf, same
 from .solve import rel_truth
 
 NICE = [Fraction(v) for v in (2, 3, -1, 1, 0, -2, Fraction(1, 2), 5, -3, 4, Fraction(-1, 2))]
@@ -92,7 +92,7 @@ def compare(a, b, assumptions=(), only=None, positive=(), enough=14, strict_doma
     names = T.free(a) | T.free(b)
     res = Result("unknown", why="no_points")
     unknown = 0
-    numeric = T.has(a, "int", "lim") or T.has(b, "int", "lim")
+    numeric = T.has(a, "int", "lim", "sum") or T.has(b, "int", "lim", "sum")
     first_diff = None
     shrink = None
     for env, _nice in environments(names, assumptions, only, positive):
@@ -215,6 +215,8 @@ def show(v):
     """LaTeX for a value: a fraction when it is one, otherwise six digits."""
     if v is None:
         return "\\text{?}"
+    if v is CONV:
+        return "\\text{yakınsak}"
     if v is DNE:
         return "\\text{yok}"
     if isinstance(v, Mat):
@@ -242,4 +244,4 @@ def near_fraction(v):
 
 
 def is_exact(v):
-    return isinstance(v, (Fraction, Mat)) or v is DNE or is_inf(v) or near_fraction(v) is not None
+    return isinstance(v, (Fraction, Mat)) or v is DNE or v is CONV or is_inf(v) or near_fraction(v) is not None

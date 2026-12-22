@@ -87,6 +87,8 @@ def to_sympy(n, evaluate_nodes=False):
         d = {1: "+", -1: "-", 0: "+-"}[n["dir"]]
         to = f(n["to"])
         return sp.limit(f(n["a"]), symbol(n["x"]), to, d if to.is_finite else "+")
+    if t in ("sum", "conv"):
+        raise Unknown("series")
     if t == "bar":
         x = symbol(n.get("x") or T.bar_var(n))
         g = f(n["a"])

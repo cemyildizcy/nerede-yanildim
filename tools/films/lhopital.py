@@ -1,0 +1,31 @@
+from base import *  # noqa: F401,F403
+
+
+class LHopital(Film):
+    def film(self):
+        ax = axes([-2, 3, 1], [-1.5, 4, 1], 7.6, 5.9).move_to([-1.7, 0.6, 0])
+        p = ax.plot(lambda x: x + 1, x_range=[-2, 2.9], color=INK, stroke_width=6)
+        q = ax.plot(lambda x: x + 2, x_range=[-2, 1.9], color=NAVY, stroke_width=6)
+        head = tex("lim_(x -> 0) (x+1)/(x+2)", 66).move_to([3.7, 3.1, 0])
+        self.play(FadeIn(ax), Write(head), run_time=0.9)
+        self.play(Create(p), Create(q), run_time=1.0)
+        d1, d2 = Dot(ax.c2p(0, 1), 0.15, color=INK), Dot(ax.c2p(0, 2), 0.15, color=NAVY)
+        n1, n2 = tex("1", 58).next_to(d1, DR, 0.12), tex("2", 58, NAVY).next_to(d2, UL, 0.12)
+        c = self.caption("x = 0 iken üst 1, alt 2. Belirsizlik yok.", "At x = 0 the top is 1, the bottom 2. Nothing undefined.")
+        self.play(FadeIn(d1, scale=2), FadeIn(d2, scale=2), FadeIn(n1), FadeIn(n2), run_time=0.7)
+        val = tex("= 1/2", 74).next_to(head, DOWN, 0.45)
+        self.play(Write(val), run_time=0.6)
+        self.wait(1.4)
+        c = self.caption("Türevler yalnız eğimi söyler: 1 ve 1.", "Derivatives only tell the slopes: 1 and 1.", RED_PEN, c)
+        bad = tex("1/1 = 1", 74, RED_PEN).next_to(val, DOWN, 0.55)
+        self.play(Indicate(p, color=RED_PEN, scale_factor=1.0), Indicate(q, color=RED_PEN, scale_factor=1.0), Write(bad), run_time=1.0)
+        strike = Line(bad.get_corner(DL), bad.get_corner(UR), color=RED_PEN, stroke_width=6)
+        self.play(Create(strike), run_time=0.4)
+        self.wait(1.3)
+        p2 = ax.plot(lambda x: np.sin(2 * x), x_range=[-1.5, 2.6], color=INK, stroke_width=6)
+        q2 = ax.plot(lambda x: x, x_range=[-1.5, 2.9], color=NAVY, stroke_width=6)
+        h2 = tex("lim_(x -> 0) (sin 2 x)/x", 66).move_to(head)
+        c = self.caption("Kural, ikisi de 0'dan geçerse işe yarar.", "The rule works when both pass through 0.", old=c)
+        self.play(*[FadeOut(m) for m in (d1, d2, n1, n2, val, strike, bad)], Transform(p, p2), Transform(q, q2), ReplacementTransform(head, h2), run_time=1.4)
+        self.play(FadeIn(Dot(ax.c2p(0, 0), 0.16, color=RED_PEN), scale=2), Write(tex("= 2/1 = 2", 74).next_to(h2, DOWN, 0.45)), run_time=0.8)
+        self.wait(2.0)

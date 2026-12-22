@@ -65,7 +65,7 @@ def has_indefinite(n):
     return any(m["t"] == "int" and not m["lo"] for m in T.walk(n))
 
 
-SPECIAL = ("int", "lim", "diff", "bar", "mat", "dne", "prime")
+SPECIAL = ("int", "lim", "sum", "diff", "bar", "mat", "dne", "conv", "prime")
 
 
 class Checker:
@@ -86,6 +86,7 @@ class Checker:
         self.gap = False                   # a line since the last trusted matrix could not be read
         self.solved = {}                   # A, B, ... of a decomposition, worked out by us
         self.squared = False
+        self.ranges = None                 # an inequality being solved
         self.loosened = None
         self.keep_prime = False
         self._starts_with_expression = False
@@ -132,7 +133,7 @@ class Checker:
                 base, d = self.dvdefs[x]
                 return {**n, "a": T.mul(f(n["a"]), f(d)), "x": base}
             return {**n, "a": f(n["a"])}
-        if t in ("int", "lim", "bar"):
+        if t in ("int", "lim", "sum", "bar"):
             x = n.get("x") or (T.bar_var(n) if t == "bar" else None)
             hidden = self.defs.pop(x, None)
             try:
@@ -197,7 +198,12 @@ class Checker:
     def _step(self, i):
         s = self.lines[i]
         first = self.prev is None and self.eq is None and self.rows is None and not self.defs and self.implicit is None
+        if self.ranges is not None:
+            return self._inequality(i, s)
         if s["or"] and all(is_condition(r) for r in relations(s)):
+            nxt = next((q for q in self.lines[i + 1:] if q), None)
+            if first and nxt is not None and (nxt["empty"] or all(is_condition(r) for r in relations(nxt))):
+                return self._inequality(i, s)
             if first:
                 self.assumptions.extend(relations(s))
                 self._see(s)
@@ -1364,6 +1370,26 @@ class Checker:
             return False
         p, c = relations(prev)[0], relations(cur)[0]
         return _constant_ratio(T.sub(c["e"][0], c["e"][1]), T.sub(p["e"][0], p["e"][1]), x)
+
+    # ---- inequalities ------------------------------------------------------------------------------------------
+
+    def _inequality(self, i, s):
+        from .ranges import judge
+        if s["or"] and not all(is_condition(r) for r in relations(s)):
+            return unsure("unrelated")
+        names = statement_names(s)
+        if self.ranges is None:
+            if len(names) != 1:
+                return unsure("inequality")
+            self.ranges = {"x": next(iter(names)), "orig": s, "prev": s}
+            return given()
+        if names - {self.ranges["x"]}:
+            return unsure("new_symbol")
+        others = [q for k, q in enumerate(self.lines) if q and k not in (i,) and k > 0 and q["or"] and all(is_condition(r) for r in relations(q)) and statement_names(q) <= names]
+        d = judge(self.ranges["orig"], self.ranges["prev"], s, self.ranges["x"], i == self.last, others)
+        if d["status"] == "right":
+            self.ranges["prev"] = s
+        return Verdict(d.pop("status"), d.pop("code"), **d)
 
     # ---- systems ------------------------------------------------------------------------------------------------
 

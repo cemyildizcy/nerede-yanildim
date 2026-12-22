@@ -5,7 +5,7 @@ import { useId, useMemo, useRef, useState } from "react";
 import type { Lang } from "../../lib/kinds.ts";
 import { compile } from "../../lib/math/evaluate.ts";
 import { symbol } from "../../lib/math/latex.ts";
-import type { Graph as Data } from "../../lib/messages.ts";
+import type { Graph as Data, Range } from "../../lib/messages.ts";
 import { T } from "../../lib/words.ts";
 import { Maths, Rich } from "../Maths.tsx";
 
@@ -56,7 +56,43 @@ function frame(d: Data, fs: F[]): { x0: number; x1: number; y0: number; y1: numb
   return { x0, x1, y0: y0 - m, y1: y1 + m };
 }
 
+/** Solution sets of an inequality on two number lines. */
+function Ranges({ d, lang }: { d: Data; lang: Lang }) {
+  const t = T[lang], good = d.good ?? [], got = d.gotten ?? [];
+  const ends = [...good, ...got].flatMap((r) => [r[0], r[1]]).filter((v): v is number => v !== null).concat(d.at ?? 0);
+  const lo = Math.min(...ends), hi = Math.max(...ends), pad = Math.max(1.5, (hi - lo) * 0.35);
+  const x0 = lo - pad, x1 = hi + pad, s = step(x1 - x0);
+  const X = (v: number): number => 20 + ((v - x0) / (x1 - x0)) * (W - 40);
+  const bar = (list: Range[], y: number, c: string) => list.map((r, i) => (
+    <g key={i} className={c}>
+      <path d={`M${X(r[0] ?? x0)} ${y}H${X(r[1] ?? x1)}`} />
+      {r[0] !== null && <circle cx={X(r[0])} cy={y} r={7} className={r[2] ? "closed" : "open"} />}
+      {r[1] !== null && <circle cx={X(r[1])} cy={y} r={7} className={r[3] ? "closed" : "open"} />}
+    </g>));
+  const marks: number[] = [];
+  for (let v = Math.ceil(x0 / s) * s; v <= x1; v += s) marks.push(Math.abs(v) < s / 1e6 ? 0 : v);
+  return (
+    <figure className="graph">
+      <svg viewBox={`0 0 ${W} 190`} role="img" aria-label={t.graphText.ranges}>
+        <g className="ranges">
+          <path className="axis" d={`M12 62H${W - 12}M12 132H${W - 12}`} />
+          {bar(good, 62, "first")}{bar(got, 132, "second")}
+          {d.at != null && <path className="false" d={`M${X(d.at)} 34V150`} />}
+        </g>
+        <text x={14} y={28} className="note-text blue">{t.theProblem}</text><text x={14} y={104} className="note-text">{t.thisLine}</text>
+        {d.at != null && <text x={X(d.at)} y={24} textAnchor="middle" className="note-text">{`${d.x} = ${near(d.at)}`}</text>}
+        {marks.map((v) => <text key={v} x={X(v)} y={178} textAnchor="middle">{near(v)}</text>)}
+      </svg>
+      <figcaption>{t.graphText.ranges}</figcaption>
+    </figure>
+  );
+}
+
 export function Graph({ d, lang }: { d: Data; lang: Lang }) {
+  return d.kind === "ranges" ? <Ranges d={d} lang={lang} /> : <Curves d={d} lang={lang} />;
+}
+
+function Curves({ d, lang }: { d: Data; lang: Lang }) {
   const t = T[lang];
   const uid = useId();
   const box = useRef<SVGSVGElement>(null);
