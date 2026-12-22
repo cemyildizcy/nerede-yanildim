@@ -1,0 +1,1018 @@
+[
+ {
+  "id": "n-001",
+  "topic": "Analysis III: tangent line",
+  "lines": [
+   "r(t) = (cos t, sin t, 2t), t = π/2, teğet doğru?",
+   "r'(t) = (-sin t, cos t, 2)",
+   "r'(π/2) = (-1, 0, 2)",
+   "(x, y, z) = (0, 1, π) + s(-1, 0, 2)"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-002",
+  "topic": "Analysis III: tangent line",
+  "lines": [
+   "r(t) = t i + t^2 j + t^3 k, t = 1, teğet doğru?",
+   "r'(t) = i + 2t j + 3t^2 k",
+   "r'(1) = (1,2,3)",
+   "x - 1 = (y - 1)/2 = (z - 1)/3"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-003",
+  "topic": "Analysis III: normal plane",
+  "lines": [
+   "x = t, y = t^2, z = t^3, t = -1, normal düzlem?",
+   "r(-1) = (-1, 1, -1)",
+   "r'(-1) = (1, -2, 3)",
+   "(x+1) - 2(y-1) + 3(z+1) = 0",
+   "x - 2y + 3z = -6"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-004",
+  "topic": "Analysis III: arc length",
+  "lines": [
+   "r(t) = (3cos t, 3sin t, 4t), 0 <= t <= 2π, yay uzunluğu?",
+   "r'(t) = (-3sin t, 3cos t, 4)",
+   "|r'(t)| = sqrt(9 sin^2 t + 9 cos^2 t + 16) = 5",
+   "L = int_0^(2π) 5 dt",
+   "L = 10π"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-005",
+  "topic": "Analysis III: arc length",
+  "lines": [
+   "r(t) = (t^2, 2t, ln t), 1 <= t <= e, yay uzunluğu?",
+   "r'(t) = (2t, 2, 1/t)",
+   "|r'(t)| = sqrt(4t^2 + 4 + 1/t^2) = 2t + 1/t",
+   "L = [t^2 + ln t]_1^e",
+   "L = e^2"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-006",
+  "topic": "Analysis III: T-N-B frame",
+  "lines": [
+   "r(t) = (4cos t, 4sin t, 3t)",
+   "r'(t) = (-4sin t, 4cos t, 3), |r'(t)| = 5",
+   "T(t) = (1/5)(-4sin t, 4cos t, 3)",
+   "T'(t) = (-4cos t/5, -4sin t/5, 0)",
+   "N(t) = (-cos t, -sin t, 0)",
+   "B(t) = T × N = (3sin t/5, -3cos t/5, 4/5)"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-007",
+  "topic": "Analysis III: curvature",
+  "lines": [
+   "r(t) = (t, t^2, 0)",
+   "r' = (1, 2t, 0), r'' = (0, 2, 0)",
+   "r' × r'' = (0, 0, 2)",
+   "κ(t) = 2/(1+4t^2)^(3/2)",
+   "κ(0) = 2"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-008",
+  "topic": "Analysis III: curvature",
+  "lines": [
+   "r(t) = (cosh t, sinh t, t)",
+   "r'(t) = (sinh t, cosh t, 1)",
+   "|r'(t)| = sqrt(2) cosh t",
+   "r' × r'' = (-sinh t, cosh t, -1)",
+   "|r' × r''| = sqrt(2) cosh t",
+   "κ(t) = 1/(2 cosh^2 t)"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-009",
+  "topic": "Analysis III: torsion",
+  "lines": [
+   "r(t) = (t, t^2/2, t^3/6)",
+   "r'(t) = (1, t, t^2/2)",
+   "r''(t) = (0, 1, t)",
+   "r' × r'' = (t^2/2, -t, 1)",
+   "|r' × r''| = (t^2+2)/2",
+   "τ(t) = 4/(t^2+2)^2"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-010",
+  "topic": "Analysis III: sphere cut by a plane",
+  "lines": [
+   "x^2 + y^2 + z^2 = 25, z = 3",
+   "x^2 + y^2 + 9 = 25",
+   "x^2 + y^2 = 16",
+   "r(t) = (4cos t, 4sin t, 3)"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-011",
+  "topic": "Analysis III: sphere cut by a plane",
+  "lines": [
+   "x^2 + y^2 + z^2 = 4, x + y = 0",
+   "y = -x",
+   "2x^2 + z^2 = 4",
+   "x = sqrt(2) cos t, z = 2 sin t",
+   "r(t) = (sqrt(2) cos t, -sqrt(2) cos t, 2 sin t)"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-012",
+  "topic": "Analysis III: curve of intersection",
+  "lines": [
+   "x^2 + y^2 = 1, y + z = 1",
+   "x = cos u, y = sin u",
+   "z = 1 - sin u",
+   "r(u) = (cos u, sin u, 1 - sin u)"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-013",
+  "topic": "Analysis III: partial derivatives",
+  "lines": [
+   "f(x,y) = x^2 y + sin(xy)",
+   "f_x = 2xy + y cos(xy)",
+   "f_y = x^2 + x cos(xy)",
+   "f_xy = 2x + cos(xy) - xy sin(xy)"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-014",
+  "topic": "Analysis III: partial derivatives",
+  "lines": [
+   "z = ln(x^2 + y^2)",
+   "∂z/∂x = 2x/(x^2+y^2)",
+   "∂²z/∂x^2 = 2(y^2 - x^2)/(x^2+y^2)^2",
+   "∂²z/∂y^2 = (2x^2 - 2y^2)/(x^2+y^2)^2",
+   "∂²z/∂x^2 + ∂²z/∂y^2 = 0"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-015",
+  "topic": "Analysis III: directional derivative",
+  "lines": [
+   "f(x,y) = x^2 + 3xy, P(1,2), u = (3/5, 4/5)",
+   "∇f = (2x + 3y, 3x)",
+   "∇f(1,2) = (8, 3)",
+   "D_u f(1,2) = 8·3/5 + 3·4/5",
+   "= 36/5"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-016",
+  "topic": "Analysis III: directional derivative",
+  "lines": [
+   "f(x,y,z) = xyz, P(1,2,3), v = (2,2,1)",
+   "∇f(1,2,3) = (6, 3, 2)",
+   "|v| = 3",
+   "u = (2/3, 2/3, 1/3)",
+   "D_u f(1,2,3) = 4 + 2 + 2/3 = 20/3"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-017",
+  "topic": "Analysis III: tangent plane",
+  "lines": [
+   "x^2 + 2y^2 + 3z^2 = 6, P(1,1,1), teğet düzlem?",
+   "g(x,y,z) = x^2 + 2y^2 + 3z^2",
+   "∇g = (2x, 4y, 6z)",
+   "∇g(1,1,1) = (2,4,6)",
+   "teğet düzlem: x + 2y + 3z = 6"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-018",
+  "topic": "Analysis III: normal line",
+  "lines": [
+   "z = x^2 + y^2, P(1,-1,2), normal doğru?",
+   "F(x,y,z) = x^2 + y^2 - z",
+   "∇F = (2x, 2y, -1)",
+   "∇F(1,-1,2) = (2,-2,-1)",
+   "x = 1 - 2k, y = -1 + 2k, z = 2 + k"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-019",
+  "topic": "Analysis III: critical points",
+  "lines": [
+   "f(x,y) = x^2 + y^2 - 2x + 4y, kritik noktalar?",
+   "f_x = 2x - 2 = 0",
+   "f_y = 2y + 4 = 0",
+   "x = 1, y = -2",
+   "f_xx f_yy - f_xy^2 = 4 > 0",
+   "(1,-2) yerel minimum"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-020",
+  "topic": "Analysis III: critical points",
+  "lines": [
+   "f(x,y) = x^3 + y^3 - 3xy",
+   "∇f = (3x^2 - 3y, 3y^2 - 3x)",
+   "y = x^2",
+   "x^4 - x = 0",
+   "kritik noktalar: (0,0), (1,1)",
+   "(0,0) eyer noktası",
+   "(1,1) yerel minimum"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-021",
+  "topic": "Analysis III: Lagrange multipliers",
+  "lines": [
+   "f(x,y) = xy, x^2 + y^2 = 8, en büyük ve en küçük değer?",
+   "(y, x) = λ(2x, 2y)",
+   "x^2 = y^2",
+   "x = ±2, y = ±2",
+   "max = 4",
+   "min = -4"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-022",
+  "topic": "Analysis III: constrained extrema by substitution",
+  "lines": [
+   "f(x,y) = x^2 + y^2, x + 2y = 5",
+   "x = 5 - 2y",
+   "h(y) = (5-2y)^2 + y^2",
+   "h'(y) = 10y - 20",
+   "y = 2, x = 1",
+   "min = 5"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-023",
+  "topic": "Analysis III: Lagrange multipliers",
+  "lines": [
+   "f(x,y) = 2x + y, x^2 + y^2 = 5",
+   "2 = 2λx, 1 = 2λy",
+   "x = 2y",
+   "5y^2 = 5",
+   "(x,y) = (2,1) veya (x,y) = (-2,-1)",
+   "max = 5, min = -5"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-024",
+  "topic": "Analysis III: two variable limit",
+  "lines": [
+   "lim_((x,y)->(0,0)) x^2 y/(x^4 + y^2)",
+   "y = m x^2",
+   "lim_(x->0) (m x^4)/(x^4 + m^2 x^4) = m/(1+m^2)",
+   "yok"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-025",
+  "topic": "Analysis III: arc length",
+  "lines": [
+   "r(t) = (e^t cos t, e^t sin t, e^t), 0 <= t <= ln 2, yay uzunluğu?",
+   "r'(t) = e^t (cos t - sin t, sin t + cos t, 1)",
+   "|r'(t)| = sqrt(3) e^t",
+   "int_0^(ln 2) sqrt(3) e^t dt",
+   "= sqrt(3)(2 - 1) = sqrt(3)"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-026",
+  "topic": "Analysis III: tangent line",
+  "lines": [
+   "r(t) = (sin 2t, cos t, t^2), t = π, teğet doğru?",
+   "r'(t) = (cos 2t, -sin t, 2t)",
+   "r'(π) = (1, 0, 2π)",
+   "x = s, y = -1, z = π^2 + 2πs"
+  ],
+  "wrong_at": 1,
+  "why": "chain rule factor 2 missing in derivative of sin 2t"
+ },
+ {
+  "id": "n-027",
+  "topic": "Analysis III: tangent line",
+  "lines": [
+   "r(t) = (t, e^(2t), t^2), t = 0, teğet doğru?",
+   "r'(t) = (1, 2e^(2t), 2t)",
+   "r'(0) = (1, 2, 0)",
+   "(x,y,z) = (0,0,0) + s(1,2,0)"
+  ],
+  "wrong_at": 3,
+  "why": "point r(0) is (0,1,0), not the origin"
+ },
+ {
+  "id": "n-028",
+  "topic": "Analysis III: arc length",
+  "lines": [
+   "r(t) = (2cos t, 2sin t, t), 0 <= t <= π",
+   "r'(t) = (-2sin t, 2cos t, 1)",
+   "|r'(t)| = sqrt(4 + 1) = sqrt(5)",
+   "L = int_0^π sqrt(5) dt",
+   "L = 2π sqrt(5)"
+  ],
+  "wrong_at": 4,
+  "why": "integral of sqrt(5) over [0,π] is sqrt(5)π"
+ },
+ {
+  "id": "n-029",
+  "topic": "Analysis III: arc length",
+  "lines": [
+   "r(t) = (t^3/3, t^2, 2t), 0 <= t <= 3, yay uzunluğu?",
+   "r'(t) = (t^2, 2t, 2)",
+   "|r'(t)| = sqrt(t^4 + 4t^2 + 4) = t^2 + 2",
+   "L = int_0^3 (t^2 + 2) dt",
+   "L = [t^3/3 + 2t]_0^3 = 9 + 3 = 12"
+  ],
+  "wrong_at": 4,
+  "why": "2t at 3 is 6, so length is 15"
+ },
+ {
+  "id": "n-030",
+  "topic": "Analysis III: curvature",
+  "lines": [
+   "r(t) = (3cos t, 3sin t, 0)",
+   "r'(t) = (-3sin t, 3cos t, 0)",
+   "T(t) = (-sin t, cos t, 0)",
+   "T'(t) = (-cos t, -sin t, 0)",
+   "κ = |T'(t)| = 1"
+  ],
+  "wrong_at": 4,
+  "why": "curvature is |T'|/|r'| = 1/3; did not divide by |r'|"
+ },
+ {
+  "id": "n-031",
+  "topic": "Analysis III: curvature",
+  "lines": [
+   "r(t) = (t, t^2, t^3), t = 1",
+   "r'(1) = (1,2,3), r''(1) = (0,2,6)",
+   "r'(1) × r''(1) = (6, 6, 2)",
+   "κ(1) = sqrt(76)/14^(3/2)"
+  ],
+  "wrong_at": 2,
+  "why": "middle component of cross product has wrong sign: (6,-6,2)"
+ },
+ {
+  "id": "n-032",
+  "topic": "Analysis III: T-N-B frame",
+  "lines": [
+   "r(t) = (cos t, sin t, t), t = 0",
+   "T(0) = (0, 1/sqrt(2), 1/sqrt(2))",
+   "N(0) = (-1, 0, 0)",
+   "B(0) = (0, 1/sqrt(2), 1/sqrt(2))"
+  ],
+  "wrong_at": 3,
+  "why": "B = T × N is (0,-1/sqrt2,1/sqrt2)"
+ },
+ {
+  "id": "n-033",
+  "topic": "Analysis III: sphere cut by a plane",
+  "lines": [
+   "x^2 + y^2 + z^2 = 9, z = 2",
+   "x^2 + y^2 = 9 - 4 = 5",
+   "r(t) = (5cos t, 5sin t, 2)"
+  ],
+  "wrong_at": 2,
+  "why": "radius is sqrt(5), not 5"
+ },
+ {
+  "id": "n-034",
+  "topic": "Analysis III: sphere cut by a plane",
+  "lines": [
+   "x^2 + y^2 + z^2 = 2, y = z",
+   "x^2 + 2y^2 = 2",
+   "x = 2cos t, y = sin t",
+   "r(t) = (2cos t, sin t, sin t)"
+  ],
+  "wrong_at": 2,
+  "why": "x semi-axis is sqrt(2), x = sqrt(2) cos t"
+ },
+ {
+  "id": "n-035",
+  "topic": "Analysis III: partial derivatives",
+  "lines": [
+   "f(x,y) = x^2 e^(xy)",
+   "f_x = 2x e^(xy) + x^2 y e^(xy)",
+   "f_y = x^2 e^(xy)",
+   "f_y(1,0) = 1"
+  ],
+  "wrong_at": 2,
+  "why": "f_y misses the inner derivative x: x^3 e^(xy)"
+ },
+ {
+  "id": "n-036",
+  "topic": "Analysis III: directional derivative",
+  "lines": [
+   "f(x,y) = x^2 y^3, P(2,1), v = (3,4)",
+   "∇f = (2xy^3, 3x^2 y^2)",
+   "∇f(2,1) = (4, 12)",
+   "u = (3,4)/5",
+   "D_u f(2,1) = 12 + 48 = 60"
+  ],
+  "wrong_at": 4,
+  "why": "not divided by 5: value is 12"
+ },
+ {
+  "id": "n-037",
+  "topic": "Analysis III: tangent plane",
+  "lines": [
+   "x^2 + y^2 + z^2 = 14, P(1,2,3), teğet düzlem?",
+   "F = x^2 + y^2 + z^2 - 14",
+   "∇F = (2x, 2y, 2z)",
+   "∇F(1,2,3) = (2,4,6)",
+   "teğet düzlem: x + 2y + 3z = 6"
+  ],
+  "wrong_at": 4,
+  "why": "right side must be 14"
+ },
+ {
+  "id": "n-038",
+  "topic": "Analysis III: critical points",
+  "lines": [
+   "f(x,y) = x^3 - 3x + y^2",
+   "f_x = 3x^2 - 3 = 0, f_y = 2y = 0",
+   "x = 1, y = 0",
+   "(1,0) yerel minimum"
+  ],
+  "wrong_at": 2,
+  "why": "lost the root x = -1"
+ },
+ {
+  "id": "n-039",
+  "topic": "Analysis III: Lagrange multipliers",
+  "lines": [
+   "f(x,y) = x^2 + y^2, xy = 4",
+   "2x = λy, 2y = λx",
+   "x^2 = y^2",
+   "x = y = 2",
+   "min = 8"
+  ],
+  "wrong_at": 3,
+  "why": "lost the point (-2,-2)"
+ },
+ {
+  "id": "n-040",
+  "topic": "Analysis III: Lagrange multipliers",
+  "lines": [
+   "f(x,y) = x + y, g(x,y) = x^2 + y^2 = 18",
+   "∇f = λ∇g",
+   "1 = 2λx, 1 = 2λy",
+   "x = y",
+   "2x^2 = 18, x = ±3",
+   "max = 9, min = -9"
+  ],
+  "wrong_at": 5,
+  "why": "f(±3,±3) gives ±6, not ±9"
+ },
+ {
+  "id": "n-041",
+  "topic": "Modern Algebra: order of an element",
+  "lines": [
+   "Z_24",
+   "ord(18) = 24/ebob(24, 18)",
+   "= 24/6 = 4",
+   "<18> = {0, 6, 12, 18}"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-042",
+  "topic": "Modern Algebra: generators",
+  "lines": [
+   "Z_18",
+   "|G| = 18",
+   "φ(18) = φ(2)φ(9) = 6",
+   "üreteçler: 1, 5, 7, 11, 13, 17"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-043",
+  "topic": "Modern Algebra: subgroups",
+  "lines": [
+   "Z_20, H = <8>",
+   "ebob(20, 8) = 4",
+   "H = <4> = {0, 4, 8, 12, 16}",
+   "|H| = 5",
+   "[G:H] = 4"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-044",
+  "topic": "Modern Algebra: subgroup list",
+  "lines": [
+   "Z_12",
+   "12 = 2^2 · 3",
+   "alt gruplar: <0>, <1>, <2>, <3>, <4>, <6>"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-045",
+  "topic": "Modern Algebra: order in U(n)",
+  "lines": [
+   "U(15)",
+   "|G| = φ(15) = 8",
+   "7^2 = 49 = 4",
+   "7^4 = 16 = 1",
+   "ord(7) = 4"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-046",
+  "topic": "Modern Algebra: cyclic groups",
+  "lines": [
+   "U(10)",
+   "G = {1, 3, 7, 9}",
+   "<3> = {1, 3, 9, 7}",
+   "ord(3) = 4 = |G|",
+   "G devirli",
+   "G ≅ Z_4"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-047",
+  "topic": "Modern Algebra: non-cyclic group",
+  "lines": [
+   "U(8)",
+   "3^2 = 9 = 1",
+   "5^2 = 25 = 1",
+   "7^2 = 49 = 1",
+   "G devirli değil",
+   "G ≅ Z_2 × Z_2"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-048",
+  "topic": "Modern Algebra: cyclic group powers",
+  "lines": [
+   "G = <a>, |G| = 30",
+   "ord(a^12) = 30/gcd(30,12) = 5",
+   "<a^12> = <a^6>",
+   "|<a^6>| = 5"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-049",
+  "topic": "Modern Algebra: Euler phi",
+  "lines": [
+   "G = <a>, |G| = 36",
+   "φ(36) = 36(1 - 1/2)(1 - 1/3)",
+   "= 36 · 1/2 · 2/3 = 12",
+   "|<a^5>| = 36"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-050",
+  "topic": "Modern Algebra: Lagrange",
+  "lines": [
+   "|G| = 40, |H| = 8",
+   "[G:H] = |G|/|H|",
+   "[G:H] = 5"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-051",
+  "topic": "Modern Algebra: cosets",
+  "lines": [
+   "Z_16, H = <4>",
+   "H = {0, 4, 8, 12}",
+   "1 + H = {1, 5, 9, 13}",
+   "2 + H = {2, 6, 10, 14}",
+   "3 + H = {3, 7, 11, 15}",
+   "kosetler: H, 1+H, 2+H, 3+H"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-052",
+  "topic": "Modern Algebra: cosets in S_n",
+  "lines": [
+   "S_3, H = {e, (1 2)}",
+   "(1 3)H = {(1 3), (1 2 3)}",
+   "H(1 3) = {(1 3), (1 3 2)}",
+   "H normal değil"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-053",
+  "topic": "Modern Algebra: permutation order",
+  "lines": [
+   "S_5, σ = (1 3 5)(2 4)",
+   "ord(σ) = ekok(3, 2) = 6",
+   "σ^2 = (1 5 3)",
+   "σ^3 = (2 4)",
+   "sgn(σ) = -1"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-054",
+  "topic": "Modern Algebra: permutation product",
+  "lines": [
+   "(1 2 3)(2 4), sağdan sola",
+   "(1 2 3)(2 4) = (1 2 4 3)",
+   "ord((1 2 4 3)) = 4",
+   "(1 2 4 3) tek permütasyon"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-055",
+  "topic": "Modern Algebra: permutation inverse",
+  "lines": [
+   "S_6, σ = (1 4 2)(3 6)",
+   "σ^{-1} = (1 2 4)(3 6)",
+   "σ^2 = (1 2 4)",
+   "ord(σ) = 6",
+   "σ tek permütasyon"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-056",
+  "topic": "Modern Algebra: normal subgroup and quotient",
+  "lines": [
+   "A_4, H = {e, (1 2)(3 4), (1 3)(2 4), (1 4)(2 3)}",
+   "H alt grup",
+   "H ⊲ G",
+   "[G:H] = 12/4 = 3",
+   "G/H ≅ Z_3"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-057",
+  "topic": "Modern Algebra: homomorphism and kernel",
+  "lines": [
+   "f: Z_12 -> Z_4, f(x) = x mod 4",
+   "f(x+y) = f(x) + f(y)",
+   "ker f = {0, 4, 8}",
+   "f örten",
+   "|ker f| · |im f| = 12"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-058",
+  "topic": "Modern Algebra: homomorphism image",
+  "lines": [
+   "f: Z_12 -> Z_12, f(x) = 3x",
+   "f homomorfizma",
+   "ker f = {0, 4, 8}",
+   "im f = <3> = {0, 3, 6, 9}",
+   "f birebir değil"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-059",
+  "topic": "Modern Algebra: isomorphism",
+  "lines": [
+   "f: Z_8 -> Z_8, f(x) = 5x",
+   "f(x+y) = 5x + 5y = f(x) + f(y)",
+   "ker f = {0}",
+   "f birebir",
+   "f izomorfizma"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-060",
+  "topic": "Modern Algebra: quotient group",
+  "lines": [
+   "Z_12, H = <4>",
+   "|H| = 3",
+   "[G:H] = 4",
+   "ord(1+H) = 4",
+   "Z_12/H ≅ Z_4"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-061",
+  "topic": "Modern Algebra: order in a product",
+  "lines": [
+   "Z_2 × Z_4",
+   "ord((1, 2)) = ekok(2, 2) = 2",
+   "ord((1, 1)) = ekok(2, 4) = 4",
+   "|G| = 8",
+   "G devirli değil"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-062",
+  "topic": "Modern Algebra: linear equation in Z_n",
+  "lines": [
+   "Z_15, 6x = 9",
+   "ebob(6, 15) = 3",
+   "2x = 3 veya 2x = 8 veya 2x = 13",
+   "x = 9 veya x = 4 veya x = 14",
+   "x = 4, 9, 14"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-063",
+  "topic": "Modern Algebra: elements of given order",
+  "lines": [
+   "Z_30",
+   "φ(6) = 2",
+   "<5> = {0, 5, 10, 15, 20, 25}",
+   "6. mertebeden elemanlar: 5, 25"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-064",
+  "topic": "Modern Algebra: dihedral group",
+  "lines": [
+   "D_4, H = <r^2>",
+   "H = {e, r^2}",
+   "H normal",
+   "[G:H] = 4",
+   "(r s)^2 = e"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-065",
+  "topic": "Modern Algebra: quaternion group",
+  "lines": [
+   "Q_8",
+   "ord(i) = 4",
+   "<i> = {1, i, -1, -i}",
+   "[G:<i>] = 2",
+   "<i> normal"
+  ],
+  "wrong_at": null,
+  "why": "every step is correct"
+ },
+ {
+  "id": "n-066",
+  "topic": "Modern Algebra: order of an element",
+  "lines": [
+   "Z_36",
+   "ord(24) = 36/ebob(36, 24)",
+   "= 36/6 = 6",
+   "<24> = <6>"
+  ],
+  "wrong_at": 2,
+  "why": "ebob(36,24) = 12, order is 3"
+ },
+ {
+  "id": "n-067",
+  "topic": "Modern Algebra: Euler phi",
+  "lines": [
+   "Z_40",
+   "φ(40) = φ(8) φ(5)",
+   "= 6 · 4 = 24",
+   "|G| = 40"
+  ],
+  "wrong_at": 2,
+  "why": "φ(8) = 4, not 6"
+ },
+ {
+  "id": "n-068",
+  "topic": "Modern Algebra: generators",
+  "lines": [
+   "Z_14",
+   "φ(14) = 6",
+   "üreteçler: 1, 3, 5, 7, 9, 11, 13",
+   "|<7>| = 2"
+  ],
+  "wrong_at": 2,
+  "why": "7 is not a generator"
+ },
+ {
+  "id": "n-069",
+  "topic": "Modern Algebra: subgroup list",
+  "lines": [
+   "Z_18",
+   "|G| = 18 = 2 · 3^2",
+   "alt gruplar: <1>, <2>, <3>, <6>, <9>"
+  ],
+  "wrong_at": 2,
+  "why": "trivial subgroup <0> is missing"
+ },
+ {
+  "id": "n-070",
+  "topic": "Modern Algebra: cyclic groups",
+  "lines": [
+   "U(20)",
+   "|G| = φ(20) = 8",
+   "<3> = {1, 3, 9, 7}",
+   "ord(3) = 4",
+   "G devirli"
+  ],
+  "wrong_at": 4,
+  "why": "U(20) has no element of order 8, not cyclic"
+ },
+ {
+  "id": "n-071",
+  "topic": "Modern Algebra: order in U(n)",
+  "lines": [
+   "U(13)",
+   "5^2 = 25 = 12",
+   "5^4 = 144 = 1",
+   "ord(5) = 4",
+   "<5> = {1, 5, 12, 8}",
+   "[G:<5>] = 4"
+  ],
+  "wrong_at": 5,
+  "why": "index is 12/4 = 3"
+ },
+ {
+  "id": "n-072",
+  "topic": "Modern Algebra: cosets",
+  "lines": [
+   "Z_15, H = <5>",
+   "H = {0, 5, 10}",
+   "2 + H = {2, 7, 12}",
+   "4 + H = {4, 9, 13}",
+   "[G:H] = 5"
+  ],
+  "wrong_at": 3,
+  "why": "4 + H = {4, 9, 14}"
+ },
+ {
+  "id": "n-073",
+  "topic": "Modern Algebra: cosets in S_n",
+  "lines": [
+   "S_3, H = {e, (2 3)}, sağdan sola",
+   "(1 2)H = {(1 2), (1 3 2)}",
+   "H(1 2) = {(1 2), (1 3 2)}",
+   "H normal değil"
+  ],
+  "wrong_at": 1,
+  "why": "right to left (1 2)(2 3) = (1 2 3), so (1 2)H = {(1 2), (1 2 3)}"
+ },
+ {
+  "id": "n-074",
+  "topic": "Modern Algebra: permutation product",
+  "lines": [
+   "(1 3)(1 2 4), sağdan sola",
+   "(1 3)(1 2 4) = (1 2 4 3)",
+   "ord((1 2 4 3)) = 4",
+   "(1 2 4 3) çift permütasyon"
+  ],
+  "wrong_at": 3,
+  "why": "a 4-cycle is an odd permutation"
+ },
+ {
+  "id": "n-075",
+  "topic": "Modern Algebra: permutation order",
+  "lines": [
+   "S_7, σ = (1 2 3 4)(5 6 7)",
+   "ord(σ) = 4 + 3 = 7",
+   "sgn(σ) = -1"
+  ],
+  "wrong_at": 1,
+  "why": "order is lcm(4,3) = 12"
+ },
+ {
+  "id": "n-076",
+  "topic": "Modern Algebra: parity",
+  "lines": [
+   "S_5, σ = (1 2 3)(4 5)",
+   "σ^2 = (1 3 2)",
+   "sgn(σ) = sgn((1 2 3)) · sgn((4 5))",
+   "sgn(σ) = -1",
+   "σ çift permütasyon"
+  ],
+  "wrong_at": 4,
+  "why": "sgn = -1 means odd, not even"
+ },
+ {
+  "id": "n-077",
+  "topic": "Modern Algebra: homomorphism and kernel",
+  "lines": [
+   "f: Z_6 -> Z_3, f(x) = x mod 3",
+   "f homomorfizma",
+   "ker f = {0}",
+   "f birebir"
+  ],
+  "wrong_at": 2,
+  "why": "ker f = {0, 3}"
+ },
+ {
+  "id": "n-078",
+  "topic": "Modern Algebra: image of a map",
+  "lines": [
+   "f: Z_10 -> Z_10, f(x) = 2x",
+   "ker f = {0, 5}",
+   "im f = {0, 2, 4, 6, 8}",
+   "|im f| = 5",
+   "f örten"
+  ],
+  "wrong_at": 4,
+  "why": "image has only 5 elements, not surjective"
+ },
+ {
+  "id": "n-079",
+  "topic": "Modern Algebra: quotient group",
+  "lines": [
+   "Z_24, H = <6>",
+   "H = {0, 6, 12, 18}",
+   "[G:H] = 6",
+   "ord(4+H) = 6",
+   "Z_24/H ≅ Z_6"
+  ],
+  "wrong_at": 3,
+  "why": "ord(4+H) = 3"
+ },
+ {
+  "id": "n-080",
+  "topic": "Modern Algebra: linear equation in Z_n",
+  "lines": [
+   "Z_12, 4x = 8",
+   "x = 2",
+   "x = 2 veya x = 5"
+  ],
+  "wrong_at": 1,
+  "why": "lost solutions: x = 2, 5, 8, 11"
+ }
+]

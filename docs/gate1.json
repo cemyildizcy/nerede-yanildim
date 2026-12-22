@@ -11,27 +11,27 @@
    "found": 192,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 40,
-   "p95_ms": 454,
+   "median_ms": 55,
+   "p95_ms": 690,
    "slowest": [
     [
-     3755,
+     3747,
      "definite_integral-289"
     ],
     [
-     1582,
+     1912,
      "definite_integral-294"
     ],
     [
-     1432,
+     1862,
      "equation-114"
     ],
     [
-     1422,
+     1799,
      "equation-115"
     ],
     [
-     1157,
+     1759,
      "definite_integral-308"
     ]
    ],
@@ -147,28 +147,28 @@
    "found": 84,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 47,
-   "p95_ms": 456,
+   "median_ms": 46,
+   "p95_ms": 555,
    "slowest": [
     [
-     2006,
+     2213,
      "equation-97"
     ],
     [
-     1855,
+     1568,
      "derivative-134"
     ],
     [
-     1311,
-     "derivative-132"
-    ],
-    [
-     1301,
+     1369,
      "equation-98"
     ],
     [
-     1074,
-     "equation-74"
+     1247,
+     "derivative-132"
+    ],
+    [
+     1111,
+     "equation-73"
     ]
    ],
    "topics": {
@@ -283,27 +283,27 @@
    "found": 0,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 55,
-   "p95_ms": 983,
+   "median_ms": 38,
+   "p95_ms": 725,
    "slowest": [
     [
      8001,
      "definite_integral-16"
     ],
     [
-     3501,
+     2322,
      "equation-121"
     ],
     [
-     2315,
+     1754,
      "definite_integral-15"
     ],
     [
-     1993,
+     1502,
      "definite_integral-13"
     ],
     [
-     1984,
+     1434,
      "definite_integral-10"
     ]
    ],
@@ -389,28 +389,28 @@
    "found": 40,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 47,
-   "p95_ms": 861,
+   "median_ms": 44,
+   "p95_ms": 469,
    "slowest": [
     [
-     1800,
+     1344,
      "a-011"
     ],
     [
-     1265,
+     835,
      "a-042"
     ],
     [
-     1033,
+     650,
      "a-032"
     ],
     [
-     982,
+     618,
      "a-005"
     ],
     [
-     861,
-     "a-040"
+     469,
+     "a-031"
     ]
    ],
    "topics": {
@@ -525,28 +525,28 @@
    "found": 40,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 57,
-   "p95_ms": 661,
+   "median_ms": 53,
+   "p95_ms": 527,
    "slowest": [
     [
-     1550,
+     1289,
      "b-015"
     ],
     [
-     1303,
-     "b-048"
-    ],
-    [
-     1005,
+     933,
      "b-032"
     ],
     [
-     671,
-     "b-014"
+     889,
+     "b-048"
     ],
     [
-     661,
+     675,
      "b-030"
+    ],
+    [
+     527,
+     "b-014"
     ]
    ],
    "topics": {
@@ -661,28 +661,28 @@
    "found": 0,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 40,
-   "p95_ms": 519,
+   "median_ms": 35,
+   "p95_ms": 396,
    "slowest": [
     [
-     2813,
-     "extra-274"
-    ],
-    [
-     2500,
+     1914,
      "eq-382"
     ],
     [
-     2221,
+     1843,
+     "extra-274"
+    ],
+    [
+     1696,
      "equation-32"
     ],
     [
-     2113,
+     1388,
      "extra-273"
     ],
     [
-     1914,
-     "extra-276"
+     1196,
+     "equation-31"
     ]
    ],
    "topics": {
@@ -917,28 +917,28 @@
    "found": 171,
    "wrong_unsure": 6,
    "MISSED": 0,
-   "median_ms": 130,
-   "p95_ms": 1014,
+   "median_ms": 87,
+   "p95_ms": 566,
    "slowest": [
     [
-     4219,
+     4078,
      "s-186"
     ],
     [
-     4122,
-     "s-185"
-    ],
-    [
-     4069,
+     4053,
      "diff-104"
     ],
     [
-     1606,
-     "s-187"
+     4050,
+     "s-185"
     ],
     [
-     1562,
-     "eq-153"
+     858,
+     "diff-116"
+    ],
+    [
+     758,
+     "diff-99"
     ]
    ],
    "topics": {
@@ -1083,27 +1083,27 @@
    "found": 40,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 116,
-   "p95_ms": 2271,
+   "median_ms": 60,
+   "p95_ms": 1104,
    "slowest": [
     [
-     7240,
+     3867,
      "c-064"
     ],
     [
-     5650,
+     2875,
      "c-061"
     ],
     [
-     3683,
+     1969,
      "c-071"
     ],
     [
-     2846,
+     1329,
      "c-057"
     ],
     [
-     2295,
+     1319,
      "c-062"
     ]
    ],
@@ -1160,6 +1160,472 @@
     }
    }
   },
+  "blind-d.json": {
+   "right_steps": 247,
+   "right_ok": 245,
+   "right_unsure": 2,
+   "FALSE_ALARM": 0,
+   "wrong_steps": 30,
+   "found": 29,
+   "wrong_unsure": 1,
+   "MISSED": 0,
+   "median_ms": 15,
+   "p95_ms": 957,
+   "slowest": [
+    [
+     4055,
+     "n-034"
+    ],
+    [
+     2637,
+     "n-011"
+    ],
+    [
+     1768,
+     "n-006"
+    ],
+    [
+     1667,
+     "n-010"
+    ],
+    [
+     957,
+     "n-030"
+    ]
+   ],
+   "topics": {
+    "Analysis III: tangent line": {
+     "right_steps": 8,
+     "right_ok": 8,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 2,
+     "found": 2,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Analysis III: normal plane": {
+     "right_steps": 4,
+     "right_ok": 4,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Analysis III: arc length": {
+     "right_steps": 18,
+     "right_ok": 18,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 2,
+     "found": 2,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Analysis III: T-N-B frame": {
+     "right_steps": 7,
+     "right_ok": 7,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 1,
+     "found": 1,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Analysis III: curvature": {
+     "right_steps": 13,
+     "right_ok": 13,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 2,
+     "found": 2,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Analysis III: torsion": {
+     "right_steps": 5,
+     "right_ok": 5,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Analysis III: sphere cut by a plane": {
+     "right_steps": 9,
+     "right_ok": 7,
+     "right_unsure": 2,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 2,
+     "found": 2,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Analysis III: curve of intersection": {
+     "right_steps": 3,
+     "right_ok": 3,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Analysis III: partial derivatives": {
+     "right_steps": 8,
+     "right_ok": 8,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 1,
+     "found": 1,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Analysis III: directional derivative": {
+     "right_steps": 11,
+     "right_ok": 11,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 1,
+     "found": 1,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Analysis III: tangent plane": {
+     "right_steps": 7,
+     "right_ok": 7,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 1,
+     "found": 1,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Analysis III: normal line": {
+     "right_steps": 4,
+     "right_ok": 4,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Analysis III: critical points": {
+     "right_steps": 12,
+     "right_ok": 12,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 1,
+     "found": 1,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Analysis III: Lagrange multipliers": {
+     "right_steps": 16,
+     "right_ok": 16,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 2,
+     "found": 1,
+     "wrong_unsure": 1,
+     "MISSED": 0
+    },
+    "Analysis III: constrained extrema by substitution": {
+     "right_steps": 5,
+     "right_ok": 5,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Analysis III: two variable limit": {
+     "right_steps": 3,
+     "right_ok": 3,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Modern Algebra: order of an element": {
+     "right_steps": 4,
+     "right_ok": 4,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 1,
+     "found": 1,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Modern Algebra: generators": {
+     "right_steps": 4,
+     "right_ok": 4,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 1,
+     "found": 1,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Modern Algebra: subgroups": {
+     "right_steps": 4,
+     "right_ok": 4,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Modern Algebra: subgroup list": {
+     "right_steps": 3,
+     "right_ok": 3,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 1,
+     "found": 1,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Modern Algebra: order in U(n)": {
+     "right_steps": 8,
+     "right_ok": 8,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 1,
+     "found": 1,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Modern Algebra: cyclic groups": {
+     "right_steps": 8,
+     "right_ok": 8,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 1,
+     "found": 1,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Modern Algebra: non-cyclic group": {
+     "right_steps": 5,
+     "right_ok": 5,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Modern Algebra: cyclic group powers": {
+     "right_steps": 3,
+     "right_ok": 3,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Modern Algebra: Euler phi": {
+     "right_steps": 4,
+     "right_ok": 4,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 1,
+     "found": 1,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Modern Algebra: Lagrange": {
+     "right_steps": 2,
+     "right_ok": 2,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Modern Algebra: cosets": {
+     "right_steps": 7,
+     "right_ok": 7,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 1,
+     "found": 1,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Modern Algebra: cosets in S_n": {
+     "right_steps": 3,
+     "right_ok": 3,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 1,
+     "found": 1,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Modern Algebra: permutation order": {
+     "right_steps": 4,
+     "right_ok": 4,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 1,
+     "found": 1,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Modern Algebra: permutation product": {
+     "right_steps": 3,
+     "right_ok": 3,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 1,
+     "found": 1,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Modern Algebra: permutation inverse": {
+     "right_steps": 4,
+     "right_ok": 4,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Modern Algebra: normal subgroup and quotient": {
+     "right_steps": 4,
+     "right_ok": 4,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Modern Algebra: homomorphism and kernel": {
+     "right_steps": 5,
+     "right_ok": 5,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 1,
+     "found": 1,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Modern Algebra: homomorphism image": {
+     "right_steps": 4,
+     "right_ok": 4,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Modern Algebra: isomorphism": {
+     "right_steps": 4,
+     "right_ok": 4,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Modern Algebra: quotient group": {
+     "right_steps": 6,
+     "right_ok": 6,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 1,
+     "found": 1,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Modern Algebra: order in a product": {
+     "right_steps": 4,
+     "right_ok": 4,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Modern Algebra: linear equation in Z_n": {
+     "right_steps": 4,
+     "right_ok": 4,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 1,
+     "found": 1,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Modern Algebra: elements of given order": {
+     "right_steps": 3,
+     "right_ok": 3,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Modern Algebra: dihedral group": {
+     "right_steps": 4,
+     "right_ok": 4,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Modern Algebra: quaternion group": {
+     "right_steps": 4,
+     "right_ok": 4,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 0,
+     "found": 0,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Modern Algebra: parity": {
+     "right_steps": 3,
+     "right_ok": 3,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 1,
+     "found": 1,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    },
+    "Modern Algebra: image of a map": {
+     "right_steps": 3,
+     "right_ok": 3,
+     "right_unsure": 0,
+     "FALSE_ALARM": 0,
+     "wrong_steps": 1,
+     "found": 1,
+     "wrong_unsure": 0,
+     "MISSED": 0
+    }
+   }
+  },
   "blind-an3.json": {
    "right_steps": 403,
    "right_ok": 403,
@@ -1169,27 +1635,27 @@
    "found": 52,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 240,
-   "p95_ms": 1793,
+   "median_ms": 130,
+   "p95_ms": 906,
    "slowest": [
     [
-     4879,
+     3553,
      "an3-057"
     ],
     [
-     4408,
+     2380,
      "an3-027"
     ],
     [
-     2880,
-     "an3-018"
-    ],
-    [
-     2768,
+     1469,
      "an3-055"
     ],
     [
-     1959,
+     1350,
+     "an3-018"
+    ],
+    [
+     1013,
      "an3-024"
     ]
    ],
@@ -1305,27 +1771,27 @@
    "found": 34,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 174,
-   "p95_ms": 1171,
+   "median_ms": 118,
+   "p95_ms": 893,
    "slowest": [
     [
-     4050,
+     4044,
      "an3b-039"
     ],
     [
-     3211,
+     2311,
      "an3b-012"
     ],
     [
-     2204,
+     1623,
      "an3b-037"
     ],
     [
-     1943,
+     1306,
      "an3b-004"
     ],
     [
-     1171,
+     893,
      "an3b-036"
     ]
    ],
@@ -1431,27 +1897,27 @@
    "found": 21,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 176,
-   "p95_ms": 958,
+   "median_ms": 142,
+   "p95_ms": 701,
    "slowest": [
     [
-     1782,
+     1647,
      "an3c-023"
     ],
     [
-     1051,
+     822,
      "an3c-001"
     ],
     [
-     958,
+     701,
+     "an3c-045"
+    ],
+    [
+     698,
      "an3c-007"
     ],
     [
-     682,
-     "an3c-019"
-    ],
-    [
-     625,
+     581,
      "an3c-032"
     ]
    ],
@@ -1557,15 +2023,15 @@
    "found": 44,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 3,
-   "p95_ms": 13,
+   "median_ms": 2,
+   "p95_ms": 12,
    "slowest": [
     [
-     66,
+     51,
      "alg-068"
     ],
     [
-     47,
+     33,
      "alg-066"
     ],
     [
@@ -1573,12 +2039,12 @@
      "alg-071"
     ],
     [
-     17,
-     "alg-028"
+     16,
+     "alg-105"
     ],
     [
-     14,
-     "alg-104"
+     13,
+     "alg-028"
     ]
    ],
    "topics": {
@@ -1663,28 +2129,28 @@
    "found": 29,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 4,
-   "p95_ms": 48,
+   "median_ms": 3,
+   "p95_ms": 43,
    "slowest": [
     [
-     58,
+     60,
      "algb-074"
     ],
     [
-     50,
+     53,
+     "algb-052"
+    ],
+    [
+     44,
      "algb-048"
     ],
     [
-     49,
-     "algb-056"
-    ],
-    [
-     48,
-     "algb-058"
+     43,
+     "algb-046"
     ],
     [
      41,
-     "algb-046"
+     "algb-058"
     ]
    ],
    "topics": {
@@ -1770,26 +2236,26 @@
    "wrong_unsure": 0,
    "MISSED": 0,
    "median_ms": 4,
-   "p95_ms": 16,
+   "p95_ms": 17,
    "slowest": [
     [
-     41,
+     37,
      "algc-029"
     ],
     [
-     19,
+     25,
      "algc-031"
     ],
     [
-     16,
+     17,
      "algc-034"
     ],
     [
-     14,
+     13,
      "algc-008"
     ],
     [
-     13,
+     12,
      "algc-030"
     ]
    ],
@@ -1875,28 +2341,28 @@
    "found": 18,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 4,
-   "p95_ms": 51,
+   "median_ms": 3,
+   "p95_ms": 43,
    "slowest": [
     [
-     108,
+     85,
      "algd-039"
     ],
     [
-     67,
+     59,
      "algd-033"
     ],
     [
-     51,
-     "algd-032"
-    ],
-    [
-     49,
+     43,
      "algd-035"
     ],
     [
-     19,
-     "algd-034"
+     35,
+     "algd-032"
+    ],
+    [
+     18,
+     "algd-036"
     ]
    ],
    "topics": {
@@ -1981,28 +2447,28 @@
    "found": 0,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 53,
-   "p95_ms": 1220,
+   "median_ms": 35,
+   "p95_ms": 664,
    "slowest": [
     [
-     16001,
+     5493,
      "t4-001"
-    ],
-    [
-     4009,
-     "t4-008"
     ],
     [
      4005,
      "t4-009"
     ],
     [
-     4002,
+     4004,
+     "t4-008"
+    ],
+    [
+     4001,
      "no-020"
     ],
     [
-     3962,
-     "sa-036"
+     2581,
+     "rA-001"
     ]
    ],
    "topics": {
@@ -3657,28 +4123,28 @@
    "found": 84,
    "wrong_unsure": 17,
    "MISSED": 0,
-   "median_ms": 20,
-   "p95_ms": 978,
+   "median_ms": 13,
+   "p95_ms": 683,
    "slowest": [
     [
-     1622,
+     1185,
      "w1-024"
     ],
     [
-     1424,
-     "w1-006"
-    ],
-    [
-     1321,
-     "m4-006"
-    ],
-    [
-     1211,
+     949,
      "w1-013"
     ],
     [
-     1131,
+     910,
+     "w1-006"
+    ],
+    [
+     869,
      "w1-017"
+    ],
+    [
+     798,
+     "m4-006"
     ]
    ],
    "topics": {
@@ -4336,35 +4802,35 @@
   },
   "review2-attack.json": {
    "right_steps": 443,
-   "right_ok": 34,
-   "right_unsure": 409,
+   "right_ok": 36,
+   "right_unsure": 407,
    "FALSE_ALARM": 0,
    "wrong_steps": 14,
-   "found": 14,
-   "wrong_unsure": 0,
+   "found": 13,
+   "wrong_unsure": 1,
    "MISSED": 0,
    "median_ms": 1,
-   "p95_ms": 8029,
+   "p95_ms": 7008,
    "slowest": [
     [
-     16062,
-     "x-057"
+     293714,
+     "x-085"
     ],
     [
-     16002,
+     16001,
      "x-089"
     ],
     [
-     13041,
+     11549,
      "x-090"
     ],
     [
-     12493,
-     "x-064"
+     10627,
+     "x-057"
     ],
     [
-     11131,
-     "x-072"
+     8018,
+     "x-063"
     ]
    ],
    "topics": {
@@ -4500,8 +4966,8 @@
     },
     "bigS": {
      "right_steps": 15,
-     "right_ok": 4,
-     "right_unsure": 11,
+     "right_ok": 6,
+     "right_unsure": 9,
      "FALSE_ALARM": 0,
      "wrong_steps": 2,
      "found": 2,
@@ -4584,8 +5050,8 @@
      "right_unsure": 8,
      "FALSE_ALARM": 0,
      "wrong_steps": 2,
-     "found": 2,
-     "wrong_unsure": 0,
+     "found": 1,
+     "wrong_unsure": 1,
      "MISSED": 0
     },
     "slow-eq": {
@@ -4689,28 +5155,28 @@
    "found": 0,
    "wrong_unsure": 0,
    "MISSED": 0,
-   "median_ms": 189,
-   "p95_ms": 2238,
+   "median_ms": 173,
+   "p95_ms": 2202,
    "slowest": [
     [
-     2238,
+     2202,
      "sa-029"
     ],
     [
-     1349,
+     1077,
      "sa-007"
     ],
     [
-     832,
+     652,
      "sa-006"
     ],
     [
-     315,
-     "sa-015"
+     307,
+     "no-021"
     ],
     [
-     306,
-     "no-021"
+     281,
+     "sa-015"
     ]
    ],
    "topics": {

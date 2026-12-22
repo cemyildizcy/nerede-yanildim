@@ -1566,14 +1566,25 @@ class Space:
         put = {**self.known, **found}
         names = [c for c in COORDS if c in put]
         heights = [(T.sym(c), self.funcs[c][1]) for c in COORDS if c in self.funcs]
+        # y = z and y = sin t also give z, so the other surfaces can be checked
+        full = dict(put)
+        for _ in COORDS:
+            for a, b in self.conds:
+                for p, q in ((a, b), (b, a)):
+                    if p["t"] == "sym" and p["n"] in COORDS and p["n"] not in full and V.free(q) <= set(full):
+                        full[p["n"]] = T.substitute(q, full)
+        checked = 0
         for a, b in self.conds + heights:
-            if V.free(a) | V.free(b) <= set(put):
-                state, res, _ = self.equal(T.substitute(a, put), T.substitute(b, put))
+            if V.free(a) | V.free(b) <= set(full):
+                checked += 1
+                state, res, _ = self.equal(T.substitute(a, full), T.substitute(b, full))
                 if state == "unknown":
                     return unsure("unknown")
                 if state == "differs":
                     x, t = next(iter(res.env.items()))
                     return wrong("off_surface", kind="off_surface", proof={"type": "off_surface", "at": [{"name": x, "value": show(t)}], "vector": [show(ev(put[c], {x: to_mpf(t)})) for c in names], "left": show(res.a), "right": show(res.b), "rel": {"e": [a, b], "o": ["="]}})
+        if (self.conds or heights) and not checked:
+            return unsure("unknown")  # nothing could be compared, so nothing may be called right
         self.known = put
         if len(names) == 3 and self.curve is None:
             self.curve = (next(iter(V.free([put[c] for c in names]))), [put[c] for c in names])

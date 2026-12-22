@@ -8,6 +8,7 @@
   { "set": "blind-alg", "topics": ["Modern Algebra"], "right_steps": 298, "false_alarms": 2, "wrong_steps": 44, "found": 41, "called_right": 1 },
   { "set": "blind-algb", "topics": ["Modern Algebra"], "right_steps": 283, "false_alarms": 1, "wrong_steps": 29, "found": 27, "called_right": 1, "note": "one odd line stopped the parser and had to be fixed before the set could be counted" },
   { "set": "blind-algc", "topics": ["Modern Algebra"], "right_steps": 196, "false_alarms": 1, "wrong_steps": 20, "found": 20, "called_right": 0 },
-  { "set": "blind-algd", "topics": ["Modern Algebra"], "right_steps": 242, "false_alarms": 0, "wrong_steps": 18, "found": 18, "called_right": 0, "note": "passed" }
+  { "set": "blind-algd", "topics": ["Modern Algebra"], "right_steps": 242, "false_alarms": 0, "wrong_steps": 18, "found": 18, "called_right": 0, "note": "passed" },
+  { "set": "blind-d", "topics": ["Analysis III", "Modern Algebra"], "right_steps": 248, "false_alarms": 0, "wrong_steps": 30, "found": 28, "called_right": 1, "note": "run after the second review; passed on false alarms, the mistake called right was fixed afterwards" }
  ]
 }

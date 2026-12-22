@@ -17,7 +17,7 @@ From `docs/gate1.json` (`npm run gate`, the shipped engine):
 
 | Right steps | Called wrong | Mistakes | Found | Not sure | Called right |
 |---|---|---|---|---|---|
-| 6047 | 0 | 906 | 883 | 23 | 0 |
+| 6294 | 0 | 936 | 911 | 25 | 0 |
 
 676 of the right steps were answered "not sure". These sets include cases that were used for fixing, so they are not a measure of how often a new solution goes through; first runs on unseen cases are in `docs/blind-runs.json`. No real student's notebook has been tried.
 
